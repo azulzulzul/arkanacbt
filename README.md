@@ -1,10 +1,58 @@
 # Arkana-LMS
 
-Sistem ulangan online pilihan ganda berbasis web (**Next.js App Router + TypeScript + Tailwind CSS + Supabase + Vercel**) yang dirancang **mobile-first** untuk peserta di handphone serta memiliki antarmuka berbahasa Indonesia penuh.
+Sistem ulangan online pilihan ganda berbasis web modern (**Next.js 15 App Router + TypeScript + Tailwind CSS v4 + Supabase + Vercel**) yang dirancang **mobile-first** untuk peserta di handphone serta memiliki antarmuka berbahasa Indonesia penuh.
 
 ---
 
-## 1. Persyaratan Awal
+## 1. Fitur Utama & Modul Sistem
+
+Sistem Arkana-LMS telah selesai dibangun secara lengkap dari **Fase 1 hingga Fase 8**:
+
+1. **Autentikasi & Manajemen Pengguna (Fase 1)**:
+   - Login ganda: Email + Kata Sandi dan Google OAuth (dengan tombol Tautkan Gmail).
+   - Pengisian profil wajib (Nama Lengkap & Nomor WhatsApp) sebelum memulai ujian.
+   - Hak akses berjenjang (*Admin*, *Editor Soal*, dan *Peserta*) dengan Row Level Security (RLS) di Supabase.
+   - Bootstrap Admin pertama otomatis via variabel lingkungan `ADMIN_EMAILS`.
+
+2. **Pengaturan Situs & Beranda Fleksibel (Fase 2)**:
+   - Pengaturan nama situs, logo, teks sambutan, nilai kelulusan bawaan, dan batas pelanggaran.
+   - Pilihan mode beranda: Landing Page interaktif atau langsung diarahkan ke halaman login.
+   - Pilihan sumber landing page: Landing Page Bawaan atau Folder Khusus (`src/landing-custom`).
+
+3. **Manajemen Ujian & Bank Soal (Fase 3)**:
+   - Pembuatan ujian dengan kontrol durasi, mode jadwal (dadakan/terjadwal/berulang), batas pelanggaran, dan kebijakan pembahasan (langsung, setelah tutup, tidak pernah).
+   - Editor soal pilihan ganda (A, B, C, D) dengan dukungan teks Arab RTL (*Right-to-Left*), upload gambar ke Supabase Storage, dan embed video YouTube.
+   - Fitur impor soal massal melalui berkas CSV dan Excel (.xlsx).
+
+4. **Sistem Pengerjaan Ujian Anti-Curang (Fase 4)**:
+   - Mode layar penuh (*Fullscreen*) wajib saat ujian dimulai.
+   - Deteksi kehilangan fokus layar, perpindahan tab (`visibilitychange`), dan *window blur*.
+   - Pemblokiran klik kanan, inspect element / devtools, dan salin-tempel (*copy-paste*).
+   - Pengacakan soal dan pengacakan opsi jawaban unik per peserta.
+   - Hitung mundur waktu pengerjaan tersinkronisasi dan *auto-submit* saat waktu habis atau pelanggaran melampaui batas toleransi.
+
+5. **Hasil Ujian, Pembahasan, & Papan Peringkat (Fase 5 & 6)**:
+   - Evaluasi nilai otomatis langsung setelah ujian diserahkan.
+   - Tampilan pembahasan interaktif sesuai kebijakan privasi ujian.
+   - Papan peringkat (*Leaderboard*) peserta: Mingguan, Bulanan, dan Sepanjang Waktu dengan mode nilai terbaik atau nilai rata-rata.
+   - Halaman publik papan peringkat yang aman dari kebocoran data privasi.
+
+6. **Desainer Sertifikat Visual Canvas & Generator PDF/PNG (Fase 7)**:
+   - Desainer visual berbasis canvas drag-and-drop di `/admin/sertifikat` menggunakan Pointer Events.
+   - Pilihan 15 Google Fonts kurasi, konfigurasi warna, ukuran, alignment, dan koordinat persentase (0–100%).
+   - Generator PDF A4 Landscape sisi server berbasis `pdf-lib` dan generator PNG/SVG dengan kode QR dinamis.
+   - Halaman verifikasi publik di `/verify/[kode]` yang dapat diakses siapa saja via scan QR code tanpa login dan tetap menjaga kerahasiaan data pribadi peserta.
+
+7. **Dasbor Hasil Ujian Admin, Anulir Nilai, & Ekspor CSV (Fase 8)**:
+   - Dasbor rekapitulasi nilai lengkap di `/admin/hasil` dengan metrik kelulusan, rata-rata skor, dan total pelanggaran.
+   - Filter dinamis berdasarkan ujian, status pengerjaan, rentang tanggal, dan pencarian peserta.
+   - Modal inspeksi detail log pelanggaran anti-curang per percobaan ujian.
+   - Fitur pembatalan / anulir nilai resmi oleh admin disertai catatan alasan dan pembatalan otomatis sertifikat terkait.
+   - Fitur ekspor data rekapitulasi ke berkas CSV berformat UTF-8 dengan BOM (kompatibel penuh dengan Microsoft Excel).
+
+---
+
+## 2. Persyaratan Awal
 
 - **Node.js** versi 20 atau lebih baru (`node -v`)
 - Akun gratis **Supabase** (https://supabase.com)
@@ -13,7 +61,7 @@ Sistem ulangan online pilihan ganda berbasis web (**Next.js App Router + TypeScr
 
 ---
 
-## 2. Cara Menyiapkan Supabase
+## 3. Cara Menyiapkan Supabase
 
 1. Buat proyek baru di dasbor Supabase (pilih region terdekat, misalnya Singapore).
 2. Buka menu **SQL Editor** -> **New Query**.
@@ -26,7 +74,7 @@ Sistem ulangan online pilihan ganda berbasis web (**Next.js App Router + TypeScr
 
 ---
 
-## 3. Mengaktifkan Login Email + Kata Sandi dan Google
+## 4. Mengaktifkan Login Email + Kata Sandi dan Google
 
 1. Di dasbor Supabase, buka **Authentication -> Providers**:
    - Pastikan **Email** dalam keadaan aktif.
@@ -40,7 +88,7 @@ Sistem ulangan online pilihan ganda berbasis web (**Next.js App Router + TypeScr
 
 ---
 
-## 4. Membuat Akun Admin Pertama
+## 5. Membuat Akun Admin Pertama
 
 1. Buka dasbor Supabase -> **Authentication -> Users** -> **Add User** -> **Create new user**.
 2. Masukkan alamat email admin asli Anda (jangan gunakan email `.test` saat go-live) dan buat kata sandi yang kuat, lalu centang **Auto Confirm User**.
@@ -55,7 +103,7 @@ Penambahan staf sehari-hari dilakukan langsung dari aplikasi di menu **Pengguna 
 
 ---
 
-## 5. Menjalankan Proyek Secara Lokal
+## 6. Menjalankan Proyek Secara Lokal
 
 1. Salin `.env.example` menjadi `.env.local`:
    ```bash
@@ -72,7 +120,7 @@ Penambahan staf sehari-hari dilakukan langsung dari aplikasi di menu **Pengguna 
 
 ---
 
-## 6. Cara Deploy ke Vercel & Mengatur Subdomain
+## 7. Cara Deploy ke Vercel & Mengatur Subdomain
 
 1. Unggah kode ke repositori Git (GitHub / GitLab / Bitbucket).
 2. Buka Vercel -> **Add New Project** -> pilih repositori Anda.
@@ -90,7 +138,7 @@ Penambahan staf sehari-hari dilakukan langsung dari aplikasi di menu **Pengguna 
 
 ---
 
-## 7. Anti-Tidur Supabase Free (`/api/health`)
+## 8. Anti-Tidur Supabase Free (`/api/health`)
 
 Proyek Supabase paket gratis dapat berhenti sementara (*auto-pause*) jika tidak ada aktivitas sekitar 7 hari.
 - Aplikasi menyediakan rute ringan **`GET /api/health`** yang hanya membaca 1 baris dari tabel `pengaturan_situs`.
@@ -99,7 +147,14 @@ Proyek Supabase paket gratis dapat berhenti sementara (*auto-pause*) jika tidak 
 
 ---
 
-## 8. Batasan Tingkat Gratis & Catatan Penting
+## 9. Checklist Go-Live
+
+Panduan langkah demi langkah dan checklist verifikasi produksi secara mendalam dapat dilihat pada berkas:
+👉 **[DOKUMENTASI-GO-LIVE.md](DOKUMENTASI-GO-LIVE.md)**
+
+---
+
+## 10. Batasan Tingkat Gratis & Catatan Penting
 
 - **Vercel Hobby**: Hanya untuk penggunaan non-komersial.
 - **Supabase Free**: Kapasitas database 500 MB dan Storage 1 GB. Semua gambar soal yang diunggah otomatis dikompres ke format **WebP** agar hemat ruang.
