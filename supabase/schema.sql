@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS public.pengaturan_situs (
   maks_percobaan_bawaan integer DEFAULT 1,
   grade_mumtaz_min integer DEFAULT 90,
   grade_jayyid_jiddan_min integer DEFAULT 75,
+  grade_jayyid_min integer DEFAULT 60,
   leaderboard_publik boolean NOT NULL DEFAULT false,
   mode_beranda text NOT NULL DEFAULT 'landing_page' CHECK (mode_beranda IN ('landing_page', 'langsung_login')),
   sumber_landing text NOT NULL DEFAULT 'bawaan' CHECK (sumber_landing IN ('bawaan', 'folder_khusus')),

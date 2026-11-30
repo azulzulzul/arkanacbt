@@ -12,7 +12,8 @@ export function hitungGrade(
   nilai: number,
   nilaiKelulusan: number,
   ambangMumtaz: number = 90,
-  ambangJayyidJiddan: number = 75
+  ambangJayyidJiddan: number = 75,
+  ambangJayyid: number = 60
 ): GradeArab | null {
   // Hanya jika lulus (nilai >= nilaiKelulusan)
   if (nilai < nilaiKelulusan) {
@@ -27,6 +28,11 @@ export function hitungGrade(
     return "jayyid_jiddan";
   }
 
+  if (nilai >= ambangJayyid) {
+    return "jayyid";
+  }
+
+  // Jika lulus KKM namun di bawah ambang Jayyid kustom, tetap minimal Jayyid karena lulus
   return "jayyid";
 }
 

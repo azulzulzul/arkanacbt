@@ -11,6 +11,7 @@ export const PENGATURAN_BAWAAN: PengaturanSitus = {
   maks_percobaan_bawaan: 1,
   grade_mumtaz_min: 90,
   grade_jayyid_jiddan_min: 75,
+  grade_jayyid_min: 60,
   leaderboard_publik: false,
   mode_beranda: "landing_page",
   sumber_landing: "bawaan",

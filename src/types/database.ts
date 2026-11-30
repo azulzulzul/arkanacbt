@@ -26,6 +26,7 @@ export interface PengaturanSitus {
   maks_percobaan_bawaan?: number | null;
   grade_mumtaz_min?: number;
   grade_jayyid_jiddan_min?: number;
+  grade_jayyid_min?: number;
   leaderboard_publik?: boolean;
   mode_beranda: "landing_page" | "langsung_login" | "landing" | "login" | "ujian";
   sumber_landing: "bawaan" | "folder_khusus";

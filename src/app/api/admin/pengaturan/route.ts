@@ -49,6 +49,7 @@ export async function POST(request: NextRequest) {
     const maksPercobaanBawaan = body.maks_percobaan_bawaan === null || body.maks_percobaan_bawaan === "" || body.maks_percobaan_bawaan === undefined ? null : Math.max(1, Number(body.maks_percobaan_bawaan));
     const gradeMumtazMin = typeof body.grade_mumtaz_min === "number" ? body.grade_mumtaz_min : 90;
     const gradeJayyidJiddanMin = typeof body.grade_jayyid_jiddan_min === "number" ? body.grade_jayyid_jiddan_min : 75;
+    const gradeJayyidMin = typeof body.grade_jayyid_min === "number" ? body.grade_jayyid_min : 60;
 
     if (!namaSitus) {
       return NextResponse.json(
@@ -57,9 +58,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (gradeJayyidJiddanMin >= gradeMumtazMin) {
+    if (gradeJayyidMin >= gradeJayyidJiddanMin || gradeJayyidJiddanMin >= gradeMumtazMin) {
       return NextResponse.json(
-        { error: "Ambang Grade Jayyid Jiddan harus lebih kecil dari Ambang Grade Mumtaz." },
+        { error: "Urutan ambang grade harus: Ambang Jayyid < Ambang Jayyid Jiddan < Ambang Mumtaz." },
         { status: 400 }
       );
     }
@@ -74,6 +75,7 @@ export async function POST(request: NextRequest) {
       maks_percobaan_bawaan: maksPercobaanBawaan,
       grade_mumtaz_min: gradeMumtazMin,
       grade_jayyid_jiddan_min: gradeJayyidJiddanMin,
+      grade_jayyid_min: gradeJayyidMin,
       updated_at: new Date().toISOString(),
     };
 

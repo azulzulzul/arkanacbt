@@ -16,7 +16,6 @@ import {
   AlertTriangle,
   GraduationCap,
 } from "lucide-react";
-import NavbarAplikasi from "@/components/NavbarAplikasi";
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseServer } from "@/lib/supabase/server";
@@ -165,17 +164,10 @@ export default async function AdminDashboardPage() {
   ].filter((m) => m.tampil);
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] text-[#0f172a]">
-      <NavbarAplikasi
-        namaSitus={pengaturan.nama_situs}
-        namaPengguna={profil.nama_lengkap}
-        peran={profil.peran}
-      />
-
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8 space-y-8">
-        {/* ============================================================== */}
-        {/* 1. HERO BANNER MODERN DENGAN IDENTITAS & AKSI CEPAT            */}
-        {/* ============================================================== */}
+    <div className="space-y-8">
+      {/* ============================================================== */}
+      {/* 1. HERO BANNER MODERN DENGAN IDENTITAS & AKSI CEPAT            */}
+      {/* ============================================================== */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#1e3a8a] p-6 sm:p-8 text-white shadow-xl shadow-slate-900/10 border border-slate-800">
           {/* Aksen Latar Belakang Halus */}
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-blue-500/15 blur-3xl" />
@@ -537,7 +529,6 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
         </div>
-      </main>
     </div>
   );
 }

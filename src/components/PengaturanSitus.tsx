@@ -65,6 +65,9 @@ export default function PengaturanSitusForm({
   const [gradeJayyidJiddanMin, setGradeJayyidJiddanMin] = useState<number>(
     pengaturanAwal.grade_jayyid_jiddan_min ?? 75
   );
+  const [gradeJayyidMin, setGradeJayyidMin] = useState<number>(
+    pengaturanAwal.grade_jayyid_min ?? 60
+  );
 
   // Status UI
   const [sedangSimpan, setSedangSimpan] = useState(false);
@@ -178,6 +181,7 @@ export default function PengaturanSitusForm({
             maksPercobaanBawaan === "" ? null : Number(maksPercobaanBawaan),
           grade_mumtaz_min: Number(gradeMumtazMin),
           grade_jayyid_jiddan_min: Number(gradeJayyidJiddanMin),
+          grade_jayyid_min: Number(gradeJayyidMin),
         }),
       });
 
@@ -542,20 +546,19 @@ export default function PengaturanSitusForm({
                 <span>Ambang Grade Predikat Bahasa Arab</span>
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Predikat hanya disematkan jika peserta lulus ujian (skor ≥ KKM).
-                Peserta yang lulus di bawah batas Jayyid Jiddan otomatis memperoleh
-                predikat <b>Jayyid (جيد)</b>.
+                Predikat disematkan jika peserta lulus ujian (skor ≥ KKM). Ambang batas diurutkan:
+                Jayyid (Baik / KKM) &lt; Jayyid Jiddan (Sangat Baik) &lt; Mumtaz (Istimewa).
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-emerald-900">
                     Grade Mumtaz (ممتاز)
                   </span>
                   <span className="text-[11px] font-semibold text-emerald-700">
-                    Sangat Baik / Cumlaude
+                    Sangat Baik
                   </span>
                 </div>
                 <input
@@ -592,6 +595,28 @@ export default function PengaturanSitusForm({
                 />
                 <span className="text-[11px] text-blue-700/80 mt-1 block">
                   Nilai minimum (standar: 75)
+                </span>
+              </div>
+
+              <div className="rounded-2xl border border-sky-200 bg-sky-50/40 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold text-sky-900">
+                    Grade Jayyid (جيد)
+                  </span>
+                  <span className="text-[11px] font-semibold text-sky-700">
+                    Baik / KKM
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={gradeJayyidMin}
+                  onChange={(e) => setGradeJayyidMin(Number(e.target.value))}
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
+                />
+                <span className="text-[11px] text-sky-700/80 mt-1 block">
+                  Nilai minimum (standar: 60)
                 </span>
               </div>
             </div>

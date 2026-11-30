@@ -19,8 +19,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var tema = localStorage.getItem('arkana_tema');
+                  var d = document.documentElement;
+                  if (tema === 'gelap' || (!tema && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    d.classList.add('dark');
+                    d.style.colorScheme = 'dark';
+                  } else {
+                    d.classList.remove('dark');
+                    d.style.colorScheme = 'light';
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -32,7 +51,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased bg-[#f4f7fb] text-[#0f172a]">
+      <body className="antialiased bg-[#f4f7fb] text-[#0f172a] dark:bg-[#090d16] dark:text-[#f1f5f9] transition-colors duration-200">
         {children}
       </body>
     </html>
