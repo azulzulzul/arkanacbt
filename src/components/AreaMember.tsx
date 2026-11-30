@@ -59,6 +59,7 @@ interface AreaMemberProps {
   wajibLengkapi: boolean;
   daftarSertifikat: ItemSertifikatMember[];
   daftarRiwayat: ItemRiwayatMember[];
+  tabAwal?: "sertifikat" | "riwayat" | "profil";
 }
 
 function formatTanggalIndo(isoString: string | null): string {
@@ -98,9 +99,10 @@ export default function AreaMember({
   wajibLengkapi,
   daftarSertifikat,
   daftarRiwayat,
+  tabAwal,
 }: AreaMemberProps) {
   const [tabAktif, setTabAktif] = useState<"sertifikat" | "riwayat" | "profil">(
-    wajibLengkapi ? "profil" : "sertifikat"
+    tabAwal || (wajibLengkapi ? "profil" : "sertifikat")
   );
   const [kodeTersalin, setKodeTersalin] = useState<string | null>(null);
 
@@ -185,7 +187,7 @@ export default function AreaMember({
               <GraduationCap className="h-5 w-5 text-emerald-400 shrink-0" />
               <div>
                 <p className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">
-                  Ujian Lulus
+                  Ulangan Lulus
                 </p>
                 <p className="text-base font-black text-white tabular-nums">
                   {totalLulus}
@@ -245,7 +247,7 @@ export default function AreaMember({
             }`}
           >
             <History className="h-4 w-4" />
-            <span>Riwayat Ujian</span>
+            <span>Riwayat Ulangan</span>
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
                 tabAktif === "riwayat"

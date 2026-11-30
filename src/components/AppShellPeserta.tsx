@@ -1,0 +1,325 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  BookOpen,
+  Trophy,
+  Award,
+  User,
+  LogOut,
+  GraduationCap,
+  LayoutDashboard,
+  ShieldCheck,
+  ChevronRight,
+  Sparkles,
+} from "lucide-react";
+import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
+import type { PeranPengguna } from "@/types/database";
+import SakelarTema from "./SakelarTema";
+
+interface AppShellPesertaProps {
+  children: React.ReactNode;
+  namaSitus: string;
+  namaPengguna?: string | null;
+  peran: PeranPengguna;
+}
+
+function dapatkanInisial(nama?: string | null): string {
+  if (!nama) return "AR";
+  const kata = nama.trim().split(" ");
+  if (kata.length >= 2) {
+    return (kata[0][0] + kata[1][0]).toUpperCase();
+  }
+  return kata[0].slice(0, 2).toUpperCase();
+}
+
+export default function AppShellPeserta({
+  children,
+  namaSitus,
+  namaPengguna,
+  peran,
+}: AppShellPesertaProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const supabase = buatKlienSupabaseBrowser();
+  const [sedangKeluar, setSedangKeluar] = useState(false);
+
+  async function tanganiKeluar() {
+    setSedangKeluar(true);
+    await supabase.auth.signOut();
+    router.push("/login");
+    router.refresh();
+  }
+
+  const inisial = dapatkanInisial(namaPengguna);
+  const adalahStaf = peran === "admin" || peran === "editor_soal";
+
+  // Menu Desktop Sidebar
+  const navItemsDesktop = [
+    {
+      href: "/ujian",
+      label: "Katalog Ulangan",
+      sublabel: "Bank soal & evaluasi",
+      ikon: BookOpen,
+      aktif: pathname === "/ujian" || pathname.startsWith("/ujian/"),
+    },
+    {
+      href: "/profil",
+      label: "Riwayat & Sertifikat",
+      sublabel: "Hasil & kredensial resmi",
+      ikon: Award,
+      aktif: pathname === "/profil",
+    },
+    {
+      href: "/leaderboard",
+      label: "Papan Peringkat",
+      sublabel: "Capaian prestasi berkala",
+      ikon: Trophy,
+      aktif: pathname === "/leaderboard",
+    },
+  ];
+
+  return (
+    <div className="min-h-dvh bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 flex transition-colors duration-200">
+      {/* ==================================================================== */}
+      {/* 1. FIXED LEFT SIDEBAR (DESKTOP >= 1024px)                            */}
+      {/* ==================================================================== */}
+      <aside className="hidden lg:flex w-64 fixed inset-y-0 left-0 z-30 flex-col justify-between border-r border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl shadow-sm">
+        {/* Header Sidebar: Brand & Identitas */}
+        <div className="p-5 border-b border-slate-100 dark:border-slate-800/80">
+          <Link
+            href="/ujian"
+            className="group flex items-center gap-3 transition-opacity hover:opacity-95"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-md shadow-blue-500/25 ring-1 ring-white/20 transition-transform group-hover:scale-105">
+              <GraduationCap className="h-6 w-6 stroke-[2.2]" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-base font-black tracking-tight text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                {namaSitus}
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                Portal Peserta
+              </span>
+            </div>
+          </Link>
+        </div>
+
+        {/* Navigasi Utama Sidebar */}
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
+          <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Menu Pembelajaran
+          </p>
+
+          {navItemsDesktop.map((item) => {
+            const Ikon = item.ikon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`group flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-bold transition-all ${
+                  item.aktif
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
+                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${
+                    item.aktif
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+                  }`}
+                >
+                  <Ikon className="h-4 w-4" />
+                </div>
+                <div className="flex flex-col min-w-0 flex-1">
+                  <span className="truncate">{item.label}</span>
+                  <span
+                    className={`text-[10px] font-normal truncate ${
+                      item.aktif
+                        ? "text-blue-100"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {item.sublabel}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+
+          {adalahStaf && (
+            <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80">
+              <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Staf & Pengajar
+              </p>
+              <Link
+                href="/admin"
+                className="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition-all"
+              >
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 group-hover:scale-105 transition-transform">
+                  <ShieldCheck className="h-4 w-4" />
+                </div>
+                <div className="flex flex-col min-w-0 flex-1">
+                  <span className="truncate">Panel Administrator</span>
+                  <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400 truncate">
+                    Kelola ujian & peserta
+                  </span>
+                </div>
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Sidebar: Tema, Profil & Keluar */}
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Tampilan Layar
+            </span>
+            <SakelarTema ringkas />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-xs font-black text-white shrink-0">
+                {inisial}
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                  {namaPengguna || "Peserta"}
+                </span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 capitalize truncate">
+                  {peran.replace("_", " ")}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={tanganiKeluar}
+              disabled={sedangKeluar}
+              className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-white dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
+              title="Keluar dari akun"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* ==================================================================== */}
+      {/* 2. TOPBAR KHUSUS MOBILE (< 1024px) - TANPA HAMBURGER MENU            */}
+      {/* ==================================================================== */}
+      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl px-4 flex items-center justify-between shadow-xs">
+        <Link href="/ujian" className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-sm">
+            <GraduationCap className="h-4 w-4" />
+          </div>
+          <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white truncate max-w-[160px]">
+            {namaSitus}
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <SakelarTema ringkas />
+          <Link
+            href="/profil"
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+          >
+            {inisial}
+          </Link>
+        </div>
+      </header>
+
+      {/* ==================================================================== */}
+      {/* 3. KONTEN UTAMA APLIKASI (RESPONSIF DENGAN OFFSET SIDEBAR/BOTTOMNAV) */}
+      {/* ==================================================================== */}
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 pt-14 lg:pt-0 pb-24 lg:pb-8">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {children}
+        </main>
+      </div>
+
+      {/* ==================================================================== */}
+      {/* 4. FIXED MOBILE BOTTOM NAVBAR (< 1024px) DENGAN TAB TENGAH ULANGAN   */}
+      {/* ==================================================================== */}
+      <nav
+        aria-label="Navigasi Bawah Mobile"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl px-2 shadow-lg"
+      >
+        <div className="grid grid-cols-5 h-full items-center relative">
+          {/* Tab 1: Ringkasan / Beranda */}
+          <Link
+            href="/ujian"
+            className={`flex flex-col items-center justify-center gap-1 transition-colors ${
+              pathname === "/ujian" && !pathname.includes("/hasil")
+                ? "text-blue-600 dark:text-blue-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <LayoutDashboard className="h-5 w-5" />
+            <span className="text-[10px] tracking-tight">Beranda</span>
+          </Link>
+
+          {/* Tab 2: Papan Peringkat */}
+          <Link
+            href="/leaderboard"
+            className={`flex flex-col items-center justify-center gap-1 transition-colors ${
+              pathname === "/leaderboard"
+                ? "text-blue-600 dark:text-blue-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <Trophy className="h-5 w-5" />
+            <span className="text-[10px] tracking-tight">Peringkat</span>
+          </Link>
+
+          {/* Tab 3: TENGAH & PALING BESAR -> ULANGAN (FLOATING ELEVATED TAB) */}
+          <div className="flex justify-center items-center -mt-6">
+            <Link
+              href="/ujian"
+              className="group flex flex-col items-center justify-center focus:outline-none"
+              title="Katalog Ulangan"
+            >
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 text-white shadow-xl shadow-blue-600/40 ring-4 ring-white dark:ring-[#090d16] transition-transform active:scale-95 group-hover:scale-105">
+                <BookOpen className="h-7 w-7 stroke-[2.3]" />
+              </div>
+              <span className="text-[11px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 mt-1">
+                Ulangan
+              </span>
+            </Link>
+          </div>
+
+          {/* Tab 4: Sertifikat */}
+          <Link
+            href="/profil"
+            className={`flex flex-col items-center justify-center gap-1 transition-colors ${
+              pathname === "/profil"
+                ? "text-blue-600 dark:text-blue-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <Award className="h-5 w-5" />
+            <span className="text-[10px] tracking-tight">Sertifikat</span>
+          </Link>
+
+          {/* Tab 5: Akun / Profil */}
+          <Link
+            href="/profil?tab=profil"
+            className={`flex flex-col items-center justify-center gap-1 transition-colors ${
+              pathname.includes("tab=profil")
+                ? "text-blue-600 dark:text-blue-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <User className="h-5 w-5" />
+            <span className="text-[10px] tracking-tight">Akun</span>
+          </Link>
+        </div>
+      </nav>
+    </div>
+  );
+}

@@ -17,6 +17,16 @@ import type {
 
 export const dynamic = "force-dynamic";
 
+function bersihkanTeksWinAnsi(teks: string): string {
+  if (!teks) return "";
+  // Hapus karakter Arab atau karakter non-WinAnsi agar StandardFonts (Helvetica / Times) tidak crash
+  return teks
+    .replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g, "")
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function hexToRgb(hex: string) {
   const bersih = hex.replace("#", "");
   const bigint = parseInt(bersih, 16);
@@ -126,12 +136,15 @@ export async function GET(request: NextRequest) {
 
       const kodeVerifikasi = buatKodeSertifikat();
       const infoGrade = dapatkanInfoGrade(percobaan.grade);
+      const gradeLabelLatin = infoGrade.grade
+        ? `${infoGrade.label} (${infoGrade.arti})`
+        : "";
       const snapshotData = {
         nama_peserta: percobaan.profil.nama_lengkap || "Peserta Ujian",
         judul_ujian: percobaan.ujian.judul || "Ujian Pembelajaran",
         nilai: Number(percobaan.nilai) || 0,
         grade: infoGrade.grade,
-        grade_label: infoGrade.grade ? `${infoGrade.label} (${infoGrade.arab})` : "",
+        grade_label: gradeLabelLatin,
         tanggal_lulus: percobaan.waktu_selesai || new Date().toISOString(),
         kode_verifikasi: kodeVerifikasi,
         penyelenggara: "Arkana-LMS",
@@ -306,6 +319,9 @@ export async function GET(request: NextRequest) {
           )
           .replace(/\{\{kode\}\}/gi, dataSertifikat.kode_verifikasi)
           .replace(/\{\{penyelenggara\}\}/gi, dataSertifikat.penyelenggara);
+
+        teks = bersihkanTeksWinAnsi(teks);
+        if (!teks) continue;
 
         // Pilih font
         const adalahBold =

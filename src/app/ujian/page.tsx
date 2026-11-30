@@ -16,7 +16,7 @@ import {
   ChevronRight,
   BarChart3,
 } from "lucide-react";
-import NavbarAplikasi from "@/components/NavbarAplikasi";
+import AppShellPeserta from "@/components/AppShellPeserta";
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
@@ -45,7 +45,7 @@ export default async function DaftarUjianPage() {
 
   const adminDb = buatKlienSupabaseAdmin();
 
-  // 1. Ambil seluruh ujian yang berstatus 'terbit'
+  // 1. Ambil seluruh ulangan yang berstatus 'terbit'
   const { data: daftarUjianRaw } = await adminDb
     .from("ujian")
     .select("*")
@@ -63,7 +63,7 @@ export default async function DaftarUjianPage() {
 
   const percobaanList = (percobaanListRaw || []) as PercobaanUjian[];
 
-  // Kelompokkan percobaan per ujian
+  // Kelompokkan percobaan per ulangan
   const percobaanPerUjian: Record<string, PercobaanUjian[]> = {};
   for (const p of percobaanList) {
     if (!percobaanPerUjian[p.ujian_id]) {
@@ -80,7 +80,7 @@ export default async function DaftarUjianPage() {
 
   const totalSertifikatPeserta = hitungSertifikat || 0;
 
-  // 4. Hitung jumlah soal aktif per ujian
+  // 4. Hitung jumlah soal aktif per ulangan
   const { data: soalAktifList } = await adminDb
     .from("soal")
     .select("ujian_id")
@@ -95,15 +95,15 @@ export default async function DaftarUjianPage() {
   const sekarang = new Date();
 
   // Statistik ringkas peserta
-  const ujianDiikutiSet = new Set(
+  const ulanganDiikutiSet = new Set(
     percobaanList.filter((p) => p.status !== "dianulir").map((p) => p.ujian_id)
   );
-  const ujianLulusSet = new Set(
+  const ulanganLulusSet = new Set(
     percobaanList.filter((p) => p.lulus).map((p) => p.ujian_id)
   );
 
-  const totalDiikuti = ujianDiikutiSet.size;
-  const totalLulus = ujianLulusSet.size;
+  const totalDiikuti = ulanganDiikutiSet.size;
+  const totalLulus = ulanganLulusSet.size;
 
   // Sambutan waktu dinamis (WIB)
   const jamSekarang = new Date().getUTCHours() + 7;
@@ -113,66 +113,70 @@ export default async function DaftarUjianPage() {
   else if (jamSekarang >= 15 && jamSekarang < 18) sapaanWaktu = "Selamat Sore";
   else sapaanWaktu = "Selamat Malam";
 
-  return (
-    <div className="min-h-dvh bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      <NavbarAplikasi
-        namaSitus={pengaturan.nama_situs}
-        namaPengguna={profil.nama_lengkap}
-        peran={profil.peran}
-      />
+  // Periksa apakah ada ulangan aktif yang sedang berlangsung
+  const ulanganSedangBerlangsung = daftarUjian.find((u) => {
+    const list = percobaanPerUjian[u.id] || [];
+    return list.some((p) => p.status === "berlangsung");
+  });
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+  return (
+    <AppShellPeserta
+      namaSitus={pengaturan.nama_situs}
+      namaPengguna={profil.nama_lengkap}
+      peran={profil.peran}
+    >
+      <div className="space-y-8">
         {/* ============================================================== */}
-        {/* 1. HERO BANNER MODERN DENGAN STATISTIK PESERTA                */}
+        {/* 1. HERO BANNER BERSIH TANPA TOMBOL DUPLIKAT                   */}
         {/* ============================================================== */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#1e3a8a] p-6 sm:p-8 text-white shadow-xl shadow-slate-900/10 border border-slate-800">
+        <section
+          aria-label="Ringkasan Belajar"
+          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#1e3a8a] p-6 sm:p-8 text-white shadow-xl shadow-slate-900/10 border border-slate-800"
+        >
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-blue-500/15 blur-3xl" />
           <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl" />
 
-          <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div className="relative z-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-300 backdrop-blur-md border border-blue-400/30">
                   <Sparkles className="h-3.5 w-3.5 text-blue-400" />
-                  Portal Pembelajaran & Ujian
+                  Katalog Ulangan & Evaluasi
                 </span>
                 <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-slate-300">
                   {pengaturan.nama_situs}
                 </span>
               </div>
 
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl text-white">
+              <h1 className="text-2xl font-black tracking-tight sm:text-3xl text-white">
                 {sapaanWaktu},{" "}
                 <span className="text-blue-300">
                   {profil.nama_lengkap || profil.email?.split("@")[0] || "Peserta"}
                 </span>
               </h1>
-              <p className="max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
-                Pilih paket ujian aktif yang tersedia di bawah ini. Selesaikan evaluasi dengan nilai di atas batas kelulusan untuk memperoleh sertifikat resmi ber-QR.
+              <p className="max-w-2xl text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Pilih paket ulangan aktif di bawah ini untuk menguji pemahaman materi. Nilai di atas KKM otomatis menerbitkan sertifikat resmi ber-QR.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/member"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 hover:shadow-blue-500/40 active:scale-[0.98]"
-              >
-                <Award className="h-4 w-4" />
-                <span>Area Member & Sertifikat</span>
-              </Link>
-              <Link
-                href="/leaderboard"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md border border-white/15 transition-all hover:bg-white/20 active:scale-[0.98]"
-              >
-                <Trophy className="h-4 w-4 text-orange-400" />
-                <span>Papan Peringkat</span>
-              </Link>
-            </div>
+            {/* Maksimal 1 aksi kontekstual spesifik jika ada ulangan aktif */}
+            {ulanganSedangBerlangsung && (
+              <div className="shrink-0 pt-2 sm:pt-0">
+                <Link
+                  href={`/ujian/${ulanganSedangBerlangsung.id}`}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-orange-600/30 hover:bg-orange-500 transition-all active:scale-[0.98]"
+                >
+                  <PlayCircle className="h-4 w-4" />
+                  <span>Lanjutkan Ulangan Aktif</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            )}
           </div>
-        </div>
+        </section>
 
         {/* ============================================================== */}
-        {/* 2. STATISTIK RINGKAS PENGERJAAN PESERTA                        */}
+        {/* 2. STATISTIK RINGKAS CAPAIAN ULANGAN PESERTA                  */}
         {/* ============================================================== */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div
@@ -181,7 +185,7 @@ export default async function DaftarUjianPage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Ujian Tersedia
+                Ulangan Tersedia
               </span>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800/60">
                 <BookOpen className="h-5 w-5" />
@@ -203,7 +207,7 @@ export default async function DaftarUjianPage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Ujian Diikuti
+                Ulangan Diikuti
               </span>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800/60">
                 <FileCheck2 className="h-5 w-5" />
@@ -214,7 +218,7 @@ export default async function DaftarUjianPage() {
                 {totalDiikuti}
               </span>
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Dari {daftarUjian.length} Ujian
+                Dari {daftarUjian.length} Ulangan
               </span>
             </div>
           </div>
@@ -225,7 +229,7 @@ export default async function DaftarUjianPage() {
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Ujian Lulus KKM
+                Lulus KKM
               </span>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60">
                 <GraduationCap className="h-5 w-5" />
@@ -238,7 +242,7 @@ export default async function DaftarUjianPage() {
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
                 {totalDiikuti > 0
                   ? `${Math.round((totalLulus / totalDiikuti) * 100)}% Kelulusan`
-                  : "Siap Ujian"}
+                  : "Siap"}
               </span>
             </div>
           </div>
@@ -260,7 +264,7 @@ export default async function DaftarUjianPage() {
                 {totalSertifikatPeserta}
               </span>
               <Link
-                href="/member"
+                href="/profil"
                 className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"
               >
                 <span>Lihat Sertifikat</span>
@@ -271,21 +275,21 @@ export default async function DaftarUjianPage() {
         </div>
 
         {/* ============================================================== */}
-        {/* 3. KATALOG UJIAN TERSEDIA (BENTO GRID 2026)                    */}
+        {/* 3. DAFTAR PAKET ULANGAN (BENTO GRID 2026)                      */}
         {/* ============================================================== */}
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
             <div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                Daftar Paket Ujian
+                Daftar Paket Ulangan
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Pilih ujian untuk memulai simulasi evaluasi dan penilaian otomatis
+                Pilih ulangan untuk memulai pengerjaan soal dan penilaian otomatis
               </p>
             </div>
             <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700/80 w-fit">
-              {daftarUjian.length} Ujian Terdaftar
+              {daftarUjian.length} Ulangan Aktif
             </span>
           </div>
 
@@ -296,10 +300,10 @@ export default async function DaftarUjianPage() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Belum Ada Ujian yang Diterbitkan
+                  Belum Ada Ulangan yang Diterbitkan
                 </h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                  Silakan periksa kembali berkala saat pengajar atau administrator telah menerbitkan paket ujian baru.
+                  Silakan periksa kembali saat pengajar atau administrator telah menerbitkan paket ulangan baru.
                 </p>
               </div>
             </div>
@@ -459,7 +463,7 @@ export default async function DaftarUjianPage() {
                       <div className="grid grid-cols-2 gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 pt-1">
                         <div className="flex items-center gap-1.5">
                           <BookOpen className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                          <span className="truncate">{totalSoal} Soal Pilihan Ganda</span>
+                          <span className="truncate">{totalSoal} Soal Ulangan</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
@@ -506,36 +510,36 @@ export default async function DaftarUjianPage() {
                       {percobaanAktif ? (
                         <Link
                           href={`/ujian/${ujian.id}`}
-                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-600/30 transition-all hover:bg-orange-500 hover:shadow-orange-500/40 active:scale-[0.98]"
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-600/30 transition-all hover:bg-orange-500 hover:shadow-orange-500/40 active:scale-[0.98]"
                         >
                           <PlayCircle className="h-4 w-4" />
-                          <span>Lanjutkan Ujian</span>
+                          <span>Lanjutkan Ulangan</span>
                         </Link>
                       ) : habisPercobaan ? (
                         <div className="space-y-2">
-                          <div className="w-full text-center rounded-xl bg-slate-100 dark:bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                          <div className="w-full text-center rounded-2xl bg-slate-100 dark:bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                             Batas Maksimal Percobaan Habis
                           </div>
                           {percobaanTerakhir && (
                             <Link
                               href={`/ujian/${ujian.id}/hasil`}
-                              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
+                              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-2xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
                             >
                               <BarChart3 className="h-3.5 w-3.5" />
-                              <span>Lihat Hasil & Pembahasan Ujian</span>
+                              <span>Lihat Hasil & Pembahasan Ulangan</span>
                             </Link>
                           )}
                         </div>
                       ) : jadwalTerkunci ? (
-                        <div className="w-full text-center rounded-xl bg-slate-100 dark:bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                        <div className="w-full text-center rounded-2xl bg-slate-100 dark:bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                           {pesanJadwal}
                         </div>
                       ) : (
                         <Link
                           href={`/ujian/${ujian.id}/persiapan`}
-                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 hover:shadow-blue-500/40 active:scale-[0.98]"
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 hover:shadow-blue-500/40 active:scale-[0.98]"
                         >
-                          <span>{percobaanTerakhir ? "Ulangi Ujian" : "Mulai Ujian"}</span>
+                          <span>{percobaanTerakhir ? "Ulangi Ulangan" : "Mulai Ulangan"}</span>
                           <ArrowRight className="h-4 w-4" />
                         </Link>
                       )}
@@ -546,7 +550,7 @@ export default async function DaftarUjianPage() {
                           className="text-center text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline pt-0.5 inline-flex items-center justify-center gap-1"
                         >
                           <BarChart3 className="h-3.5 w-3.5" />
-                          <span>Lihat Riwayat & Pembahasan Sebelumnya</span>
+                          <span>Lihat Riwayat & Pembahasan</span>
                         </Link>
                       )}
 
@@ -560,7 +564,7 @@ export default async function DaftarUjianPage() {
             </div>
           )}
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShellPeserta>
   );
 }

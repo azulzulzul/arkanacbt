@@ -1,4 +1,4 @@
-import NavbarAplikasi from "@/components/NavbarAplikasi";
+import AppShellPeserta from "@/components/AppShellPeserta";
 import AreaMember, {
   type ItemSertifikatMember,
   type ItemRiwayatMember,
@@ -12,11 +12,17 @@ export const dynamic = "force-dynamic";
 export default async function ProfilPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lengkapi?: string }>;
+  searchParams: Promise<{ lengkapi?: string; tab?: string }>;
 }) {
   const { profil } = await wajibLogin();
   const pengaturan = await ambilPengaturanSitus();
   const params = await searchParams;
+  const tabAwal =
+    params.tab === "profil"
+      ? "profil"
+      : params.tab === "riwayat"
+      ? "riwayat"
+      : undefined;
 
   const adminDb = buatKlienSupabaseAdmin();
 
@@ -70,20 +76,20 @@ export default async function ProfilPage({
   });
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-[#0f172a] dark:text-[#f1f5f9] transition-colors duration-200">
-      <NavbarAplikasi
-        namaSitus={pengaturan.nama_situs}
-        namaPengguna={profil.nama_lengkap}
-        peran={profil.peran}
-      />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+    <AppShellPeserta
+      namaSitus={pengaturan.nama_situs}
+      namaPengguna={profil.nama_lengkap}
+      peran={profil.peran}
+    >
+      <div className="w-full">
         <AreaMember
           profil={profil}
           wajibLengkapi={params.lengkapi === "1"}
           daftarSertifikat={daftarSertifikat}
           daftarRiwayat={daftarRiwayat}
+          tabAwal={tabAwal}
         />
-      </main>
-    </div>
+      </div>
+    </AppShellPeserta>
   );
 }

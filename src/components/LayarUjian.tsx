@@ -583,18 +583,18 @@ export default function LayarUjian({
                 const terpilih = jawabanAktif?.jawaban_dipilih === opsi.label;
                 return (
                   <button
-                    key={opsi.label}
+                    key={`${soalAktif.id}-${opsi.label}`}
                     type="button"
                     onClick={() => pilihJawaban(opsi.label)}
-                    style={{ "--stagger-index": idx } as React.CSSProperties}
+                    style={{ animationDelay: `${idx * 60}ms` }}
                     className={`
                       w-full text-left rounded-2xl border-2 p-4 sm:p-5
                       min-h-[56px] flex items-start gap-4 cursor-pointer
-                      glass-option-2026 animate-option-reveal active:scale-[0.985]
+                      glass-option-2026 animate-option-reveal active:scale-[0.985] transition-all
                       ${
                         terpilih
-                          ? "glass-option-selected-blue text-slate-900 dark:text-white ring-2 ring-blue-500/30 scale-[1.01]"
-                          : "border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/80 text-slate-800 dark:text-slate-100 hover:border-blue-400 dark:hover:border-blue-600/60 hover:bg-slate-50 dark:hover:bg-slate-850"
+                          ? "border-blue-600 dark:border-blue-500 bg-blue-50/90 dark:bg-blue-950/70 text-blue-950 dark:text-blue-100 ring-2 ring-blue-500/30 scale-[1.01] shadow-md"
+                          : "border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-slate-800/90"
                       }
                     `}
                   >
