@@ -28,7 +28,7 @@ export default async function DaftarUjianPage() {
   const { data: percobaanListRaw } = await adminDb
     .from("percobaan_ujian")
     .select(
-      "id, ujian_id, status, nilai, grade, lulus, jumlah_benar, total_soal, durasi_detik, waktu_mulai, waktu_selesai, created_at, ujian:ujian_id(judul), sertifikat:sertifikat(id, status)"
+      "id, ujian_id, status, nilai, grade, lulus, jumlah_benar, total_soal, durasi_detik, waktu_mulai, waktu_selesai, created_at, ujian:ujian_id(judul, nilai_kelulusan), sertifikat:sertifikat(id, status)"
     )
     .eq("peserta_id", profil.id)
     .order("created_at", { ascending: false });
@@ -51,6 +51,7 @@ export default async function DaftarUjianPage() {
       id: r.id,
       ujian_id: r.ujian_id,
       judul_ujian: r.ujian?.judul || "Ujian",
+      nilai_kelulusan: r.ujian?.nilai_kelulusan ?? 70,
       status: r.status,
       nilai: Number(r.nilai || 0),
       grade: r.grade || null,

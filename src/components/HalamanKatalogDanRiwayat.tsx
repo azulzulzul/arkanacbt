@@ -18,6 +18,7 @@ import {
   FileCheck2,
   ChevronRight,
   XCircle,
+  PenLine,
 } from "lucide-react";
 import { dapatkanInfoGrade } from "@/lib/grade";
 import RekamanMateriNonaktif from "@/components/RekamanMateriNonaktif";
@@ -28,6 +29,7 @@ export interface ItemRiwayatPeserta {
   id: string;
   ujian_id: string;
   judul_ujian: string;
+  nilai_kelulusan?: number;
   status: string;
   nilai: number;
   grade: string | null;
@@ -71,6 +73,41 @@ function formatDurasi(detik: number | null): string {
   const mnt = Math.floor(detik / 60);
   const dtk = detik % 60;
   return `${mnt}m ${dtk}d`;
+}
+
+type VarianKartuStatus = "info" | "sukses" | "peringatan" | "gagal";
+
+function dapatkanTemaKartu(varian: VarianKartuStatus) {
+  switch (varian) {
+    case "info":
+      return {
+        glow: "bg-gradient-to-r from-sky-400/25 via-blue-400/10 to-transparent dark:from-blue-500/25 dark:via-blue-500/10 dark:to-transparent",
+        ikonBox:
+          "bg-white/95 dark:bg-blue-950/70 text-sky-600 dark:text-blue-400 border border-sky-200/80 dark:border-blue-500/40 shadow-[0_4px_12px_rgba(14,165,233,0.18)] dark:shadow-[0_0_16px_rgba(59,130,246,0.3)]",
+        Ikon: PenLine,
+      };
+    case "sukses":
+      return {
+        glow: "bg-gradient-to-r from-emerald-400/25 via-emerald-400/10 to-transparent dark:from-emerald-500/25 dark:via-emerald-500/10 dark:to-transparent",
+        ikonBox:
+          "bg-white/95 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/40 shadow-[0_4px_12px_rgba(16,185,129,0.2)] dark:shadow-[0_0_16px_rgba(52,211,153,0.3)]",
+        Ikon: CheckCircle2,
+      };
+    case "peringatan":
+      return {
+        glow: "bg-gradient-to-r from-orange-400/25 via-orange-400/10 to-transparent dark:from-orange-500/25 dark:via-orange-500/10 dark:to-transparent",
+        ikonBox:
+          "bg-white/95 dark:bg-orange-950/70 text-orange-600 dark:text-orange-400 border border-orange-200/80 dark:border-orange-500/40 shadow-[0_4px_12px_rgba(249,115,22,0.2)] dark:shadow-[0_0_16px_rgba(251,146,60,0.3)]",
+        Ikon: BookOpen,
+      };
+    case "gagal":
+      return {
+        glow: "bg-gradient-to-r from-rose-400/25 via-rose-400/10 to-transparent dark:from-rose-500/25 dark:via-rose-500/10 dark:to-transparent",
+        ikonBox:
+          "bg-white/95 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-500/40 shadow-[0_4px_12px_rgba(244,63,94,0.2)] dark:shadow-[0_0_16px_rgba(244,63,94,0.3)]",
+        Ikon: XCircle,
+      };
+  }
 }
 
 export default function HalamanKatalogDanRiwayat({
@@ -374,49 +411,43 @@ export default function HalamanKatalogDanRiwayat({
                   : null;
                 const nilaiKkm = ujian.nilai_kelulusan;
 
-                // Gaya kartu berbeda antara belum dikerjakan vs sudah dikerjakan
-                const gayaKartu = percobaanAktif
-                  ? "border-l-4 border-l-orange-500 border-orange-200/80 dark:border-orange-800/70"
-                  : percobaanTerakhir
-                  ? percobaanTerakhir.lulus
-                    ? "border-l-4 border-l-emerald-500 border-emerald-200/70 dark:border-emerald-900/60 bg-emerald-50/15 dark:bg-emerald-950/15"
-                    : "border-l-4 border-l-slate-400 dark:border-l-slate-600 border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/60"
-                  : "border-l-4 border-l-blue-500 border-blue-200/90 dark:border-blue-800/70 bg-gradient-to-br from-white via-white to-blue-50/50 dark:from-slate-900/95 dark:via-slate-900/95 dark:to-blue-950/35 ring-1 ring-blue-500/10";
-
-                const gayaIkon = percobaanAktif
-                  ? "bg-orange-500 text-white shadow-sm shadow-orange-500/30"
-                  : percobaanTerakhir
-                  ? percobaanTerakhir.lulus
-                    ? "bg-emerald-500/15 text-emerald-600 border border-emerald-400/60 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/50 shadow-[0_0_16px_rgba(16,185,129,0.4)] dark:shadow-[0_0_20px_rgba(52,211,153,0.4)]"
-                    : "bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
-                  : "bg-blue-600 text-white shadow-md shadow-blue-600/25";
+                // Tentukan varian kartu ala notifikasi modern (Information / Success / Warning Mepet KKM / Error)
+                let varianKartu: VarianKartuStatus = "info";
+                if (percobaanAktif) {
+                  varianKartu = "peringatan";
+                } else if (percobaanTerakhir && nilaiTerakhir !== null) {
+                  const mepetKkm = Math.abs(nilaiTerakhir - nilaiKkm) <= 10;
+                  if (mepetKkm) {
+                    varianKartu = "peringatan";
+                  } else if (percobaanTerakhir.lulus) {
+                    varianKartu = "sukses";
+                  } else {
+                    varianKartu = "gagal";
+                  }
+                }
+                const temaKartu = dapatkanTemaKartu(varianKartu);
+                const IkonKartu = temaKartu.Ikon;
 
                 return (
                   <div
                     key={ujian.id}
                     style={{ animationDelay: `${index * 40}ms` }}
-                    className={`animate-stagger glass-card relative rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-md transition-all duration-200 group ${gayaKartu}`}
+                    className="animate-stagger glass-card shadow-kartu-bawah relative rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 hover:border-blue-400/70 dark:hover:border-blue-500/50 transition-all duration-200 group"
                   >
-                    {/* Cahaya hijau lembut di dalam kartu saja saat ujian sudah Lulus */}
-                    {percobaanTerakhir?.lulus && (
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden z-0"
-                      >
-                        <div className="absolute -top-10 -left-10 h-36 w-36 rounded-full bg-emerald-500/20 dark:bg-emerald-400/20 blur-2xl" />
-                      </div>
-                    )}
+                    {/* Efek cahaya lembut sisi kiri di dalam kartu (tanpa meluber keluar) */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden z-0"
+                    >
+                      <div className={`h-full w-2/3 sm:w-1/2 ${temaKartu.glow}`} />
+                    </div>
 
                     {/* SISI KIRI: Ikon, Info Paket & Metadata */}
                     <div className="relative z-[1] flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
                       <div
-                        className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl shrink-0 group-hover:scale-105 transition-transform mt-0.5 ${gayaIkon}`}
+                        className={`flex h-11 w-11 items-center justify-center rounded-xl shrink-0 group-hover:scale-105 transition-transform mt-0.5 ${temaKartu.ikonBox}`}
                       >
-                        {percobaanTerakhir?.lulus ? (
-                          <CheckCircle2 className="h-5 w-5 stroke-[2.2]" />
-                        ) : (
-                          <BookOpen className="h-5 w-5 stroke-[2.2]" />
-                        )}
+                        <IkonKartu className="h-5 w-5 stroke-[2.2]" />
                       </div>
 
                       <div className="space-y-1.5 min-w-0 flex-1">
@@ -603,61 +634,91 @@ export default function HalamanKatalogDanRiwayat({
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {daftarRiwayat.map((item, index) => {
                 const infoGrade = dapatkanInfoGrade(item.grade);
                 const adalahDianulir = item.status === "dianulir";
+                const nilaiBulat = Math.round(Number(item.nilai || 0));
+                const kkm = item.nilai_kelulusan ?? 70;
+                const mepetKkm = !adalahDianulir && Math.abs(nilaiBulat - kkm) <= 10;
+
+                const varianRiwayat: VarianKartuStatus = adalahDianulir
+                  ? "gagal"
+                  : mepetKkm
+                  ? "peringatan"
+                  : item.lulus
+                  ? "sukses"
+                  : "gagal";
+
+                const temaRiwayat = dapatkanTemaKartu(varianRiwayat);
+                const IkonRiwayat = temaRiwayat.Ikon;
 
                 return (
                   <div
                     key={item.id}
                     style={{ animationDelay: `${index * 40}ms` }}
-                    className="animate-stagger glass-card hover:-translate-y-0.5 rounded-2xl p-3.5 sm:p-4 transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 shadow-sm border border-slate-200/80 dark:border-slate-800"
+                    className="animate-stagger glass-card shadow-kartu-bawah relative hover:-translate-y-0.5 rounded-2xl p-3.5 sm:p-4 transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 group"
                   >
-                    <div className="space-y-1.5 min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2 md:justify-start">
-                        <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
-                          {item.judul_ujian}
-                        </h4>
+                    {/* Efek cahaya lembut sisi kiri di dalam kartu */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden z-0"
+                    >
+                      <div className={`h-full w-2/3 sm:w-1/2 ${temaRiwayat.glow}`} />
+                    </div>
 
-                        {adalahDianulir ? (
-                          <span className="shrink-0 rounded-full bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
-                            Dianulir
-                          </span>
-                        ) : item.lulus ? (
-                          <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
-                            <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                            Lulus KKM
-                          </span>
-                        ) : (
-                          <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
-                            <XCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
-                            Belum Lulus
-                          </span>
-                        )}
+                    <div className="relative z-[1] flex items-start gap-3 min-w-0 flex-1">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl shrink-0 mt-0.5 ${temaRiwayat.ikonBox}`}
+                      >
+                        <IkonRiwayat className="h-5 w-5 stroke-[2.2]" />
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                          {formatTanggalIndo(item.waktu_selesai || item.waktu_mulai)}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
-                          {formatDurasi(item.durasi_detik)}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                          {item.jumlah_benar}/{item.total_soal} benar
-                        </span>
+                      <div className="space-y-1.5 min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2 md:justify-start">
+                          <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                            {item.judul_ujian}
+                          </h4>
+
+                          {adalahDianulir ? (
+                            <span className="shrink-0 rounded-full bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
+                              Dianulir
+                            </span>
+                          ) : item.lulus ? (
+                            <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                              <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                              Lulus KKM
+                            </span>
+                          ) : (
+                            <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
+                              <XCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
+                              Belum Lulus
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                            {formatTanggalIndo(item.waktu_selesai || item.waktu_mulai)}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
+                            {formatDurasi(item.durasi_detik)}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                            {item.jumlah_benar}/{item.total_soal} benar
+                          </span>
+                        </div>
                       </div>
                     </div>
 
                     {/* Nilai & Tombol Pembahasan / Hasil */}
-                    <div className="flex items-center justify-between md:justify-end gap-4 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800/80">
+                    <div className="relative z-[1] flex items-center justify-between md:justify-end gap-4 pt-2 md:pt-0 border-t md:border-t-0 border-slate-200/60 dark:border-white/[0.08]">
                       <div className="flex items-baseline gap-2 md:block md:text-right">
                         <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight leading-none">
-                          {Math.round(Number(item.nilai || 0))}
+                          {nilaiBulat}
                         </div>
                         {infoGrade.grade && (
                           <div className="text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 font-arabic-amiri">
@@ -669,7 +730,7 @@ export default function HalamanKatalogDanRiwayat({
                       <Link
                         href={`/ujian/${item.ujian_id}/hasil?percobaan_id=${item.id}`}
                         prefetch={true}
-                        className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-xs"
+                        className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-xs"
                       >
                         <span>Pembahasan</span>
                         <ArrowRight className="h-3.5 w-3.5" />
