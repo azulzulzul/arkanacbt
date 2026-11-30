@@ -13,6 +13,7 @@ import {
   TrendingUp,
   FileSpreadsheet,
 } from "lucide-react";
+import { dapatkanInfoGrade } from "@/lib/grade";
 
 export interface ItemPeringkatAdmin {
   peringkat: number;
@@ -21,6 +22,7 @@ export interface ItemPeringkatAdmin {
   nama_asli?: string;
   email?: string;
   nilai: number;
+  grade?: string | null;
   durasi_detik: number;
   waktu_selesai: string;
   lulus: boolean;
@@ -305,6 +307,7 @@ export default function LeaderboardAdmin({
                   <th className="py-3.5 px-4 text-center">Durasi</th>
                   <th className="py-3.5 px-4 text-center">Percobaan</th>
                   <th className="py-3.5 px-4 text-center">Status</th>
+                  <th className="py-3.5 px-4 text-center">Grade</th>
                   <th className="py-3.5 px-4 text-right">Nilai</th>
                 </tr>
               </thead>
@@ -360,6 +363,17 @@ export default function LeaderboardAdmin({
                       >
                         {item.lulus ? "Lulus" : "Tidak Lulus"}
                       </span>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-center">
+                      {item.lulus && item.grade ? (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#eff6ff] px-2 py-0.5 text-xs font-semibold text-[#1d4ed8]">
+                          <span className="font-arabic-amiri font-bold">{dapatkanInfoGrade(item.grade).arab}</span>
+                          <span>• {dapatkanInfoGrade(item.grade).label}</span>
+                        </span>
+                      ) : (
+                        <span className="text-xs text-[#94a3b8]">—</span>
+                      )}
                     </td>
 
                     <td className="py-3.5 px-4 text-right">

@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
     let query = adminDb
       .from("percobaan_ujian")
       .select(
-        "id, ujian_id, peserta_id, status, waktu_selesai, durasi_detik, nilai, lulus, created_at, ujian:ujian_id(judul)"
+        "id, ujian_id, peserta_id, status, waktu_selesai, durasi_detik, nilai, grade, lulus, created_at, ujian:ujian_id(judul)"
       )
       .eq("status", "selesai")
       .is("dianulir_oleh", null);
@@ -169,6 +169,7 @@ export async function GET(request: NextRequest) {
       nama_asli?: string;
       email?: string;
       nilai: number;
+      grade?: string | null;
       durasi_detik: number;
       waktu_selesai: string;
       lulus: boolean;
@@ -202,6 +203,7 @@ export async function GET(request: NextRequest) {
           nama_tampilan: namaTampilan,
           ...(adalahStaf ? { nama_asli: namaAsli, email: profil?.email } : {}),
           nilai: Number(terbaru.nilai) || 0,
+          grade: terbaru.grade || null,
           durasi_detik: Number(terbaru.durasi_detik) || 0,
           waktu_selesai: terbaru.waktu_selesai || terbaru.created_at,
           lulus: Boolean(terbaru.lulus),
@@ -224,6 +226,7 @@ export async function GET(request: NextRequest) {
           nama_tampilan: namaTampilan,
           ...(adalahStaf ? { nama_asli: namaAsli, email: profil?.email } : {}),
           nilai: rataNilai,
+          grade: terbaru.grade || null,
           durasi_detik: rataDurasi,
           waktu_selesai: terbaru.waktu_selesai || terbaru.created_at,
           lulus: semuaLulus,

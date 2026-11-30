@@ -13,12 +13,14 @@ import {
   TrendingUp,
   Award,
 } from "lucide-react";
+import { dapatkanInfoGrade } from "@/lib/grade";
 
 export interface ItemPeringkat {
   peringkat: number;
   peserta_id: string;
   nama_tampilan: string;
   nilai: number;
+  grade?: string | null;
   durasi_detik: number;
   waktu_selesai: string;
   lulus: boolean;
@@ -398,17 +400,24 @@ export default function LeaderboardPublik({
                       </td>
 
                       <td className="py-3.5 px-4 text-right">
-                        <span
-                          className={`text-base font-extrabold ${
-                            item.peringkat === 1
-                              ? "text-[#ea580c]"
-                              : item.nilai >= 70
-                              ? "text-[#16a34a]"
-                              : "text-[#0f172a]"
-                          }`}
-                        >
-                          {item.nilai}
-                        </span>
+                        <div className="flex flex-col items-end">
+                          <span
+                            className={`text-base font-extrabold ${
+                              item.peringkat === 1
+                                ? "text-[#ea580c]"
+                                : item.nilai >= 70
+                                ? "text-[#16a34a]"
+                                : "text-[#0f172a]"
+                            }`}
+                          >
+                            {item.nilai}
+                          </span>
+                          {item.lulus && item.grade && (
+                            <span className="text-[10px] font-bold text-[#1d4ed8] bg-[#eff6ff] px-1.5 py-0.5 rounded mt-0.5">
+                              {dapatkanInfoGrade(item.grade).label}
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

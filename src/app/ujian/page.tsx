@@ -15,6 +15,8 @@ import NavbarAplikasi from "@/components/NavbarAplikasi";
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { dapatkanInfoGrade } from "@/lib/grade";
+import RekamanMateriNonaktif from "@/components/RekamanMateriNonaktif";
 import type { PercobaanUjian, Ujian } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -195,19 +197,26 @@ export default async function DaftarUjianPage() {
                           )}
 
                           {!percobaanAktif && percobaanTerakhir && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-bold text-[#15803d] border border-[#86efac]">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              ✓ Sudah Dikerjakan
+                            </span>
+                          )}
+
+                          {!percobaanAktif && percobaanTerakhir && (
                             <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                 percobaanTerakhir.lulus
                                   ? "bg-[#f0fdf4] text-[#16a34a] border border-[#bbf7d0]"
                                   : "bg-[#fef2f2] text-[#dc2626] border border-[#fecaca]"
                               }`}
                             >
-                              {percobaanTerakhir.lulus ? (
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                              ) : (
-                                <AlertCircle className="h-3.5 w-3.5" />
-                              )}
                               Nilai Terakhir: {percobaanTerakhir.nilai}
+                              {percobaanTerakhir.lulus && percobaanTerakhir.grade && (
+                                <span className="font-bold">
+                                  • {dapatkanInfoGrade(percobaanTerakhir.grade).label} ({dapatkanInfoGrade(percobaanTerakhir.grade).arab})
+                                </span>
+                              )}
                             </span>
                           )}
                         </div>
@@ -303,6 +312,10 @@ export default async function DaftarUjianPage() {
                             Lihat Hasil Sebelumnya
                           </Link>
                         )}
+
+                        <div className="pt-1">
+                          <RekamanMateriNonaktif tipe="tombol" judulUjian={ujian.judul} />
+                        </div>
                       </div>
                     </div>
                   </div>

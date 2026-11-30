@@ -226,6 +226,7 @@ export default function DesainerSertifikat({
       .replace(/\{\{nama\}\}/gi, dataPratinjau.nama_peserta)
       .replace(/\{\{judul_ujian\}\}/gi, dataPratinjau.judul_ujian)
       .replace(/\{\{nilai\}\}/gi, String(dataPratinjau.nilai))
+      .replace(/\{\{grade\}\}/gi, "Mumtaz (ممتاز)")
       .replace(
         /\{\{tanggal\}\}/gi,
         new Date(dataPratinjau.tanggal_lulus).toLocaleDateString("id-ID", {
@@ -457,6 +458,7 @@ export default function DesainerSertifikat({
                       "{{nama}}",
                       "{{judul_ujian}}",
                       "{{nilai}}",
+                      "{{grade}}",
                       "{{tanggal}}",
                       "{{kode}}",
                       "{{penyelenggara}}",

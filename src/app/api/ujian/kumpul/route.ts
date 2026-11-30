@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { ambilPengaturanSitus } from "@/lib/pengaturan";
+import { hitungGrade } from "@/lib/grade";
 import type {
   PercobaanUjian,
   Soal,
@@ -156,6 +158,14 @@ export async function POST(request: NextRequest) {
     const nilaiKelulusan = ujian?.nilai_kelulusan ?? 70;
     const lulus = nilai >= nilaiKelulusan;
 
+    const pengaturan = await ambilPengaturanSitus();
+    const grade = hitungGrade(
+      nilai,
+      nilaiKelulusan,
+      pengaturan.grade_mumtaz_min ?? 90,
+      pengaturan.grade_jayyid_jiddan_min ?? 75
+    );
+
     const sekarang = new Date();
     const durasiDetik = Math.floor(
       (sekarang.getTime() - new Date(percobaan.waktu_mulai).getTime()) / 1000
@@ -177,6 +187,7 @@ export async function POST(request: NextRequest) {
         total_soal: totalSoal,
         nilai,
         lulus,
+        grade,
       })
       .eq("id", percobaan.id)
       .select("*")
@@ -195,6 +206,7 @@ export async function POST(request: NextRequest) {
         id: percobaanUpdated.id,
         nilai,
         lulus,
+        grade,
         jumlah_benar: jumlahBenar,
         total_soal: totalSoal,
         status: statusFinal,

@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { dapatkanInfoGrade } from "@/lib/grade";
 import type {
   ElemenTemplateSertifikat,
   PercobaanUjian,
@@ -123,10 +124,13 @@ export async function GET(request: NextRequest) {
       }
 
       const kodeVerifikasi = buatKodeSertifikat();
+      const infoGrade = dapatkanInfoGrade(percobaan.grade);
       const snapshotData = {
         nama_peserta: percobaan.profil.nama_lengkap || "Peserta Ujian",
         judul_ujian: percobaan.ujian.judul || "Ujian Pembelajaran",
         nilai: Number(percobaan.nilai) || 0,
+        grade: infoGrade.grade,
+        grade_label: infoGrade.grade ? `${infoGrade.label} (${infoGrade.arab})` : "",
         tanggal_lulus: percobaan.waktu_selesai || new Date().toISOString(),
         kode_verifikasi: kodeVerifikasi,
         penyelenggara: "Arkana-LMS",
@@ -256,6 +260,10 @@ export async function GET(request: NextRequest) {
           .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
           .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
           .replace(
+            /\{\{grade\}\}/gi,
+            (dataSertifikat as any).grade_label || ""
+          )
+          .replace(
             /\{\{tanggal\}\}/gi,
             formatTanggalIndo(dataSertifikat.tanggal_lulus)
           )
@@ -330,6 +338,10 @@ export async function GET(request: NextRequest) {
             .replace(/\{\{nama\}\}/gi, dataSertifikat.nama_peserta)
             .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
             .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
+            .replace(
+              /\{\{grade\}\}/gi,
+              (dataSertifikat as any).grade_label || ""
+            )
             .replace(
               /\{\{tanggal\}\}/gi,
               formatTanggalIndo(dataSertifikat.tanggal_lulus)

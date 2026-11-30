@@ -23,6 +23,9 @@ export interface PengaturanSitus {
   nilai_kelulusan_default?: number;
   batas_pelanggaran_bawaan?: number;
   batas_pelanggaran_default?: number;
+  maks_percobaan_bawaan?: number | null;
+  grade_mumtaz_min?: number;
+  grade_jayyid_jiddan_min?: number;
   leaderboard_publik?: boolean;
   mode_beranda: "landing_page" | "langsung_login" | "landing" | "login" | "ujian";
   sumber_landing: "bawaan" | "folder_khusus";
@@ -164,6 +167,7 @@ export interface PercobaanUjian {
   total_soal: number;
   nilai: number;
   lulus: boolean;
+  grade?: "mumtaz" | "jayyid_jiddan" | "jayyid" | null;
   jumlah_pelanggaran: number;
   alasan_anulir: string | null;
   dianulir_oleh: string | null;

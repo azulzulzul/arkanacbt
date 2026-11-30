@@ -41,6 +41,17 @@ export default function PengaturanSitusForm({
   const [batasPelanggaran, setBatasPelanggaran] = useState(
     pengaturanAwal.batas_pelanggaran_default ?? pengaturanAwal.batas_pelanggaran_bawaan ?? 3
   );
+  const [maksPercobaanBawaan, setMaksPercobaanBawaan] = useState<string>(
+    pengaturanAwal.maks_percobaan_bawaan !== null && pengaturanAwal.maks_percobaan_bawaan !== undefined
+      ? String(pengaturanAwal.maks_percobaan_bawaan)
+      : "1"
+  );
+  const [gradeMumtazMin, setGradeMumtazMin] = useState<number>(
+    pengaturanAwal.grade_mumtaz_min ?? 90
+  );
+  const [gradeJayyidJiddanMin, setGradeJayyidJiddanMin] = useState<number>(
+    pengaturanAwal.grade_jayyid_jiddan_min ?? 75
+  );
 
   // Status UI
   const [sedangSimpan, setSedangSimpan] = useState(false);
@@ -146,6 +157,9 @@ export default function PengaturanSitusForm({
           sumber_landing: sumberLanding,
           nilai_kelulusan_default: Number(nilaiKelulusan),
           batas_pelanggaran_default: Number(batasPelanggaran),
+          maks_percobaan_bawaan: maksPercobaanBawaan === "" ? null : Number(maksPercobaanBawaan),
+          grade_mumtaz_min: Number(gradeMumtazMin),
+          grade_jayyid_jiddan_min: Number(gradeJayyidJiddanMin),
         }),
       });
 
@@ -432,6 +446,64 @@ export default function PengaturanSitusForm({
                   onChange={(e) => setBatasPelanggaran(Number(e.target.value))}
                   className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
                 />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-semibold text-[#0f172a] mb-1">
+                  Maksimal Percobaan Default untuk Ujian Baru
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={maksPercobaanBawaan}
+                  onChange={(e) => setMaksPercobaanBawaan(e.target.value)}
+                  placeholder="Kosongkan jika tak terbatas"
+                  className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
+                />
+                <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
+                  1 = peserta hanya bisa mengerjakan sekali. Isi angka lebih besar untuk mengizinkan pengulangan. Kosongkan bila ingin tak terbatas.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-[#e2e8f0]">
+              <h3 className="text-base font-bold text-[#0f172a] mb-1">
+                Ambang Grade Prestasi Berbahasa Arab
+              </h3>
+              <p className="text-xs text-[#475569] mb-4 leading-relaxed">
+                Grade hanya diberikan jika peserta lulus (nilai ≥ passing grade). Nilai Jayyid (جيد) otomatis diberikan untuk peserta yang lulus namun di bawah ambang Jayyid Jiddan.
+              </p>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
+                    Ambang Grade Mumtaz (ممتاز — Istimewa)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={gradeMumtazMin}
+                    onChange={(e) => setGradeMumtazMin(Number(e.target.value))}
+                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
+                  />
+                  <p className="text-xs text-[#475569] mt-1">Bawaan: 90</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
+                    Ambang Grade Jayyid Jiddan (جيد جداً — Baik Sekali)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={gradeJayyidJiddanMin}
+                    onChange={(e) => setGradeJayyidJiddanMin(Number(e.target.value))}
+                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
+                  />
+                  <p className="text-xs text-[#475569] mt-1">Bawaan: 75 (harus lebih kecil dari Mumtaz)</p>
+                </div>
               </div>
             </div>
           </div>

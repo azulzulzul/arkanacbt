@@ -123,6 +123,7 @@ export default function DasborUjian() {
 
   const [bukaModal, setBukaModal] = useState(false);
   const [modeEdit, setModeEdit] = useState(false);
+  const [tipePercobaan, setTipePercobaan] = useState<"sekali" | "berkali_kali" | "tak_terbatas">("sekali");
   const [form, setForm] = useState<FormUjianState>(FORM_AWAL);
   const [sedangSimpan, setSedangSimpan] = useState(false);
   const [errorForm, setErrorForm] = useState<string | null>(null);
@@ -153,13 +154,23 @@ export default function DasborUjian() {
 
   const bukaModalTambah = () => {
     setModeEdit(false);
-    setForm(FORM_AWAL);
+    setForm({ ...FORM_AWAL, maks_percobaan: "1" });
+    setTipePercobaan("sekali");
     setErrorForm(null);
     setBukaModal(true);
   };
 
   const bukaModalUbah = (ujian: Ujian) => {
     setModeEdit(true);
+    let tipe: "sekali" | "berkali_kali" | "tak_terbatas" = "tak_terbatas";
+    if (ujian.maks_percobaan === 1) {
+      tipe = "sekali";
+    } else if (ujian.maks_percobaan !== null && ujian.maks_percobaan >= 2) {
+      tipe = "berkali_kali";
+    } else {
+      tipe = "tak_terbatas";
+    }
+    setTipePercobaan(tipe);
     setForm({
       id: ujian.id,
       judul: ujian.judul,
@@ -190,6 +201,15 @@ export default function DasborUjian() {
     setPesanSukses(null);
 
     try {
+      let maksPercobaanFinal: number | null = 1;
+      if (tipePercobaan === "sekali") {
+        maksPercobaanFinal = 1;
+      } else if (tipePercobaan === "berkali_kali") {
+        maksPercobaanFinal = Math.max(2, Number(form.maks_percobaan) || 2);
+      } else {
+        maksPercobaanFinal = null;
+      }
+
       const payload = {
         ...(modeEdit && form.id ? { id: form.id } : {}),
         judul: form.judul.trim(),
@@ -202,9 +222,7 @@ export default function DasborUjian() {
         acak_soal: form.acak_soal,
         acak_pilihan: form.acak_pilihan,
         batas_pelanggaran: Number(form.batas_pelanggaran),
-        maks_percobaan: form.maks_percobaan.trim()
-          ? Number(form.maks_percobaan.trim())
-          : null,
+        maks_percobaan: maksPercobaanFinal,
         mode_jadwal: form.mode_jadwal,
         jadwal_mulai:
           form.mode_jadwal === "terjadwal" && form.jadwal_mulai
@@ -580,19 +598,78 @@ export default function DasborUjian() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
-                    Maksimal Percobaan (kosongkan = tak terbatas)
+                  <label className="block text-sm font-semibold text-[#0f172a] mb-1.5">
+                    Aturan Jumlah Percobaan Ujian
                   </label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={form.maks_percobaan}
-                    onChange={(e) =>
-                      setForm({ ...form, maks_percobaan: e.target.value })
-                    }
-                    placeholder="Tak terbatas"
-                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
-                  />
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTipePercobaan("sekali");
+                        setForm({ ...form, maks_percobaan: "1" });
+                      }}
+                      className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all ${
+                        tipePercobaan === "sekali"
+                          ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]"
+                          : "border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]"
+                      }`}
+                    >
+                      Sekali saja (1x)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTipePercobaan("berkali_kali");
+                        setForm({
+                          ...form,
+                          maks_percobaan:
+                            form.maks_percobaan && Number(form.maks_percobaan) >= 2
+                              ? form.maks_percobaan
+                              : "2",
+                        });
+                      }}
+                      className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all ${
+                        tipePercobaan === "berkali_kali"
+                          ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]"
+                          : "border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]"
+                      }`}
+                    >
+                      Berkali-kali
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTipePercobaan("tak_terbatas");
+                        setForm({ ...form, maks_percobaan: "" });
+                      }}
+                      className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all ${
+                        tipePercobaan === "tak_terbatas"
+                          ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]"
+                          : "border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]"
+                      }`}
+                    >
+                      Tak terbatas
+                    </button>
+                  </div>
+
+                  {tipePercobaan === "berkali_kali" && (
+                    <div className="mt-2.5">
+                      <label className="block text-xs font-medium text-[#475569] mb-1">
+                        Batas Maksimal Pengulangan (minimal 2)
+                      </label>
+                      <input
+                        type="number"
+                        min={2}
+                        required
+                        value={form.maks_percobaan}
+                        onChange={(e) =>
+                          setForm({ ...form, maks_percobaan: e.target.value })
+                        }
+                        placeholder="Contoh: 3"
+                        className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2 text-sm text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 

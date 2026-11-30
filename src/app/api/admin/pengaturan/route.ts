@@ -44,8 +44,11 @@ export async function POST(request: NextRequest) {
     const deskripsiSitus = (body.deskripsi_situs as string | undefined)?.trim() ?? "";
     const modeBeranda = body.mode_beranda as "landing" | "login" | "ujian" | undefined;
     const sumberLanding = body.sumber_landing as "bawaan" | "folder_khusus" | undefined;
-    const nilaiKelulusanDefault = typeof body.nilai_kelulusan_default === "number" ? body.nilai_kelulusan_default : 70;
-    const batasPelanggaranDefault = typeof body.batas_pelanggaran_default === "number" ? body.batas_pelanggaran_default : 3;
+    const nilaiKelulusanDefault = typeof body.nilai_kelulusan_default === "number" ? body.nilai_kelulusan_default : (typeof body.nilai_kelulusan_bawaan === "number" ? body.nilai_kelulusan_bawaan : 70);
+    const batasPelanggaranDefault = typeof body.batas_pelanggaran_default === "number" ? body.batas_pelanggaran_default : (typeof body.batas_pelanggaran_bawaan === "number" ? body.batas_pelanggaran_bawaan : 3);
+    const maksPercobaanBawaan = body.maks_percobaan_bawaan === null || body.maks_percobaan_bawaan === "" || body.maks_percobaan_bawaan === undefined ? null : Math.max(1, Number(body.maks_percobaan_bawaan));
+    const gradeMumtazMin = typeof body.grade_mumtaz_min === "number" ? body.grade_mumtaz_min : 90;
+    const gradeJayyidJiddanMin = typeof body.grade_jayyid_jiddan_min === "number" ? body.grade_jayyid_jiddan_min : 75;
 
     if (!namaSitus) {
       return NextResponse.json(
@@ -53,6 +56,26 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    if (gradeJayyidJiddanMin >= gradeMumtazMin) {
+      return NextResponse.json(
+        { error: "Ambang Grade Jayyid Jiddan harus lebih kecil dari Ambang Grade Mumtaz." },
+        { status: 400 }
+      );
+    }
+
+    const payloadData = {
+      nama_situs: namaSitus,
+      deskripsi_situs: deskripsiSitus,
+      mode_beranda: modeBeranda || "landing_page",
+      sumber_landing: sumberLanding || "bawaan",
+      nilai_kelulusan_bawaan: nilaiKelulusanDefault,
+      batas_pelanggaran_bawaan: batasPelanggaranDefault,
+      maks_percobaan_bawaan: maksPercobaanBawaan,
+      grade_mumtaz_min: gradeMumtazMin,
+      grade_jayyid_jiddan_min: gradeJayyidJiddanMin,
+      updated_at: new Date().toISOString(),
+    };
 
     const adminDb = buatKlienSupabaseAdmin();
     const { data: pengaturanAda } = await adminDb
@@ -65,15 +88,7 @@ export async function POST(request: NextRequest) {
     if (pengaturanAda) {
       const { error: errUpdate } = await adminDb
         .from("pengaturan_situs")
-        .update({
-          nama_situs: namaSitus,
-          deskripsi_situs: deskripsiSitus,
-          mode_beranda: modeBeranda || "landing",
-          sumber_landing: sumberLanding || "bawaan",
-          nilai_kelulusan_default: nilaiKelulusanDefault,
-          batas_pelanggaran_default: batasPelanggaranDefault,
-          diperbarui_pada: new Date().toISOString(),
-        })
+        .update(payloadData)
         .eq("id", pengaturanAda.id);
 
       if (errUpdate) {
@@ -81,12 +96,8 @@ export async function POST(request: NextRequest) {
       }
     } else {
       const { error: errInsert } = await adminDb.from("pengaturan_situs").insert({
-        nama_situs: namaSitus,
-        deskripsi_situs: deskripsiSitus,
-        mode_beranda: modeBeranda || "landing",
-        sumber_landing: sumberLanding || "bawaan",
-        nilai_kelulusan_default: nilaiKelulusanDefault,
-        batas_pelanggaran_default: batasPelanggaranDefault,
+        id: 1,
+        ...payloadData,
       });
 
       if (errInsert) {

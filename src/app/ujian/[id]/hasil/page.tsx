@@ -17,6 +17,7 @@ import NavbarAplikasi from "@/components/NavbarAplikasi";
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { dapatkanInfoGrade } from "@/lib/grade";
 import type {
   ArahTeks,
   JawabanPeserta,
@@ -164,6 +165,7 @@ export default async function HasilUjianPage({
 
   const nilaiKelulusan = ujian.nilai_kelulusan ?? 70;
   const adalahLulus = percobaan.lulus;
+  const infoGrade = dapatkanInfoGrade(percobaan.grade);
 
   return (
     <div className="min-h-dvh bg-[#f4f7fb]">
@@ -204,6 +206,13 @@ export default async function HasilUjianPage({
             <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">
               Nilai: {percobaan.nilai}
             </h1>
+
+            {adalahLulus && infoGrade.grade && (
+              <div className="mt-2.5 inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-1.5 backdrop-blur text-white">
+                <span className="text-xl sm:text-2xl font-bold font-arabic-amiri">{infoGrade.arab}</span>
+                <span className="text-sm sm:text-base font-semibold">• {infoGrade.label} ({infoGrade.arti})</span>
+              </div>
+            )}
 
             <p className="mt-1 text-sm text-white/90">
               Standar Kelulusan (KKM): {nilaiKelulusan} • Ujian: {ujian.judul}
