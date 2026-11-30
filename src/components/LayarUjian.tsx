@@ -51,6 +51,36 @@ export default function LayarUjian({
     jawabanAwal
   );
 
+  // State Micro-Animation & Transisi Soal (Gemini Neon Spec)
+  const [arahTransisi, setArahTransisi] = useState<"maju" | "mundur">("maju");
+  const [faseTransisi, setFaseTransisi] = useState<"idle" | "exiting" | "entering">("idle");
+
+  const gantiKeSoal = useCallback(
+    (targetIndeks: number) => {
+      if (
+        targetIndeks === indeksAktif ||
+        targetIndeks < 0 ||
+        targetIndeks >= daftarSoal.length ||
+        faseTransisi === "exiting"
+      ) {
+        return;
+      }
+
+      const arah = targetIndeks > indeksAktif ? "maju" : "mundur";
+      setArahTransisi(arah);
+      setFaseTransisi("exiting");
+
+      setTimeout(() => {
+        setIndeksAktif(targetIndeks);
+        setFaseTransisi("entering");
+        setTimeout(() => {
+          setFaseTransisi("idle");
+        }, 320);
+      }, 180);
+    },
+    [daftarSoal.length, faseTransisi, indeksAktif]
+  );
+
   // State Timer
   const [detikTersisa, setDetikTersisa] = useState<number>(() => {
     if (!percobaanAwal.batas_waktu) return 999999;
@@ -482,7 +512,20 @@ export default function LayarUjian({
        * ==================================================================== */}
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-5 sm:py-8 space-y-5">
         {soalAktif ? (
-          <div className="space-y-4">
+          <div
+            key={soalAktif.id}
+            className={`space-y-4 will-change-transform ${
+              faseTransisi === "exiting"
+                ? arahTransisi === "maju"
+                  ? "animate-q-out-next pointer-events-none"
+                  : "animate-q-out-prev pointer-events-none"
+                : faseTransisi === "entering"
+                  ? arahTransisi === "maju"
+                    ? "animate-q-in-next"
+                    : "animate-q-in-prev"
+                  : ""
+            }`}
+          >
             {/* Kartu Pertanyaan */}
             <div className="glass-card rounded-3xl p-5 sm:p-8 space-y-5 shadow-xl">
               <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
@@ -494,9 +537,9 @@ export default function LayarUjian({
                 <button
                   type="button"
                   onClick={toggleRaguRagu}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all active:scale-95 ${
                     jawabanAktif?.ragu_ragu
-                      ? "border-[#ea580c] bg-[#ea580c] text-white shadow-sm"
+                      ? "border-[#ea580c] bg-[#ea580c] text-white shadow-sm ring-2 ring-orange-500/30"
                       : "border-orange-300 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 text-[#ea580c] dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-950/60"
                   }`}
                 >
@@ -536,19 +579,21 @@ export default function LayarUjian({
                 Pilih salah satu jawaban:
               </p>
 
-              {soalAktif.pilihan.map((opsi) => {
+              {soalAktif.pilihan.map((opsi, idx) => {
                 const terpilih = jawabanAktif?.jawaban_dipilih === opsi.label;
                 return (
                   <button
                     key={opsi.label}
                     type="button"
                     onClick={() => pilihJawaban(opsi.label)}
+                    style={{ "--stagger-index": idx } as React.CSSProperties}
                     className={`
-                      w-full text-left rounded-2xl border-2 p-4 sm:p-5 transition-all duration-200
+                      w-full text-left rounded-2xl border-2 p-4 sm:p-5
                       min-h-[56px] flex items-start gap-4 cursor-pointer
+                      glass-option-2026 animate-option-reveal active:scale-[0.985]
                       ${
                         terpilih
-                          ? "border-blue-600 bg-blue-50/90 dark:bg-blue-950/60 text-slate-900 dark:text-white shadow-md ring-2 ring-blue-500/20"
+                          ? "glass-option-selected-blue text-slate-900 dark:text-white ring-2 ring-blue-500/30 scale-[1.01]"
                           : "border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/80 text-slate-800 dark:text-slate-100 hover:border-blue-400 dark:hover:border-blue-600/60 hover:bg-slate-50 dark:hover:bg-slate-850"
                       }
                     `}
@@ -608,9 +653,9 @@ export default function LayarUjian({
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setIndeksAktif((prev) => Math.max(0, prev - 1))}
-            disabled={indeksAktif === 0}
-            className="tombol-sekunder !min-h-[44px] !text-xs sm:!text-sm"
+            onClick={() => gantiKeSoal(indeksAktif - 1)}
+            disabled={indeksAktif === 0 || faseTransisi === "exiting"}
+            className="tombol-sekunder !min-h-[44px] !text-xs sm:!text-sm disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
             <span className="hidden sm:inline">Sebelumnya</span>
@@ -629,12 +674,9 @@ export default function LayarUjian({
           {indeksAktif < daftarSoal.length - 1 ? (
             <button
               type="button"
-              onClick={() =>
-                setIndeksAktif((prev) =>
-                  Math.min(daftarSoal.length - 1, prev + 1)
-                )
-              }
-              className="tombol-utama !min-h-[44px] !text-xs sm:!text-sm"
+              onClick={() => gantiKeSoal(indeksAktif + 1)}
+              disabled={faseTransisi === "exiting"}
+              className="tombol-utama !min-h-[44px] !text-xs sm:!text-sm disabled:opacity-40"
             >
               <span>Selanjutnya</span>
               <ChevronRight className="h-4 w-4" />
@@ -689,8 +731,8 @@ export default function LayarUjian({
                     key={s.id}
                     type="button"
                     onClick={() => {
-                      setIndeksAktif(idx);
                       setDrawerNavigasi(false);
+                      gantiKeSoal(idx);
                     }}
                     className={`
                       relative flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold transition-all
