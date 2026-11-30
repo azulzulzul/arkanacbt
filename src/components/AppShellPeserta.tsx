@@ -117,10 +117,10 @@ export default function AppShellPeserta({
 
   return (
     <div className="min-h-dvh bg-[#f2f6fc] dark:bg-[#050914] text-slate-900 dark:text-slate-100 flex transition-colors duration-200 relative overflow-x-clip">
-      {/* Lapisan RippleGrid + Ambient Mesh (Absolute agar WebKit/Chrome selalu mem-blur di backdrop-filter) */}
+      {/* Lapisan RippleGrid + Ambient Mesh (Fixed ke viewport agar posisi grid & cahaya tidak bergeser saat tinggi konten tab berubah) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden z-0"
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       >
         {/* RippleGrid Interaktif (Pengganti Dot & Grid Statis) */}
         <RippleGrid
