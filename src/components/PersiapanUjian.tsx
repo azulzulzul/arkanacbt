@@ -104,35 +104,59 @@ export default function PersiapanUjian({
           </div>
         </div>
 
-        {/* Ringkasan Parameter Ujian */}
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/60 p-4 text-center">
-            <BookOpen className="mx-auto h-6 w-6 text-[#2563eb] dark:text-blue-400" />
-            <p className="mt-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        {/* Ringkasan Parameter Ujian: 1 Baris Seimbang di Mobile & Desktop */}
+        <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
+          {/* 1. Jumlah Soal */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 sm:p-4 text-center flex flex-col items-center justify-center shadow-xs">
+            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-blue-100/70 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 mb-1">
+              <BookOpen className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </div>
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Jumlah Soal
             </p>
-            <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">
-              {ujian.jumlah_soal_tampil} Soal
+            <p className="mt-0.5 text-xs sm:text-base md:text-lg font-black text-slate-900 dark:text-white">
+              {ujian.jumlah_soal_tampil}{" "}
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hidden xs:inline">
+                Soal
+              </span>
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/60 p-4 text-center">
-            <Clock className="mx-auto h-6 w-6 text-[#2563eb] dark:text-blue-400" />
-            <p className="mt-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {/* 2. Durasi Ujian */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 sm:p-4 text-center flex flex-col items-center justify-center shadow-xs">
+            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-indigo-100/70 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 mb-1">
+              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </div>
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Durasi Ujian
             </p>
-            <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">
-              {ujian.timer_aktif ? `${ujian.durasi_menit} Menit` : "Tanpa Batas"}
+            <p className="mt-0.5 text-xs sm:text-base md:text-lg font-black text-slate-900 dark:text-white truncate max-w-full">
+              {ujian.timer_aktif ? (
+                <>
+                  {ujian.durasi_menit}{" "}
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    Mnt
+                  </span>
+                </>
+              ) : (
+                "Bebas"
+              )}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/40 p-4 text-center">
-            <Award className="mx-auto h-6 w-6 text-[#16a34a] dark:text-emerald-400" />
-            <p className="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
-              Nilai Kelulusan
+          {/* 3. Nilai Kelulusan KKM */}
+          <div className="rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/40 p-2.5 sm:p-4 text-center flex flex-col items-center justify-center shadow-xs">
+            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-emerald-100/70 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 mb-1">
+              <Award className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </div>
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+              Batas KKM
             </p>
-            <p className="mt-1 text-xl font-black text-[#16a34a] dark:text-emerald-400">
-              {ujian.nilai_kelulusan} / 100
+            <p className="mt-0.5 text-xs sm:text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400">
+              {ujian.nilai_kelulusan}
+              <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-700/70 dark:text-emerald-400/70">
+                /100
+              </span>
             </p>
           </div>
         </div>
