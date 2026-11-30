@@ -170,23 +170,23 @@ export default function ProfilForm({
         </div>
       )}
 
-      <form onSubmit={tanganiSimpan} className="kartu-putih p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-[#0f172a]">Profil Pengguna</h1>
-          <span className="rounded-full bg-[#eff6ff] px-3 py-1 text-xs font-semibold text-[#1d4ed8]">
+      <form onSubmit={tanganiSimpan} className="glass-card rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl border border-slate-200/80 dark:border-slate-800">
+        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-4">
+          <h1 className="text-xl font-black text-slate-900 dark:text-white">Profil Pengguna</h1>
+          <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">
             Peran: {labelPeran}
           </span>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-[#0f172a]">
+          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Alamat Email Akun
           </label>
           <input
             type="email"
             disabled
             value={profil.email}
-            className="min-h-[48px] w-full rounded-xl border border-[#e2e8f0] bg-slate-50 px-4 py-2.5 text-base text-[#475569]"
+            className="min-h-[48px] w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 px-4 py-2.5 text-base text-slate-500 dark:text-slate-400 cursor-not-allowed"
           />
         </div>
 
@@ -204,20 +204,20 @@ export default function ProfilForm({
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             placeholder="Masukkan nama lengkap Anda"
-            className="min-h-[48px] w-full rounded-xl border border-[#cbd5e1] bg-white px-4 py-2.5 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 px-4 py-2.5 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
 
         <div>
           <label
             htmlFor="nomor_whatsapp"
-            className="mb-1.5 block text-sm font-semibold text-[#0f172a]"
+            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
           >
             Nomor WhatsApp{" "}
             {profil.peran === "peserta" ? (
               <span className="text-[#dc2626]">*</span>
             ) : (
-              <span className="text-xs font-normal text-[#475569]">
+              <span className="text-xs font-normal text-slate-400">
                 (opsional untuk staf)
               </span>
             )}
@@ -230,51 +230,51 @@ export default function ProfilForm({
             value={wa}
             onChange={(e) => setWa(e.target.value)}
             placeholder="Contoh: 081234567890"
-            className="min-h-[48px] w-full rounded-xl border border-[#cbd5e1] bg-white px-4 py-2.5 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 px-4 py-2.5 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
 
-        <button type="submit" disabled={memuat} className="tombol-utama w-full sm:w-auto">
+        <button type="submit" disabled={memuat} className="tombol-utama w-full sm:w-auto !min-h-[46px]">
           {memuat ? "Menyimpan..." : "Simpan Profil"}
         </button>
       </form>
 
       {/* Metode Masuk & Penautan Gmail */}
-      <div className="kartu-putih p-6 space-y-4">
-        <h2 className="text-lg font-bold text-[#0f172a]">
+      <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl border border-slate-200/80 dark:border-slate-800">
+        <h2 className="text-lg font-black text-slate-900 dark:text-white">
           Metode Masuk & Tautan Gmail
         </h2>
-        <p className="text-sm text-[#475569]">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Anda dapat menautkan akun Google / Gmail ke akun yang sama agar bisa
           masuk menggunakan kedua metode tanpa membuat akun baru.
         </p>
 
         {memuatIdentitas ? (
-          <p className="text-sm text-[#475569]">Memuat status metode masuk...</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Memuat status metode masuk...</p>
         ) : (
           <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-xl border border-[#e2e8f0] p-4">
+            <div className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4">
               <div>
-                <p className="font-semibold text-[#0f172a]">
+                <p className="font-bold text-slate-900 dark:text-white">
                   Email & Kata Sandi
                 </p>
-                <p className="text-sm text-[#475569]">{profil.email}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{profil.email}</p>
               </div>
               <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                className={`rounded-full px-3 py-1 text-xs font-bold ${
                   adaEmail
-                    ? "bg-[#f0fdf4] text-[#15803d]"
-                    : "bg-slate-100 text-[#475569]"
+                    ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                 }`}
               >
                 {adaEmail ? "Aktif" : "Belum Aktif"}
               </span>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-xl border border-[#e2e8f0] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-semibold text-[#0f172a]">Google / Gmail</p>
-                <p className="text-sm text-[#475569]">
+                <p className="font-bold text-slate-900 dark:text-white">Google / Gmail</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {googleId
                     ? `Terhubung (${googleId.email || "Akun Google"})`
                     : "Belum terhubung"}
@@ -285,7 +285,7 @@ export default function ProfilForm({
                   type="button"
                   onClick={tanganiLepasGoogle}
                   disabled={!adaEmail}
-                  className="tombol-sekunder text-sm"
+                  className="tombol-sekunder text-xs sm:text-sm !min-h-[42px]"
                 >
                   <Unlink className="h-4 w-4" />
                   Lepas Tautan Google
@@ -294,7 +294,7 @@ export default function ProfilForm({
                 <button
                   type="button"
                   onClick={tanganiTautkanGoogle}
-                  className="tombol-sekunder text-sm"
+                  className="tombol-sekunder text-xs sm:text-sm !min-h-[42px]"
                 >
                   <Link2 className="h-4 w-4 text-[#2563eb]" />
                   Hubungkan Gmail

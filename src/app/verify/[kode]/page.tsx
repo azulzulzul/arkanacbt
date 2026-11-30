@@ -55,7 +55,7 @@ export default async function HalamanVerifikasiSertifikat({
   const adalahValid = Boolean(sertifikat && sertifikat.status === "valid");
 
   return (
-    <div className="min-h-dvh bg-[#f4f7fb]">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <NavbarAplikasi
         namaSitus={pengaturan.nama_situs}
         namaPengguna={sesi?.profil.nama_lengkap || null}
@@ -66,7 +66,7 @@ export default async function HalamanVerifikasiSertifikat({
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb] hover:text-[#1d4ed8]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Kembali ke Beranda</span>
@@ -77,18 +77,18 @@ export default async function HalamanVerifikasiSertifikat({
           /* ================================================================ *
            *  SERTIFIKAT SAH & TERVERIFIKASI                                  *
            * ================================================================ */
-          <div className="kartu-putih overflow-hidden shadow-lg border-2 border-[#bbf7d0]">
+          <div className="glass-card rounded-3xl overflow-hidden shadow-2xl border-2 border-emerald-400/80 dark:border-emerald-800/80">
             {/* Header Status Valid */}
-            <div className="bg-[#16a34a] p-6 sm:p-8 text-center text-white space-y-2">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/20 backdrop-blur">
+            <div className="bg-gradient-to-br from-emerald-600 to-green-700 p-6 sm:p-10 text-center text-white space-y-2">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner">
                 <ShieldCheck className="h-10 w-10 text-white" />
               </div>
 
-              <span className="inline-block rounded-full bg-white/25 px-4 py-1 text-xs font-bold uppercase tracking-wider">
+              <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
                 Dokumen Resmi Terverifikasi
               </span>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold">
+              <h1 className="text-2xl sm:text-4xl font-black">
                 Sertifikat Sah & Terdaftar
               </h1>
 
@@ -98,58 +98,58 @@ export default async function HalamanVerifikasiSertifikat({
             </div>
 
             {/* Rincian Verifikasi Publik (Privasi Terjamin: Tanpa Email & HP) */}
-            <div className="p-6 sm:p-8 space-y-6 bg-white">
+            <div className="p-6 sm:p-8 space-y-6 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Penerima Sertifikat
                   </span>
-                  <p className="text-lg font-bold text-[#0f172a]">
+                  <p className="text-lg font-bold text-slate-900 dark:text-white">
                     {data.nama_peserta}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Nilai Kelulusan
                   </span>
-                  <p className="text-lg font-bold text-[#16a34a]">
+                  <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">
                     Skor: {data.nilai} / 100
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Mata Ujian / Pelatihan
                   </span>
-                  <p className="text-base font-bold text-[#0f172a]">
+                  <p className="text-base font-bold text-slate-900 dark:text-white">
                     {data.judul_ujian}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Tanggal Kelulusan
                   </span>
-                  <p className="text-base font-bold text-[#0f172a]">
+                  <p className="text-base font-bold text-slate-900 dark:text-white">
                     {formatTanggalIndo(data.tanggal_lulus)}
                   </p>
                 </div>
               </div>
 
               {/* Lembaga Penyelenggara */}
-              <div className="rounded-xl border border-[#dbeafe] bg-[#eff6ff] p-4 flex items-center justify-between text-xs sm:text-sm">
+              <div className="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/40 p-4 flex items-center justify-between text-xs sm:text-sm">
                 <div className="flex items-center gap-2.5">
-                  <Building2 className="h-5 w-5 text-[#2563eb]" />
+                  <Building2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   <div>
-                    <span className="text-[#64748b]">Diterbitkan Oleh:</span>{" "}
-                    <strong className="text-[#0f172a]">
+                    <span className="text-slate-500 dark:text-slate-400">Diterbitkan Oleh:</span>{" "}
+                    <strong className="text-slate-900 dark:text-white font-bold">
                       {data.penyelenggara || pengaturan.nama_situs}
                     </strong>
                   </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1 font-semibold text-[#16a34a]">
+                <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
                   <CheckCircle2 className="h-4 w-4" />
                   Terotentikasi
                 </span>
@@ -162,7 +162,7 @@ export default async function HalamanVerifikasiSertifikat({
                     href={`/api/sertifikat/unduh?percobaan_id=${sertifikat.percobaan_id}&format=pdf`}
                     target="_blank"
                     rel="noreferrer"
-                    className="tombol-utama w-full sm:w-auto !min-h-[48px] !px-8 text-center"
+                    className="tombol-utama w-full sm:w-auto !min-h-[48px] !px-8 text-center shadow-md"
                   >
                     <Download className="h-5 w-5" />
                     <span>Unduh Dokumen PDF Resmi</span>
@@ -175,20 +175,20 @@ export default async function HalamanVerifikasiSertifikat({
           /* ================================================================ *
            *  SERTIFIKAT TIDAK DITEMUKAN / DIBATALKAN                          *
            * ================================================================ */
-          <div className="kartu-putih overflow-hidden shadow-lg border-2 border-[#fecaca] text-center p-8 sm:p-12 space-y-5">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fef2f2] text-[#dc2626]">
+          <div className="glass-card rounded-3xl overflow-hidden shadow-2xl border-2 border-rose-300 dark:border-rose-900/60 text-center p-8 sm:p-12 space-y-5">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
               <ShieldX className="h-12 w-12" />
             </div>
 
             <div className="space-y-1">
-              <span className="inline-block rounded-full bg-[#fef2f2] px-3.5 py-1 text-xs font-bold text-[#dc2626] border border-[#fecaca]">
+              <span className="inline-block rounded-full bg-rose-50 dark:bg-rose-950/60 px-3.5 py-1 text-xs font-bold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
                 Verifikasi Tidak Valid
               </span>
-              <h1 className="text-2xl font-bold text-[#0f172a] sm:text-3xl">
+              <h1 className="text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">
                 Sertifikat Tidak Ditemukan
               </h1>
-              <p className="text-sm text-[#475569] max-w-md mx-auto pt-1 leading-relaxed">
-                Nomor seri <code className="bg-[#f1f5f9] px-2 py-0.5 rounded font-mono font-bold text-[#dc2626]">{kodeBersih}</code> tidak terdaftar dalam sistem Arkana-LMS atau telah dibatalkan oleh lembaga penyelenggara.
+              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto pt-1 leading-relaxed">
+                Nomor seri <code className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded font-mono font-bold text-rose-600 dark:text-rose-400">{kodeBersih}</code> tidak terdaftar dalam sistem Arkana-LMS atau telah dibatalkan oleh lembaga penyelenggara.
               </p>
             </div>
 

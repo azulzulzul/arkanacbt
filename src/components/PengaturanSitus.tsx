@@ -219,14 +219,14 @@ export default function PengaturanSitusForm({
       )}
 
       {/* Navigasi Tab Modern SaaS 2026 */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-1.5 flex gap-1.5 shadow-xs ring-1 ring-slate-900/5">
+      <div className="glass-card rounded-2xl p-1.5 flex gap-1.5 shadow-xs">
         <button
           type="button"
           onClick={() => setTabAktif("akun")}
           className={`flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl font-bold text-sm transition-all ${
             tabAktif === "akun"
               ? "bg-[#2563eb] text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
           }`}
         >
           <User className="h-4 w-4" />
@@ -239,7 +239,7 @@ export default function PengaturanSitusForm({
           className={`flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl font-bold text-sm transition-all ${
             tabAktif === "situs"
               ? "bg-[#2563eb] text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
           }`}
         >
           <Settings className="h-4 w-4" />
@@ -251,55 +251,55 @@ export default function PengaturanSitusForm({
       {tabAktif === "akun" && (
         <div className="space-y-6">
           {/* Kartu Profil Admin */}
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs ring-1 ring-slate-900/5 space-y-5">
+          <div className="glass-card rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#2563eb]">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
                   <User className="h-5 w-5" />
                 </div>
                 <span>Profil Akun Admin Saat Ini</span>
               </h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Data identitas akun yang sedang aktif untuk sesi administrasi.
               </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200/80 p-4 bg-slate-50/50">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-800/50">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Alamat Email
                 </span>
-                <p className="text-base font-bold text-slate-900 mt-1">
+                <p className="text-base font-bold text-slate-900 dark:text-white mt-1">
                   {profilAwal.email}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/80 p-4 bg-slate-50/50">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-800/50">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Nama Lengkap
                 </span>
-                <p className="text-base font-bold text-slate-900 mt-1">
+                <p className="text-base font-bold text-slate-900 dark:text-white mt-1">
                   {profilAwal.nama_lengkap || "(Belum diisi)"}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/80 p-4 bg-slate-50/50">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-800/50">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Peran Akses
                 </span>
                 <div className="mt-1">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 text-xs font-bold text-[#1d4ed8] border border-blue-200 capitalize">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-0.5 text-xs font-bold text-[#1d4ed8] dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 capitalize">
                     <Shield className="h-3 w-3" />
                     {profilAwal.peran}
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/80 p-4 bg-slate-50/50">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-800/50">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Nomor WhatsApp
                 </span>
-                <p className="text-base font-bold text-slate-900 mt-1">
+                <p className="text-base font-bold text-slate-900 dark:text-white mt-1">
                   {profilAwal.nomor_whatsapp || "—"}
                 </p>
               </div>
@@ -307,24 +307,24 @@ export default function PengaturanSitusForm({
           </div>
 
           {/* Bagian Penautan Identitas Google */}
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs ring-1 ring-slate-900/5 space-y-5">
+          <div className="glass-card rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#2563eb]">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
                   <LinkIcon className="h-5 w-5" />
                 </div>
                 <span>Penautan Akun Google (Gmail)</span>
               </h2>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed max-w-2xl">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed max-w-2xl">
                 Hubungkan akun Google (Gmail) ke akun ini. Setelah terhubung,
                 Anda dapat masuk memakai email & kata sandi maupun tombol Masuk
                 dengan Google ke satu akun admin yang sama.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 p-5 bg-slate-50/50 flex flex-wrap items-center justify-between gap-4">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 bg-slate-50/50 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="h-12 w-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
+                <div className="h-12 w-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-xs">
                   <svg className="h-6 w-6" viewBox="0 0 24 24">
                     <path
                       fill="#4285F4"
@@ -346,10 +346,10 @@ export default function PengaturanSitusForm({
                 </div>
 
                 <div>
-                  <p className="font-bold text-slate-900">Google OAuth 2.0</p>
+                  <p className="font-bold text-slate-900 dark:text-white">Google OAuth 2.0</p>
                   {identitasGoogle ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       Akun Tertaut Aktif
                     </span>
                   ) : (
@@ -366,7 +366,7 @@ export default function PengaturanSitusForm({
                     type="button"
                     onClick={tanganiPutusTautanGoogle}
                     disabled={sedangPutus}
-                    className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2 rounded-xl border border-orange-200 bg-orange-50/50 hover:bg-orange-100/70 text-sm font-bold text-orange-800 transition-colors"
+                    className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2 rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50/50 dark:bg-orange-950/40 hover:bg-orange-100/70 dark:hover:bg-orange-900/50 text-sm font-bold text-orange-800 dark:text-orange-300 transition-colors"
                   >
                     <Unlink className="h-4 w-4" />
                     <span>{sedangPutus ? "Melepas..." : "Putus Tautan Google"}</span>
@@ -392,25 +392,25 @@ export default function PengaturanSitusForm({
       {tabAktif === "situs" && (
         <form
           onSubmit={tanganiSimpanPengaturan}
-          className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs ring-1 ring-slate-900/5 space-y-7"
+          className="glass-card rounded-3xl p-6 sm:p-8 shadow-xs space-y-7"
         >
           {/* Identitas Situs */}
           <div className="space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#2563eb]">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
                   <Globe className="h-5 w-5" />
                 </div>
                 <span>Identitas & Beranda Situs</span>
               </h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Kelola nama institusi, deskripsi meta, dan halaman arahan utama.
               </p>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   Nama Situs / Lembaga <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -418,12 +418,12 @@ export default function PengaturanSitusForm({
                   required
                   value={namaSitus}
                   onChange={(e) => setNamaSitus(e.target.value)}
-                  className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   Deskripsi Singkat Situs
                 </label>
                 <input
@@ -431,12 +431,12 @@ export default function PengaturanSitusForm({
                   value={deskripsiSitus}
                   onChange={(e) => setDeskripsiSitus(e.target.value)}
                   placeholder="Platform ujian online dan sertifikasi resmi"
-                  className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   Mode Tampilan Beranda (Route /)
                 </label>
                 <select
@@ -446,7 +446,7 @@ export default function PengaturanSitusForm({
                       e.target.value as "landing_page" | "langsung_login"
                     )
                   }
-                  className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                 >
                   <option value="landing_page">
                     Landing Page (Halaman Sambutan Terbuka)
@@ -458,7 +458,7 @@ export default function PengaturanSitusForm({
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   Sumber Berkas Landing Page
                 </label>
                 <select
@@ -468,7 +468,7 @@ export default function PengaturanSitusForm({
                       e.target.value as "bawaan" | "folder_khusus"
                     )
                   }
-                  className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                 >
                   <option value="bawaan">Landing Page Bawaan Arkana-LMS</option>
                   <option value="folder_khusus">
@@ -480,22 +480,22 @@ export default function PengaturanSitusForm({
           </div>
 
           {/* Nilai Default Ujian Baru */}
-          <div className="pt-6 border-t border-slate-100 space-y-4">
+          <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#2563eb]">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
                   <Sliders className="h-5 w-5" />
                 </div>
                 <span>Batas Standar & Nilai Bawaan</span>
               </h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Nilai acuan saat membuat ujian baru bila tidak ditentukan secara manual.
               </p>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   KKM Bawaan (0-100)
                 </label>
                 <input
@@ -504,12 +504,12 @@ export default function PengaturanSitusForm({
                   max="100"
                   value={nilaiKelulusan}
                   onChange={(e) => setNilaiKelulusan(Number(e.target.value))}
-                  className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   Batas Anti-Curang Bawaan
                 </label>
                 <input
@@ -518,12 +518,12 @@ export default function PengaturanSitusForm({
                   max="10"
                   value={batasPelanggaran}
                   onChange={(e) => setBatasPelanggaran(Number(e.target.value))}
-                  className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   Percobaan Bawaan
                 </label>
                 <input
@@ -532,32 +532,32 @@ export default function PengaturanSitusForm({
                   value={maksPercobaanBawaan}
                   onChange={(e) => setMaksPercobaanBawaan(e.target.value)}
                   placeholder="Kosongkan jika tak terbatas"
-                  className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Konfigurasi Ambang Grade Prestasi Arab */}
-          <div className="pt-6 border-t border-slate-100 space-y-4">
+          <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
             <div>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#2563eb]" />
                 <span>Ambang Grade Predikat Bahasa Arab</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                 Predikat disematkan jika peserta lulus ujian (skor ≥ KKM). Ambang batas diurutkan:
                 Jayyid (Baik / KKM) &lt; Jayyid Jiddan (Sangat Baik) &lt; Mumtaz (Istimewa).
               </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+              <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/40 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-emerald-900">
+                  <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">
                     Grade Mumtaz (ممتاز)
                   </span>
-                  <span className="text-[11px] font-semibold text-emerald-700">
+                  <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                     Sangat Baik
                   </span>
                 </div>
@@ -567,19 +567,19 @@ export default function PengaturanSitusForm({
                   max="100"
                   value={gradeMumtazMin}
                   onChange={(e) => setGradeMumtazMin(Number(e.target.value))}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none"
                 />
-                <span className="text-[11px] text-emerald-700/80 mt-1 block">
+                <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-1 block">
                   Nilai minimum (standar: 90)
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4">
+              <div className="rounded-2xl border border-blue-200 dark:border-blue-800/60 bg-blue-50/40 dark:bg-blue-950/40 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-blue-900">
+                  <span className="text-xs font-bold text-blue-900 dark:text-blue-300">
                     Grade Jayyid Jiddan (جيد جداً)
                   </span>
-                  <span className="text-[11px] font-semibold text-blue-700">
+                  <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                     Baik Sekali
                   </span>
                 </div>
@@ -591,19 +591,19 @@ export default function PengaturanSitusForm({
                   onChange={(e) =>
                     setGradeJayyidJiddanMin(Number(e.target.value))
                   }
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                 />
-                <span className="text-[11px] text-blue-700/80 mt-1 block">
+                <span className="text-[11px] text-blue-700/80 dark:text-blue-400/80 mt-1 block">
                   Nilai minimum (standar: 75)
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-sky-200 bg-sky-50/40 p-4">
+              <div className="rounded-2xl border border-sky-200 dark:border-sky-800/60 bg-sky-50/40 dark:bg-sky-950/40 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-sky-900">
+                  <span className="text-xs font-bold text-sky-900 dark:text-sky-300">
                     Grade Jayyid (جيد)
                   </span>
-                  <span className="text-[11px] font-semibold text-sky-700">
+                  <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-400">
                     Baik / KKM
                   </span>
                 </div>
@@ -613,9 +613,9 @@ export default function PengaturanSitusForm({
                   max="100"
                   value={gradeJayyidMin}
                   onChange={(e) => setGradeJayyidMin(Number(e.target.value))}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-sky-500 focus:outline-none"
                 />
-                <span className="text-[11px] text-sky-700/80 mt-1 block">
+                <span className="text-[11px] text-sky-700/80 dark:text-sky-400/80 mt-1 block">
                   Nilai minimum (standar: 60)
                 </span>
               </div>
@@ -623,7 +623,7 @@ export default function PengaturanSitusForm({
           </div>
 
           {/* Tombol Simpan */}
-          <div className="flex justify-end pt-4 border-t border-slate-100">
+          <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
             <button
               type="submit"
               disabled={sedangSimpan}

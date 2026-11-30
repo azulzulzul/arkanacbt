@@ -71,34 +71,34 @@ export default function PersiapanUjian({
     <div className="space-y-6">
       <Link
         href="/ujian"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb] hover:text-[#1d4ed8]"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb] dark:text-blue-400 hover:text-[#1d4ed8] dark:hover:text-blue-300"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>Kembali ke Daftar Ujian</span>
       </Link>
 
-      <div className="kartu-putih p-6 sm:p-8 space-y-6">
+      <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
         {/* Header Ujian */}
-        <div className="border-b border-[#e2e8f0] pb-6">
-          <span className="inline-flex items-center rounded-full bg-[#eff6ff] px-3 py-1 text-xs font-semibold text-[#2563eb]">
+        <div className="border-b border-slate-200/80 dark:border-slate-800 pb-6">
+          <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-[#2563eb] dark:text-blue-400 border border-blue-200 dark:border-blue-800/60">
             Konfirmasi & Persiapan Pengerjaan
           </span>
-          <h1 className="mt-2 text-2xl font-bold text-[#0f172a] sm:text-3xl">
+          <h1 className="mt-3 text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">
             {ujian.judul}
           </h1>
           {ujian.deskripsi && (
-            <p className="mt-2 text-base text-[#475569] leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {ujian.deskripsi}
             </p>
           )}
 
           {/* Profil Peserta */}
-          <div className="mt-4 rounded-xl border border-[#dbeafe] bg-[#eff6ff] p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <div>
-              <span className="text-[#64748b]">Peserta:</span>{" "}
-              <strong className="text-[#0f172a]">{namaPeserta}</strong> ({emailPeserta})
+          <div className="mt-4 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/40 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div className="text-slate-700 dark:text-slate-300">
+              <span className="text-slate-500 dark:text-slate-400">Peserta:</span>{" "}
+              <strong className="text-slate-900 dark:text-white font-bold">{namaPeserta}</strong> ({emailPeserta})
             </div>
-            <div className="text-[#2563eb] font-semibold">
+            <div className="text-[#2563eb] dark:text-blue-400 font-bold">
               Watermark anti-curang akan aktif saat pengerjaan
             </div>
           </div>
@@ -106,32 +106,32 @@ export default function PersiapanUjian({
 
         {/* Ringkasan Parameter Ujian */}
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 text-center">
-            <BookOpen className="mx-auto h-6 w-6 text-[#2563eb]" />
-            <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/60 p-4 text-center">
+            <BookOpen className="mx-auto h-6 w-6 text-[#2563eb] dark:text-blue-400" />
+            <p className="mt-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Jumlah Soal
             </p>
-            <p className="mt-1 text-xl font-bold text-[#0f172a]">
+            <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">
               {ujian.jumlah_soal_tampil} Soal
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 text-center">
-            <Clock className="mx-auto h-6 w-6 text-[#2563eb]" />
-            <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/60 p-4 text-center">
+            <Clock className="mx-auto h-6 w-6 text-[#2563eb] dark:text-blue-400" />
+            <p className="mt-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Durasi Ujian
             </p>
-            <p className="mt-1 text-xl font-bold text-[#0f172a]">
+            <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">
               {ujian.timer_aktif ? `${ujian.durasi_menit} Menit` : "Tanpa Batas"}
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 text-center">
-            <Award className="mx-auto h-6 w-6 text-[#16a34a]" />
-            <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+          <div className="rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/40 p-4 text-center">
+            <Award className="mx-auto h-6 w-6 text-[#16a34a] dark:text-emerald-400" />
+            <p className="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
               Nilai Kelulusan
             </p>
-            <p className="mt-1 text-xl font-bold text-[#16a34a]">
+            <p className="mt-1 text-xl font-black text-[#16a34a] dark:text-emerald-400">
               {ujian.nilai_kelulusan} / 100
             </p>
           </div>
@@ -139,62 +139,62 @@ export default function PersiapanUjian({
 
         {/* Petunjuk Ujian */}
         {ujian.petunjuk && (
-          <div className="rounded-xl border border-[#e2e8f0] bg-white p-5 space-y-2">
-            <h3 className="text-base font-bold text-[#0f172a]">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40 p-5 space-y-2">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
               Petunjuk Pengerjaan:
             </h3>
-            <div className="text-sm text-[#334155] whitespace-pre-line leading-relaxed">
+            <div className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">
               {ujian.petunjuk}
             </div>
           </div>
         )}
 
         {/* Peringatan Sistem Anti-Curang */}
-        <div className="rounded-2xl border-2 border-[#ea580c] bg-[#fff7ed] p-5 sm:p-6 space-y-4">
+        <div className="rounded-2xl border-2 border-orange-400/80 dark:border-orange-500/60 bg-orange-50/40 dark:bg-orange-950/30 p-5 sm:p-6 space-y-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#ea580c] text-white">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-[#ea580c] text-white shadow-md">
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#0f172a] sm:text-lg">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
                 Aturan Ketat & Sistem Pengawasan Anti-Curang
               </h3>
-              <p className="text-sm text-[#475569] mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 Ujian ini diawasi secara otomatis oleh sistem deteksi pelanggaran real-time:
               </p>
             </div>
           </div>
 
-          <ul className="space-y-2.5 text-sm text-[#334155] pl-2 sm:pl-4">
+          <ul className="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 pl-2 sm:pl-4">
             <li className="flex items-start gap-2">
-              <Maximize2 className="h-4 w-4 text-[#ea580c] flex-shrink-0 mt-0.5" />
+              <Maximize2 className="h-4 w-4 text-[#ea580c] dark:text-orange-400 flex-shrink-0 mt-0.5" />
               <span>
-                <strong>Mode Layar Penuh (Fullscreen):</strong> Sistem akan meminta layar penuh. Keluar dari fullscreen dihitung sebagai pelanggaran.
+                <strong className="text-slate-900 dark:text-white">Mode Layar Penuh (Fullscreen):</strong> Sistem akan meminta layar penuh. Keluar dari fullscreen dihitung sebagai pelanggaran.
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-[#ea580c] flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-[#ea580c] dark:text-orange-400 flex-shrink-0 mt-0.5" />
               <span>
-                <strong>Dilarang Berpindah Tab / Aplikasi:</strong> Membuka tab baru, meminimalkan browser, atau membuka aplikasi lain akan langsung terdeteksi.
+                <strong className="text-slate-900 dark:text-white">Dilarang Berpindah Tab / Aplikasi:</strong> Membuka tab baru, meminimalkan browser, atau membuka aplikasi lain akan langsung terdeteksi.
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-[#ea580c] flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-[#ea580c] dark:text-orange-400 flex-shrink-0 mt-0.5" />
               <span>
-                <strong>Dilarang Tab Ganda:</strong> Anda dilarang membuka ujian di lebih dari satu jendela atau perangkat secara bersamaan.
+                <strong className="text-slate-900 dark:text-white">Dilarang Tab Ganda:</strong> Anda dilarang membuka ujian di lebih dari satu jendela atau perangkat secara bersamaan.
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-[#ea580c] flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-[#ea580c] dark:text-orange-400 flex-shrink-0 mt-0.5" />
               <span>
-                <strong>Klik Kanan & Copy Dinonaktifkan:</strong> Teks soal tidak dapat disalin atau diklik kanan.
+                <strong className="text-slate-900 dark:text-white">Klik Kanan & Copy Dinonaktifkan:</strong> Teks soal tidak dapat disalin atau diklik kanan.
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <ShieldAlert className="h-4 w-4 text-[#dc2626] flex-shrink-0 mt-0.5" />
+              <ShieldAlert className="h-4 w-4 text-[#dc2626] dark:text-red-400 flex-shrink-0 mt-0.5" />
               <span>
-                <strong>Batas Pelanggaran:</strong> Maksimal pelanggaran adalah{" "}
-                <strong className="text-[#dc2626]">{ujian.batas_pelanggaran} kali</strong>. Jika batas tercapai, sistem akan seketika mengunci layar dan mengumpulkan ujian Anda secara otomatis.
+                <strong className="text-slate-900 dark:text-white">Batas Pelanggaran:</strong> Maksimal pelanggaran adalah{" "}
+                <strong className="text-[#dc2626] dark:text-red-400">{ujian.batas_pelanggaran} kali</strong>. Jika batas tercapai, sistem akan seketika mengunci layar dan mengumpulkan ujian Anda secara otomatis.
               </span>
             </li>
           </ul>
@@ -202,21 +202,21 @@ export default function PersiapanUjian({
 
         {/* Notifikasi Error */}
         {pesanError && (
-          <div className="rounded-xl border border-[#fecaca] bg-[#fef2f2] p-4 text-sm font-semibold text-[#dc2626]">
+          <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm font-semibold text-rose-700 dark:text-rose-300">
             {pesanError}
           </div>
         )}
 
         {/* Persetujuan & Tombol Mulai */}
         <div className="pt-2 space-y-4">
-          <label className="flex items-start gap-3 rounded-xl border border-[#cbd5e1] p-4 cursor-pointer hover:bg-[#f8fafc] transition-colors">
+          <label className="flex items-start gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
             <input
               type="checkbox"
               checked={setuju}
               onChange={(e) => setSetuju(e.target.checked)}
               className="mt-0.5 h-5 w-5 rounded accent-[#2563eb]"
             />
-            <span className="text-sm font-medium text-[#0f172a] leading-relaxed select-none">
+            <span className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed select-none">
               Saya telah membaca, memahami, dan menyetujui seluruh tata tertib serta bersedia mematuhi aturan sistem anti-curang pengerjaan ujian ini.
             </span>
           </label>
@@ -224,7 +224,7 @@ export default function PersiapanUjian({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 pt-2">
             <Link
               href="/ujian"
-              className="tombol-sekunder !min-h-[48px] !text-sm text-center"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-6 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-center"
             >
               Batal
             </Link>
@@ -233,7 +233,7 @@ export default function PersiapanUjian({
               type="button"
               onClick={tanganiMulai}
               disabled={!setuju || sedangMemulai}
-              className="tombol-utama !min-h-[48px] !text-base !px-8"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-8 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-[#1d4ed8] transition-all disabled:opacity-50"
             >
               <PlayCircle className="h-5 w-5" />
               <span>{sedangMemulai ? "Mempersiapkan Ujian..." : "Mulai Kerjakan (Layar Penuh)"}</span>

@@ -113,17 +113,17 @@ export default function LeaderboardPublik({
       {/* ==================================================================== *
        *  FILTER & PENGATURAN TAMPILAN (Mobile-First >= 48px)                 *
        * ==================================================================== */}
-      <div className="kartu-putih p-4 sm:p-6 space-y-4">
+      <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl border border-slate-200/80 dark:border-slate-800">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Tab Periode Mingguan vs Bulanan */}
-          <div className="flex rounded-xl bg-[#f1f5f9] p-1.5 min-h-[48px] border border-[#e2e8f0]">
+          <div className="flex rounded-2xl bg-slate-100 dark:bg-slate-800/80 p-1.5 min-h-[48px] border border-slate-200 dark:border-slate-700">
             <button
               type="button"
               onClick={() => setPeriode("mingguan")}
-              className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition-all min-h-[40px] flex items-center justify-center gap-1.5 ${
+              className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold transition-all min-h-[40px] flex items-center justify-center gap-1.5 ${
                 periode === "mingguan"
-                  ? "bg-[#2563eb] text-white shadow-sm"
-                  : "text-[#475569] hover:text-[#0f172a]"
+                  ? "bg-[#2563eb] text-white shadow-md shadow-blue-500/20"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
               <Calendar className="h-4 w-4" />
@@ -132,10 +132,10 @@ export default function LeaderboardPublik({
             <button
               type="button"
               onClick={() => setPeriode("bulanan")}
-              className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition-all min-h-[40px] flex items-center justify-center gap-1.5 ${
+              className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold transition-all min-h-[40px] flex items-center justify-center gap-1.5 ${
                 periode === "bulanan"
-                  ? "bg-[#2563eb] text-white shadow-sm"
-                  : "text-[#475569] hover:text-[#0f172a]"
+                  ? "bg-[#2563eb] text-white shadow-md shadow-blue-500/20"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
               <Calendar className="h-4 w-4" />
@@ -150,7 +150,7 @@ export default function LeaderboardPublik({
               <select
                 value={ujianId}
                 onChange={(e) => setUjianId(e.target.value)}
-                className="w-full min-h-[48px] rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                className="w-full min-h-[48px] rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               >
                 <option value="semua">Semua Ujian</option>
                 {daftarUjian.map((u) => (
@@ -168,7 +168,7 @@ export default function LeaderboardPublik({
                 onChange={(e) =>
                   setModeNilai(e.target.value as "terbaru" | "rata_rata")
                 }
-                className="w-full min-h-[48px] rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                className="w-full min-h-[48px] rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               >
                 <option value="terbaru">Nilai Terakhir</option>
                 <option value="rata_rata">Nilai Rata-rata</option>
@@ -180,7 +180,7 @@ export default function LeaderboardPublik({
               type="button"
               onClick={muatData}
               disabled={sedangMuat}
-              className="tombol-sekunder !min-h-[48px] !px-3.5"
+              className="tombol-sekunder !min-h-[48px] !px-3.5 !rounded-2xl"
               title="Segarkan Papan Peringkat"
             >
               <RefreshCw className={`h-4 w-4 ${sedangMuat ? "animate-spin" : ""}`} />
@@ -191,13 +191,13 @@ export default function LeaderboardPublik({
 
         {/* Bar Pencarian Nama Peserta */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={kataKunci}
             onChange={(e) => setKataKunci(e.target.value)}
             placeholder="Cari nama peserta..."
-            className="w-full min-h-[48px] rounded-xl border border-[#cbd5e1] bg-white py-2.5 pl-10 pr-4 text-sm text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+            className="w-full min-h-[48px] rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-2.5 pl-10 pr-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
       </div>
@@ -209,28 +209,28 @@ export default function LeaderboardPublik({
         <div className="grid gap-4 sm:grid-cols-3 pt-2">
           {/* Juara 2 (Perak / Slate Metallic) */}
           {top3[1] && (
-            <div className="order-2 sm:order-1 kartu-putih p-5 text-center border-2 border-[#94a3b8] bg-gradient-to-b from-[#f8fafc] to-white relative flex flex-col justify-between">
+            <div className="order-2 sm:order-1 glass-card rounded-3xl p-5 text-center border-2 border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 relative flex flex-col justify-between shadow-md">
               <div className="space-y-2">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#64748b] text-white shadow-md">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-600 text-white shadow-md">
                   <Medal className="h-6 w-6" />
                 </div>
-                <span className="inline-block rounded-full bg-[#e2e8f0] px-3 py-0.5 text-xs font-bold text-[#334155]">
+                <span className="inline-block rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
                   Peringkat 2 • Perak
                 </span>
-                <h3 className="text-base font-bold text-[#0f172a] truncate">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
                   {top3[1].nama_tampilan}
                 </h3>
-                <p className="text-xs text-[#64748b] truncate">
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {top3[1].ujian_judul}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#e2e8f0]">
-                <div className="text-2xl font-extrabold text-[#0f172a]">
+              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
                   {top3[1].nilai}
                 </div>
-                <div className="flex items-center justify-center gap-1.5 text-xs text-[#64748b] mt-1 font-medium">
-                  <Clock className="h-3.5 w-3.5 text-[#2563eb]" />
+                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                  <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   <span>{formatDurasiSingkat(top3[1].durasi_detik)}</span>
                 </div>
               </div>
@@ -239,28 +239,28 @@ export default function LeaderboardPublik({
 
           {/* Juara 1 (Emas / Amber Elegan #ea580c) */}
           {top3[0] && (
-            <div className="order-1 sm:order-2 kartu-putih p-6 text-center border-2 border-[#ea580c] bg-gradient-to-b from-[#fff7ed] to-white relative sm:-mt-2 flex flex-col justify-between shadow-md">
+            <div className="order-1 sm:order-2 glass-card rounded-3xl p-6 text-center border-2 border-orange-500 bg-orange-50/60 dark:bg-orange-950/40 relative sm:-mt-2 flex flex-col justify-between shadow-xl">
               <div className="space-y-2">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#ea580c] text-white shadow-lg">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ea580c] text-white shadow-lg">
                   <Trophy className="h-7 w-7" />
                 </div>
-                <span className="inline-block rounded-full bg-[#ffedd5] px-3 py-0.5 text-xs font-extrabold text-[#c2410c] border border-[#fed7aa]">
+                <span className="inline-block rounded-full bg-orange-100 dark:bg-orange-900/60 px-3 py-0.5 text-xs font-black text-[#c2410c] dark:text-orange-300 border border-orange-200 dark:border-orange-800/60">
                   Peringkat 1 • Emas
                 </span>
-                <h3 className="text-lg font-extrabold text-[#0f172a] truncate">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white truncate">
                   {top3[0].nama_tampilan}
                 </h3>
-                <p className="text-xs text-[#ea580c] font-semibold truncate">
+                <p className="text-xs text-[#ea580c] dark:text-orange-400 font-semibold truncate">
                   {top3[0].ujian_judul}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#fed7aa]">
-                <div className="text-3xl font-black text-[#ea580c]">
+              <div className="mt-4 pt-3 border-t border-orange-200 dark:border-orange-900/60">
+                <div className="text-3xl font-black text-[#ea580c] dark:text-orange-400">
                   {top3[0].nilai}
                 </div>
-                <div className="flex items-center justify-center gap-1.5 text-xs text-[#64748b] mt-1 font-semibold">
-                  <Clock className="h-3.5 w-3.5 text-[#2563eb]" />
+                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 mt-1 font-semibold">
+                  <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   <span>{formatDurasiSingkat(top3[0].durasi_detik)}</span>
                 </div>
               </div>
@@ -269,28 +269,28 @@ export default function LeaderboardPublik({
 
           {/* Juara 3 (Perunggu / Bronze Tembaga #9a3412) */}
           {top3[2] && (
-            <div className="order-3 kartu-putih p-5 text-center border-2 border-[#b45309] bg-gradient-to-b from-[#fbf4eb] to-white relative flex flex-col justify-between">
+            <div className="order-3 glass-card rounded-3xl p-5 text-center border-2 border-amber-700/70 dark:border-amber-800/60 bg-white/80 dark:bg-slate-900/80 relative flex flex-col justify-between shadow-md">
               <div className="space-y-2">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#9a3412] text-white shadow-md">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#9a3412] text-white shadow-md">
                   <Medal className="h-6 w-6" />
                 </div>
-                <span className="inline-block rounded-full bg-[#fed7aa] px-3 py-0.5 text-xs font-bold text-[#7c2d12]">
+                <span className="inline-block rounded-full bg-amber-100 dark:bg-amber-950/60 px-3 py-0.5 text-xs font-bold text-[#7c2d12] dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
                   Peringkat 3 • Perunggu
                 </span>
-                <h3 className="text-base font-bold text-[#0f172a] truncate">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
                   {top3[2].nama_tampilan}
                 </h3>
-                <p className="text-xs text-[#64748b] truncate">
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {top3[2].ujian_judul}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#e2e8f0]">
-                <div className="text-2xl font-extrabold text-[#0f172a]">
+              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
                   {top3[2].nilai}
                 </div>
-                <div className="flex items-center justify-center gap-1.5 text-xs text-[#64748b] mt-1 font-medium">
-                  <Clock className="h-3.5 w-3.5 text-[#2563eb]" />
+                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                  <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   <span>{formatDurasiSingkat(top3[2].durasi_detik)}</span>
                 </div>
               </div>
@@ -302,41 +302,41 @@ export default function LeaderboardPublik({
       {/* ==================================================================== *
        *  TABEL LENGKAP PAPAN PERINGKAT                                       *
        * ==================================================================== */}
-      <div className="kartu-putih overflow-hidden">
-        <div className="border-b border-[#e2e8f0] px-5 py-4 bg-[#f8fafc] flex items-center justify-between">
+      <div className="glass-card rounded-3xl overflow-hidden shadow-xl border border-slate-200/80 dark:border-slate-800">
+        <div className="border-b border-slate-200 dark:border-slate-800 px-5 py-4 bg-slate-50/70 dark:bg-slate-850/70 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Trophy className="h-4 w-4 text-[#2563eb]" />
-            <h2 className="text-sm font-bold text-[#0f172a]">
+            <Trophy className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
               Peringkat Peserta ({peringkatTersaring.length} Peserta)
             </h2>
           </div>
-          <span className="text-xs font-semibold text-[#64748b]">
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Tie-Break: Nilai &gt; Durasi &gt; Waktu Selesai
           </span>
         </div>
 
         {sedangMuat ? (
-          <div className="p-12 text-center text-sm font-medium text-[#64748b]">
+          <div className="p-12 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
             Memuat data papan peringkat...
           </div>
         ) : errorPesan ? (
-          <div className="p-8 text-center text-sm font-semibold text-[#dc2626]">
+          <div className="p-8 text-center text-sm font-semibold text-rose-600 dark:text-rose-400">
             {errorPesan}
           </div>
         ) : peringkatTersaring.length === 0 ? (
           <div className="p-12 text-center space-y-2">
-            <Trophy className="mx-auto h-10 w-10 text-[#cbd5e1]" />
-            <p className="text-base font-bold text-[#0f172a]">
+            <Trophy className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-700" />
+            <p className="text-base font-bold text-slate-900 dark:text-white">
               Belum ada data pengerjaan pada periode ini
             </p>
-            <p className="text-xs text-[#64748b]">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Peringkat akan otomatis terisi setelah peserta menyelesaikan ujian.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#f1f5f9] text-xs font-bold text-[#475569] uppercase tracking-wider border-b border-[#e2e8f0]">
+              <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
                 <tr>
                   <th className="py-3.5 px-4 text-center w-16">Peringkat</th>
                   <th className="py-3.5 px-4">Nama Peserta</th>
@@ -345,29 +345,29 @@ export default function LeaderboardPublik({
                   <th className="py-3.5 px-4 text-right w-24">Nilai</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e2e8f0]">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {peringkatTersaring.map((item) => {
                   let badgePeringkat = (
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#475569]">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
                       {item.peringkat}
                     </span>
                   );
 
                   if (item.peringkat === 1) {
                     badgePeringkat = (
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#ea580c] text-xs font-black text-white shadow">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#ea580c] text-xs font-black text-white shadow-md">
                         1
                       </span>
                     );
                   } else if (item.peringkat === 2) {
                     badgePeringkat = (
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#64748b] text-xs font-bold text-white shadow">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-slate-600 text-xs font-bold text-white shadow">
                         2
                       </span>
                     );
                   } else if (item.peringkat === 3) {
                     badgePeringkat = (
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#9a3412] text-xs font-bold text-white shadow">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#9a3412] text-xs font-bold text-white shadow">
                         3
                       </span>
                     );
@@ -376,44 +376,44 @@ export default function LeaderboardPublik({
                   return (
                     <tr
                       key={`${item.peserta_id}-${item.peringkat}`}
-                      className="hover:bg-[#f8fafc] transition-colors min-h-[48px]"
+                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors min-h-[48px]"
                     >
                       <td className="py-3.5 px-4 text-center">
                         {badgePeringkat}
                       </td>
 
-                      <td className="py-3.5 px-4 font-semibold text-[#0f172a]">
+                      <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">
                         <div className="flex flex-col">
                           <span>{item.nama_tampilan}</span>
-                          <span className="md:hidden text-xs text-[#64748b] font-normal">
+                          <span className="md:hidden text-xs text-slate-500 dark:text-slate-400 font-normal">
                             {item.ujian_judul}
                           </span>
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 text-[#475569] hidden md:table-cell text-xs">
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 hidden md:table-cell text-xs font-medium">
                         {item.ujian_judul}
                       </td>
 
-                      <td className="py-3.5 px-4 text-center text-xs text-[#64748b] font-medium">
+                      <td className="py-3.5 px-4 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
                         {formatDurasiSingkat(item.durasi_detik)}
                       </td>
 
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex flex-col items-end">
                           <span
-                            className={`text-base font-extrabold ${
+                            className={`text-base font-black ${
                               item.peringkat === 1
-                                ? "text-[#ea580c]"
+                                ? "text-[#ea580c] dark:text-orange-400"
                                 : item.nilai >= 70
-                                ? "text-[#16a34a]"
-                                : "text-[#0f172a]"
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-slate-900 dark:text-white"
                             }`}
                           >
                             {item.nilai}
                           </span>
                           {item.lulus && item.grade && (
-                            <span className="text-[10px] font-bold text-[#1d4ed8] bg-[#eff6ff] px-1.5 py-0.5 rounded mt-0.5">
+                            <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.5 rounded mt-0.5 border border-blue-200 dark:border-blue-900/40">
                               {dapatkanInfoGrade(item.grade).label}
                             </span>
                           )}

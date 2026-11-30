@@ -130,17 +130,17 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
   }
 
   return (
-    <div className="kartu-putih w-full max-w-md p-6 sm:p-8">
+    <div className="glass-card rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-2xl border border-slate-200/80 dark:border-slate-800">
       <div className="mb-6 text-center">
-        <span className="inline-block rounded-full bg-[#eff6ff] px-3 py-1 text-xs font-semibold text-[#1d4ed8]">
+        <span className="inline-block rounded-full bg-blue-50 dark:bg-blue-950/60 px-3.5 py-1 text-xs font-bold text-[#1d4ed8] dark:text-blue-400 border border-blue-200/80 dark:border-blue-800/60">
           {namaSitus}
         </span>
-        <h1 className="mt-2 text-2xl font-bold text-[#0f172a]">
+        <h1 className="mt-3 text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">
           {mode === "masuk" && "Masuk ke Akun"}
           {mode === "daftar" && "Daftar Akun Peserta"}
           {mode === "lupa" && "Lupa Kata Sandi"}
         </h1>
-        <p className="mt-1 text-sm text-[#475569]">
+        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
           {mode === "masuk" &&
             "Gunakan email dan kata sandi atau akun Google Anda."}
           {mode === "daftar" &&
@@ -200,11 +200,11 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
           </button>
 
           <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-[#e2e8f0]" />
-            <span className="text-xs font-medium text-[#64748b]">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               atau dengan email
             </span>
-            <div className="h-px flex-1 bg-[#e2e8f0]" />
+            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
           </div>
         </>
       )}
@@ -213,12 +213,12 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
         <div>
           <label
             htmlFor="email"
-            className="mb-1.5 block text-sm font-semibold text-[#0f172a]"
+            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
           >
             Alamat Email
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute top-3.5 left-3.5 h-5 w-5 text-[#64748b]" />
+            <Mail className="pointer-events-none absolute top-3.5 left-3.5 h-5 w-5 text-slate-400" />
             <input
               id="email"
               type="email"
@@ -227,7 +227,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@contoh.com"
-              className="min-h-[48px] w-full rounded-xl border border-[#cbd5e1] bg-white py-2.5 pr-4 pl-11 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 py-2.5 pr-4 pl-11 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
         </div>
@@ -236,12 +236,12 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
           <div>
             <label
               htmlFor="kata-sandi"
-              className="mb-1.5 block text-sm font-semibold text-[#0f172a]"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
             >
               Kata Sandi
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute top-3.5 left-3.5 h-5 w-5 text-[#64748b]" />
+              <Lock className="pointer-events-none absolute top-3.5 left-3.5 h-5 w-5 text-slate-400" />
               <input
                 id="kata-sandi"
                 type={tampilSandi ? "text" : "password"}
@@ -252,7 +252,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
                 value={kataSandi}
                 onChange={(e) => setKataSandi(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="min-h-[48px] w-full rounded-xl border border-[#cbd5e1] bg-white py-2.5 pr-12 pl-11 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-200"
+                className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 py-2.5 pr-12 pl-11 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
               <button
                 type="button"
@@ -260,7 +260,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
                 aria-label={
                   tampilSandi ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
                 }
-                className="absolute top-2.5 right-2.5 rounded-lg p-1.5 text-[#475569] hover:bg-slate-100"
+                className="absolute top-2.5 right-2.5 rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 {tampilSandi ? (
                   <EyeOff className="h-5 w-5" />
@@ -276,7 +276,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
           <div>
             <label
               htmlFor="konfirmasi-sandi"
-              className="mb-1.5 block text-sm font-semibold text-[#0f172a]"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
             >
               Ulangi Kata Sandi
             </label>
@@ -288,7 +288,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
               value={konfirmasiSandi}
               onChange={(e) => setKonfirmasiSandi(e.target.value)}
               placeholder="Ketik ulang kata sandi"
-              className="min-h-[48px] w-full rounded-xl border border-[#cbd5e1] bg-white px-4 py-2.5 text-base text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 px-4 py-2.5 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
         )}
@@ -296,7 +296,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
         <button
           type="submit"
           disabled={memuat}
-          className="tombol-utama w-full"
+          className="tombol-utama w-full !min-h-[48px]"
         >
           {memuat
             ? "Memproses..."

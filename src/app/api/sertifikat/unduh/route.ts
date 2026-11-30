@@ -6,6 +6,7 @@ import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { dapatkanInfoGrade } from "@/lib/grade";
+import { ELEMEN_DEFAULT_SERTIFIKAT } from "@/lib/sertifikat";
 import type {
   ElemenTemplateSertifikat,
   PercobaanUjian,
@@ -160,22 +161,25 @@ export async function GET(request: NextRequest) {
     }
 
     const dataSertifikat = sertifikat.snapshot_data_json;
-    const template: TemplateSertifikat =
+    const rawElemen =
       sertifikat.snapshot_template_json &&
-      Array.isArray(sertifikat.snapshot_template_json.elemen_json)
-        ? sertifikat.snapshot_template_json
-        : {
-            id: "default",
-            nama: "Standar",
-            adalah_bawaan: true,
-            aktif: true,
-            latar_path: "/sertifikat-dummy.png",
-            lebar_asli: 1754,
-            tinggi_asli: 1240,
-            elemen_json: [],
-            created_at: "",
-            updated_at: "",
-          };
+      Array.isArray(sertifikat.snapshot_template_json.elemen_json) &&
+      sertifikat.snapshot_template_json.elemen_json.length > 0
+        ? sertifikat.snapshot_template_json.elemen_json
+        : ELEMEN_DEFAULT_SERTIFIKAT;
+
+    const template: TemplateSertifikat = {
+      id: sertifikat.snapshot_template_json?.id || "default",
+      nama: sertifikat.snapshot_template_json?.nama || "Template Sertifikat Standar",
+      adalah_bawaan: true,
+      aktif: true,
+      latar_path: sertifikat.snapshot_template_json?.latar_path || "/sertifikat-dummy.png",
+      lebar_asli: sertifikat.snapshot_template_json?.lebar_asli || 1754,
+      tinggi_asli: sertifikat.snapshot_template_json?.tinggi_asli || 1240,
+      elemen_json: rawElemen,
+      created_at: "",
+      updated_at: "",
+    };
 
     // 3. Buat QR Code Verifikasi
     const baseUrl =
@@ -193,7 +197,49 @@ export async function GET(request: NextRequest) {
     const PAGE_HEIGHT = 595;
     const page = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
 
-    // Latar Belakang
+    // Latar Belakang Dasar (Ivory / Elegant Certificate Base)
+    page.drawRectangle({
+      x: 0,
+      y: 0,
+      width: PAGE_WIDTH,
+      height: PAGE_HEIGHT,
+      color: rgb(0.99, 0.99, 0.995),
+    });
+
+    // Bingkai Luar Sertifikat (Double Frame Formal Biru Arkana)
+    page.drawRectangle({
+      x: 20,
+      y: 20,
+      width: PAGE_WIDTH - 40,
+      height: PAGE_HEIGHT - 40,
+      borderColor: rgb(0.12, 0.23, 0.54), // Deep Navy
+      borderWidth: 2.5,
+      color: rgb(1, 1, 1),
+    });
+
+    // Bingkai Dalam Tipis
+    page.drawRectangle({
+      x: 26,
+      y: 26,
+      width: PAGE_WIDTH - 52,
+      height: PAGE_HEIGHT - 52,
+      borderColor: rgb(0.2, 0.45, 0.85), // Biru Aksen
+      borderWidth: 0.8,
+    });
+
+    // Ornamen 4 Sudut (Corner Accents)
+    const sudutUkuran = 14;
+    const offsetLuar = 23;
+    // Kiri Bawah
+    page.drawRectangle({ x: offsetLuar, y: offsetLuar, width: sudutUkuran, height: sudutUkuran, color: rgb(0.12, 0.23, 0.54) });
+    // Kanan Bawah
+    page.drawRectangle({ x: PAGE_WIDTH - offsetLuar - sudutUkuran, y: offsetLuar, width: sudutUkuran, height: sudutUkuran, color: rgb(0.12, 0.23, 0.54) });
+    // Kiri Atas
+    page.drawRectangle({ x: offsetLuar, y: PAGE_HEIGHT - offsetLuar - sudutUkuran, width: sudutUkuran, height: sudutUkuran, color: rgb(0.12, 0.23, 0.54) });
+    // Kanan Atas
+    page.drawRectangle({ x: PAGE_WIDTH - offsetLuar - sudutUkuran, y: PAGE_HEIGHT - offsetLuar - sudutUkuran, width: sudutUkuran, height: sudutUkuran, color: rgb(0.12, 0.23, 0.54) });
+
+    // Latar Gambar Kustom (jika tersedia dan bukan file kosong)
     try {
       const latarRelatif = template.latar_path || "/sertifikat-dummy.png";
       const latarFile = path.join(
@@ -202,7 +248,7 @@ export async function GET(request: NextRequest) {
         latarRelatif.startsWith("/") ? latarRelatif.slice(1) : latarRelatif
       );
 
-      if (fs.existsSync(latarFile)) {
+      if (fs.existsSync(latarFile) && !latarRelatif.includes("dummy")) {
         const bytesLatar = fs.readFileSync(latarFile);
         let imgLatar;
         if (latarFile.toLowerCase().endsWith(".png")) {
@@ -216,18 +262,9 @@ export async function GET(request: NextRequest) {
           width: PAGE_WIDTH,
           height: PAGE_HEIGHT,
         });
-      } else {
-        // Fallback latar putih jika file tidak ditemukan
-        page.drawRectangle({
-          x: 0,
-          y: 0,
-          width: PAGE_WIDTH,
-          height: PAGE_HEIGHT,
-          color: rgb(0.98, 0.98, 0.99),
-        });
       }
     } catch {
-      // Abaikan error render gambar latar
+      // Abaikan error render gambar kustom
     }
 
     // Embed Standard Fonts untuk PDF

@@ -31,7 +31,7 @@ export default async function PersiapanUjianPage({
   const ujian = ujianData as Ujian;
 
   return (
-    <div className="min-h-dvh bg-[#f4f7fb]">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <NavbarAplikasi
         namaSitus={pengaturan.nama_situs}
         namaPengguna={profil.nama_lengkap}

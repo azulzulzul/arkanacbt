@@ -342,7 +342,7 @@ export default function DasborUjian() {
       )}
 
       {/* Bar Pencarian & Filter Elegan */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs ring-1 ring-slate-900/5">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
             {/* Input Pencarian */}
@@ -353,7 +353,7 @@ export default function DasborUjian() {
                 value={kataKunci}
                 onChange={(e) => setKataKunci(e.target.value)}
                 placeholder="Cari judul atau materi ujian..."
-                className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3 text-sm text-slate-900 transition-colors focus:border-[#2563eb] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
+                className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-3 text-sm text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
               />
             </div>
 
@@ -361,7 +361,7 @@ export default function DasborUjian() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 transition-colors focus:border-[#2563eb] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
+              className="min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
             >
               <option value="semua">Semua Status</option>
               <option value="draf">Draf</option>
@@ -376,11 +376,11 @@ export default function DasborUjian() {
               type="button"
               onClick={muatDaftarUjian}
               disabled={sedangMuat}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-all hover:bg-slate-50 hover:border-slate-300 disabled:opacity-50"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 disabled:opacity-50"
               title="Muat Ulang"
             >
               <RefreshCw
-                className={`h-4 w-4 text-slate-500 ${
+                className={`h-4 w-4 text-slate-500 dark:text-slate-400 ${
                   sedangMuat ? "animate-spin" : ""
                 }`}
               />
@@ -401,21 +401,21 @@ export default function DasborUjian() {
 
       {/* Daftar Kartu Ujian Modern */}
       {sedangMuat ? (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-12 text-center text-sm font-semibold text-slate-500 shadow-xs ring-1 ring-slate-900/5">
+        <div className="glass-card rounded-2xl p-12 text-center text-sm font-semibold text-slate-500 dark:text-slate-400 shadow-xs">
           <RefreshCw className="mx-auto h-6 w-6 animate-spin text-[#2563eb]" />
           <p className="mt-2">Memuat daftar ujian...</p>
         </div>
       ) : ujianTersaring.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-12 text-center space-y-3 shadow-xs ring-1 ring-slate-900/5">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+        <div className="glass-card rounded-2xl p-12 text-center space-y-3 shadow-xs">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500">
             <FileText className="h-6 w-6" />
           </div>
-          <p className="text-base font-bold text-slate-900">
+          <p className="text-base font-bold text-slate-900 dark:text-white">
             {daftarUjian.length === 0
               ? "Belum ada ujian yang dibuat"
               : "Tidak ada ujian yang cocok dengan filter"}
           </p>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {daftarUjian.length === 0
               ? 'Klik tombol "Buat Ujian Baru" untuk mulai merancang ujian, kuis, dan bank soal.'
               : "Coba sesuaikan kata kunci pencarian atau bersihkan filter status."}
@@ -431,13 +431,13 @@ export default function DasborUjian() {
             return (
               <div
                 key={ujian.id}
-                className="group rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs transition-all duration-200 hover:border-blue-200 hover:shadow-md ring-1 ring-slate-900/5"
+                className="glass-card hover-lift group rounded-2xl p-5 sm:p-6 transition-all duration-200 hover:border-blue-300 dark:hover:border-blue-500/50"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="space-y-3 flex-1 min-w-0">
                     {/* Header Judul & Badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                      <h2 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {ujian.judul}
                       </h2>
                       <span
@@ -537,16 +537,16 @@ export default function DasborUjian() {
                     <button
                       type="button"
                       onClick={() => bukaModalUbah(ujian)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all hover:border-blue-200 hover:bg-blue-50/50 hover:text-blue-700"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all hover:border-blue-200 hover:bg-blue-50/50 dark:hover:bg-slate-700 hover:text-blue-700 dark:hover:text-blue-300"
                     >
-                      <Settings2 className="h-4 w-4 text-[#2563eb]" />
+                      <Settings2 className="h-4 w-4 text-[#2563eb] dark:text-blue-400" />
                       <span>Atur</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setUjianAkanDihapus(ujian)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/40 px-3.5 py-2 text-sm font-semibold text-red-600 transition-all hover:bg-red-50 hover:border-red-300"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/40 dark:bg-red-950/40 px-3.5 py-2 text-sm font-semibold text-red-600 dark:text-red-400 transition-all hover:bg-red-50 dark:hover:bg-red-900/50 hover:border-red-300"
                       title="Hapus Ujian"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -564,15 +564,15 @@ export default function DasborUjian() {
        *  MODAL BUAT / UBAH PENGATURAN UJIAN (MODERN SAAS 2026)                *
        * ==================================================================== */}
       {bukaModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs overflow-y-auto">
-          <div className="my-8 w-full max-w-2xl rounded-3xl bg-white shadow-2xl border border-slate-200/80 overflow-hidden ring-1 ring-slate-900/10">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs overflow-y-auto">
+          <div className="my-8 w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden ring-1 ring-slate-900/10">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-5 bg-slate-50/50 dark:bg-slate-800/50">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                   {modeEdit ? "Ubah Pengaturan Ujian" : "Buat Ujian Baru"}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Konfigurasikan judul, aturan pengerjaan, KKM, jadwal, dan batas
                   percobaan.
                 </p>
@@ -580,7 +580,7 @@ export default function DasborUjian() {
               <button
                 type="button"
                 onClick={() => setBukaModal(false)}
-                className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -722,12 +722,12 @@ export default function DasborUjian() {
                     }}
                     className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
                       tipePercobaan === "sekali"
-                        ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8] shadow-xs ring-2 ring-[#2563eb]/20"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-[#2563eb] bg-[#eff6ff] dark:bg-blue-950/60 text-[#1d4ed8] dark:text-blue-300 shadow-xs ring-2 ring-[#2563eb]/20"
+                        : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                     }`}
                   >
                     <span className="text-sm font-bold">Sekali Saja (1x)</span>
-                    <span className="text-xs text-slate-500 mt-0.5">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Ujian resmi standar / UTS / UAS
                     </span>
                   </button>
@@ -747,12 +747,12 @@ export default function DasborUjian() {
                     }}
                     className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
                       tipePercobaan === "berkali_kali"
-                        ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8] shadow-xs ring-2 ring-[#2563eb]/20"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-[#2563eb] bg-[#eff6ff] dark:bg-blue-950/60 text-[#1d4ed8] dark:text-blue-300 shadow-xs ring-2 ring-[#2563eb]/20"
+                        : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                     }`}
                   >
                     <span className="text-sm font-bold">Berkali-kali</span>
-                    <span className="text-xs text-slate-500 mt-0.5">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Bisa diulang hingga batas tertentu
                     </span>
                   </button>
@@ -765,20 +765,20 @@ export default function DasborUjian() {
                     }}
                     className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
                       tipePercobaan === "tak_terbatas"
-                        ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8] shadow-xs ring-2 ring-[#2563eb]/20"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-[#2563eb] bg-[#eff6ff] dark:bg-blue-950/60 text-[#1d4ed8] dark:text-blue-300 shadow-xs ring-2 ring-[#2563eb]/20"
+                        : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                     }`}
                   >
                     <span className="text-sm font-bold">Tak Terbatas</span>
-                    <span className="text-xs text-slate-500 mt-0.5">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Latihan mandiri bebas
                     </span>
                   </button>
                 </div>
 
                 {tipePercobaan === "berkali_kali" && (
-                  <div className="mt-2.5 rounded-2xl border border-blue-100 bg-blue-50/40 p-3.5">
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <div className="mt-2.5 rounded-2xl border border-blue-100 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/40 p-3.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Batas Maksimal Pengulangan (minimal 2 kali)
                     </label>
                     <input
@@ -790,7 +790,7 @@ export default function DasborUjian() {
                         setForm({ ...form, maks_percobaan: e.target.value })
                       }
                       placeholder="Contoh: 3"
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
                 )}
@@ -883,7 +883,7 @@ export default function DasborUjian() {
               {/* Mode Jadwal & Pembahasan */}
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                     Mode Jadwal
                   </label>
                   <select
@@ -894,7 +894,7 @@ export default function DasborUjian() {
                         mode_jadwal: e.target.value as ModeJadwal,
                       })
                     }
-                    className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                   >
                     <option value="dadakan">Dadakan (Kapan Saja)</option>
                     <option value="terjadwal">Terjadwal (Rentang Waktu)</option>
@@ -903,7 +903,7 @@ export default function DasborUjian() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                     Tampilkan Pembahasan
                   </label>
                   <select
@@ -915,7 +915,7 @@ export default function DasborUjian() {
                           .value as TampilkanPembahasan,
                       })
                     }
-                    className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                   >
                     <option value="setelah_ditutup">Setelah Ujian Ditutup</option>
                     <option value="langsung">Langsung Setelah Selesai</option>
@@ -924,7 +924,7 @@ export default function DasborUjian() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                     Status Publikasi
                   </label>
                   <select
@@ -932,7 +932,7 @@ export default function DasborUjian() {
                     onChange={(e) =>
                       setForm({ ...form, status: e.target.value as StatusUjian })
                     }
-                    className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                   >
                     <option value="draf">Draf (Disimpan Sementara)</option>
                     <option value="terbit">Terbit (Dapat Diakses Peserta)</option>
@@ -944,9 +944,9 @@ export default function DasborUjian() {
 
               {/* Form Input Rentang Jadwal */}
               {form.mode_jadwal === "terjadwal" && (
-                <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-blue-100 bg-blue-50/30 p-4">
+                <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-blue-100 dark:border-blue-900/60 bg-blue-50/30 dark:bg-blue-950/40 p-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Waktu Mulai Ujian
                     </label>
                     <input
@@ -956,11 +956,11 @@ export default function DasborUjian() {
                       onChange={(e) =>
                         setForm({ ...form, jadwal_mulai: e.target.value })
                       }
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Waktu Selesai Ujian
                     </label>
                     <input
@@ -970,19 +970,19 @@ export default function DasborUjian() {
                       onChange={(e) =>
                         setForm({ ...form, jadwal_selesai: e.target.value })
                       }
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
                 </div>
               )}
 
               {/* Footer Modal */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setBukaModal(false)}
                   disabled={sedangSimpan}
-                  className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors"
+                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-2.5 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                 >
                   Batal
                 </button>
@@ -1010,32 +1010,32 @@ export default function DasborUjian() {
        *  MODAL KONFIRMASI HAPUS UJIAN                                         *
        * ==================================================================== */}
       {ujianAkanDihapus && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
-            <div className="flex items-center gap-3 text-red-600 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-3 text-red-600 dark:text-red-400 mb-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-950/60">
                 <Trash2 className="h-5 w-5" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 Hapus Ujian Permanen?
               </h3>
             </div>
 
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               Apakah Anda yakin ingin menghapus ujian{" "}
-              <strong className="text-slate-900">
+              <strong className="text-slate-900 dark:text-white">
                 &quot;{ujianAkanDihapus.judul}&quot;
               </strong>
               ? Seluruh bank soal dan riwayat percobaan terkait akan dihapus
               secara permanen.
             </p>
 
-            <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setUjianAkanDihapus(null)}
                 disabled={sedangHapus}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
               >
                 Batal
               </button>

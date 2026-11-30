@@ -49,6 +49,11 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  html.dark {
+    color: #f1f5f9;
+    background-color: #090d16;
+  }
+
   body {
     min-height: 100dvh;
     font-weight: 400;
@@ -194,12 +199,23 @@
   border-color: #93c5fd;
 }
 
+.dark .tombol-sekunder {
+  background-color: rgba(30, 41, 59, 0.8);
+  color: #f1f5f9;
+  border-color: rgba(51, 65, 85, 0.8);
+}
+
+.dark .tombol-sekunder:hover:not(:disabled) {
+  background-color: rgba(51, 65, 85, 0.9);
+  border-color: rgba(100, 116, 139, 0.8);
+}
+
 /* Dukungan konten teks kaya & teks Arab (RTL / Bidirectional) */
 .konten-soal {
   font-size: 1rem;
   line-height: 1.7;
-  color: #0f172a;
-  background-color: #ffffff;
+  color: inherit;
+  background-color: transparent;
   unicode-bidi: plaintext;
 }
 

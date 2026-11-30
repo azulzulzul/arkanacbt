@@ -315,17 +315,17 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
     <div className="space-y-6">
       {/* Header Info Ujian */}
       {infoUjian && (
-        <div className="kartu-putih p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="glass-card rounded-2xl p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shadow-sm">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#2563eb]">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
               Bank Soal Ujian
             </p>
-            <h1 className="text-xl font-bold text-[#0f172a] sm:text-2xl mt-0.5">
+            <h1 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl mt-0.5 tracking-tight">
               {infoUjian.judul}
             </h1>
-            <p className="text-sm text-[#475569] mt-1">
-              Total di bank soal: <strong>{daftarSoal.length}</strong> soal •
-              Soal tampil per peserta: <strong>{infoUjian.jumlah_soal_tampil}</strong>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Total di bank soal: <strong className="text-slate-900 dark:text-white">{daftarSoal.length}</strong> soal •
+              Soal tampil per peserta: <strong className="text-slate-900 dark:text-white">{infoUjian.jumlah_soal_tampil}</strong>
             </p>
           </div>
 
@@ -333,15 +333,15 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             <button
               type="button"
               onClick={() => setModalImporTerbuka(true)}
-              className="tombol-sekunder !min-h-[46px] !text-sm flex-shrink-0 flex items-center gap-2 border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d] hover:bg-[#dcfce7]"
+              className="tombol-sekunder !min-h-[46px] !text-sm flex-shrink-0 flex items-center gap-2 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
             >
-              <FileSpreadsheet className="h-4 w-4 text-[#15803d]" />
+              <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>Impor Excel / CSV</span>
             </button>
             <button
               type="button"
               onClick={bukaTambahSoal}
-              className="tombol-utama !min-h-[46px] !text-sm flex-shrink-0"
+              className="tombol-utama !min-h-[46px] !text-sm flex-shrink-0 shadow-md shadow-blue-500/20"
             >
               <Plus className="h-4 w-4" />
               <span>Tambah Soal Baru</span>
@@ -352,23 +352,23 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
 
       {/* Notifikasi */}
       {pesanSukses && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#16a34a]">
-          <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/90 dark:bg-emerald-950/60 px-4 py-3 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+          <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span>{pesanSukses}</span>
         </div>
       )}
       {pesanError && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[#dc2626]">
-          <AlertCircle className="h-5 w-5 flex-shrink-0" />
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/90 dark:bg-rose-950/60 px-4 py-3 text-sm font-semibold text-rose-800 dark:text-rose-300">
+          <AlertCircle className="h-5 w-5 flex-shrink-0 text-rose-600 dark:text-rose-400" />
           <span>{pesanError}</span>
         </div>
       )}
 
       {/* Panel Editor Soal */}
       {editorTerbuka && (
-        <div className="kartu-putih p-5 sm:p-6 space-y-5 border-2 border-[#2563eb]">
-          <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-3">
-            <h2 className="text-lg font-bold text-[#0f172a]">
+        <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-2 border-blue-500 shadow-xl">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
               {soalDiedit ? "Edit Soal" : "Tambah Soal Baru"}
             </h2>
             <button
@@ -377,7 +377,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
                 setEditorTerbuka(false);
                 setSoalDiedit(null);
               }}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-[#475569] hover:bg-[#f1f5f9] hover:text-[#0f172a]"
+              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               <X className="h-4 w-4" />
               <span>Tutup Editor</span>
@@ -385,9 +385,9 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
           </div>
 
           {/* Metadata Kategori & Status Soal */}
-          <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4">
+          <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 p-4">
             <div>
-              <label className="block text-xs font-semibold text-[#334155] uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
                 Kategori Soal (Opsional)
               </label>
               <input
@@ -396,7 +396,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
                 value={kategoriInput}
                 onChange={(e) => setKategoriInput(e.target.value)}
                 placeholder="Contoh: Nahwu, Fiqih, Kosakata..."
-                className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3 py-2 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
               <datalist id="daftar-kategori-soal">
                 {daftarKategori.map((kat) => (
@@ -406,13 +406,13 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#334155] uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
                 Status Soal
               </label>
               <select
                 value={statusInput}
                 onChange={(e) => setStatusInput(e.target.value as StatusSoal)}
-                className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3 py-2 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               >
                 <option value="aktif">Aktif (Masuk ke ujian)</option>
                 <option value="draf">Draf (Disimpan sementara)</option>
@@ -432,24 +432,24 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
       )}
 
       {/* Bar Pencarian & Filter */}
-      <div className="kartu-putih p-4">
+      <div className="glass-card rounded-2xl p-4 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={kataKunci}
                 onChange={(e) => setKataKunci(e.target.value)}
                 placeholder="Cari isi pertanyaan, pilihan, atau kategori..."
-                className="w-full rounded-xl border border-[#cbd5e1] bg-white py-2.5 pl-9 pr-3 text-sm text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-2.5 pl-9 pr-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
 
             <select
               value={filterKategori}
               onChange={(e) => setFilterKategori(e.target.value)}
-              className="rounded-xl border border-[#cbd5e1] bg-white px-3 py-2.5 text-sm font-medium text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="semua">Semua Kategori</option>
               <option value="__tanpa_kategori__">Tanpa Kategori</option>
@@ -463,7 +463,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="rounded-xl border border-[#cbd5e1] bg-white px-3 py-2.5 text-sm font-medium text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="semua">Semua Status</option>
               <option value="aktif">Aktif</option>
@@ -486,13 +486,13 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
 
       {/* Daftar Soal */}
       {sedangMuat ? (
-        <div className="kartu-putih p-10 text-center text-sm text-[#475569]">
+        <div className="glass-card rounded-2xl p-10 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
           Memuat daftar soal...
         </div>
       ) : soalTersaring.length === 0 ? (
-        <div className="kartu-putih p-10 text-center space-y-3">
-          <BookOpen className="mx-auto h-10 w-10 text-[#94a3b8]" />
-          <p className="text-base font-semibold text-[#0f172a]">
+        <div className="glass-card rounded-2xl p-10 text-center space-y-3">
+          <BookOpen className="mx-auto h-10 w-10 text-slate-400" />
+          <p className="text-base font-bold text-slate-900 dark:text-white">
             {daftarSoal.length === 0
               ? "Belum ada soal di dalam ujian ini"
               : "Tidak ada soal yang sesuai dengan pencarian atau filter"}
@@ -501,7 +501,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             <button
               type="button"
               onClick={bukaTambahSoal}
-              className="tombol-utama !min-h-[44px] !text-sm mx-auto"
+              className="tombol-utama !min-h-[44px] !text-sm mx-auto shadow-md shadow-blue-500/20"
             >
               <Plus className="h-4 w-4" />
               <span>Tambah Soal Pertama</span>
@@ -515,27 +515,27 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             return (
               <div
                 key={soal.id}
-                className="kartu-putih p-4 sm:p-5 transition-colors hover:border-[#93c5fd]"
+                className="glass-card rounded-2xl p-4 sm:p-5 transition-all hover:border-blue-400/60 shadow-sm"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex h-6 min-w-[28px] items-center justify-center rounded-md bg-[#eff6ff] px-2 text-xs font-bold text-[#2563eb]">
+                      <span className="inline-flex h-6 min-w-[28px] items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 px-2 text-xs font-black text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60">
                         #{index + 1}
                       </span>
 
-                      <span className="inline-flex items-center rounded-full bg-[#16a34a] px-2.5 py-0.5 text-xs font-bold text-white">
+                      <span className="inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
                         Kunci: {soal.kunci_jawaban}
                       </span>
 
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${infoStatus.kelas}`}
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${infoStatus.kelas}`}
                       >
                         {infoStatus.teks}
                       </span>
 
                       {soal.kategori && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-xs font-medium text-[#2563eb] border border-[#dbeafe]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60">
                           <Tag className="h-3 w-3" />
                           {soal.kategori}
                         </span>
@@ -544,7 +544,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
 
                     <p
                       dir={soal.pertanyaan_dir === "rtl" ? "rtl" : "ltr"}
-                      className={`text-sm sm:text-base text-[#0f172a] leading-relaxed ${
+                      className={`text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed ${
                         soal.pertanyaan_dir === "rtl" ? "font-[Amiri] text-lg" : ""
                       }`}
                     >
@@ -557,25 +557,25 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
                     <button
                       type="button"
                       onClick={() => bukaEditSoal(soal)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#cbd5e1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172a] transition-colors hover:border-[#93c5fd] hover:bg-[#eff6ff]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400"
                     >
-                      <Edit3 className="h-3.5 w-3.5 text-[#2563eb]" />
+                      <Edit3 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                       <span>Edit</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => tanganiDuplikatSoalLangsung(soal)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#cbd5e1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172a] transition-colors hover:border-[#93c5fd] hover:bg-[#eff6ff]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 transition-colors hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400"
                     >
-                      <Copy className="h-3.5 w-3.5 text-[#16a34a]" />
+                      <Copy className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Duplikasi</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setSoalAkanDihapus(soal)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3 py-1.5 text-xs font-semibold text-[#dc2626] transition-colors hover:bg-[#fee2e2]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 transition-colors hover:bg-rose-100 dark:hover:bg-rose-900/60"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Hapus</span>
@@ -590,20 +590,20 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
 
       {/* Modal Konfirmasi Hapus Soal */}
       {soalAkanDihapus && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#e2e8f0] space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#fef2f2] text-[#dc2626]">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
                 <Trash2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0f172a]">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Hapus Soal?
                 </h3>
-                <p className="mt-1 text-sm text-[#475569]">
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   Soal ini akan dihapus dari bank soal ujian.
                 </p>
-                <p className="mt-2 rounded-lg bg-[#f8fafc] p-2.5 text-xs text-[#334155] border border-[#e2e8f0]">
+                <p className="mt-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 p-2.5 text-xs text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                   {ringkasHtml(soalAkanDihapus.pertanyaan_html, 120)}
                 </p>
               </div>
@@ -622,7 +622,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
                 type="button"
                 onClick={tanganiHapusSoal}
                 disabled={sedangHapus}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[#dc2626] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b91c1c] disabled:opacity-60"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-60 shadow-md shadow-rose-500/20"
               >
                 {sedangHapus ? "Menghapus..." : "Ya, Hapus Soal"}
               </button>

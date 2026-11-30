@@ -192,7 +192,7 @@ function Toolbar({ editor }: { editor: Editor | null }) {
           <Paintbrush size={16} />
         </TombolToolbar>
         {bukaWarna && (
-          <div className="absolute top-full left-0 mt-1 p-2 bg-white border border-garis-kartu rounded-lg shadow-lg z-50 grid grid-cols-4 gap-1">
+          <div className="absolute top-full left-0 mt-1 p-2 bg-white dark:bg-slate-900 border border-garis-kartu dark:border-slate-700 rounded-xl shadow-xl z-50 grid grid-cols-4 gap-1">
             {DAFTAR_WARNA.map((w) => (
               <button
                 key={w}
@@ -203,7 +203,7 @@ function Toolbar({ editor }: { editor: Editor | null }) {
                   setBukaWarna(false);
                 }}
                 className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${
-                  warnaAktif === w ? "border-biru-utama ring-2 ring-biru-muda" : "border-garis-kartu"
+                  warnaAktif === w ? "border-biru-utama ring-2 ring-biru-muda" : "border-garis-kartu dark:border-slate-600"
                 }`}
                 style={{ backgroundColor: w }}
                 title={w}
@@ -274,16 +274,16 @@ function PreviewSoal({
 
   return (
     <div
-      className={`rounded-xl border border-garis-kartu bg-white p-4 shadow-sm ${fontClass}`}
+      className={`rounded-2xl border border-garis-kartu dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm ${fontClass}`}
       dir={data.arah_teks}
     >
-      <p className="text-xs font-semibold text-teks-sekunder mb-2 uppercase tracking-wider">
+      <p className="text-xs font-semibold text-teks-sekunder dark:text-slate-400 mb-2 uppercase tracking-wider">
         Pratinjau Kartu Siswa
       </p>
 
       {/* Soal */}
       <div
-        className="prose prose-sm max-w-none mb-4 leading-relaxed"
+        className="prose prose-sm dark:prose-invert max-w-none mb-4 leading-relaxed text-slate-900 dark:text-slate-100"
         dangerouslySetInnerHTML={{ __html: data.pertanyaan || '<span class="text-gray-400">Ketik soal di atas…</span>' }}
       />
 
@@ -296,11 +296,11 @@ function PreviewSoal({
             <div
               key={label}
               className={`
-                flex items-start gap-3 rounded-lg border px-3 py-2.5
+                flex items-start gap-3 rounded-xl border px-3 py-2.5
                 min-h-[48px] transition-colors
                 ${benar
-                  ? "border-hijau-sukses bg-hijau-latar"
-                  : "border-garis-kartu bg-white"
+                  ? "border-hijau-sukses bg-hijau-latar dark:bg-emerald-950/40 dark:border-emerald-700"
+                  : "border-garis-kartu dark:border-slate-800 bg-white dark:bg-slate-900/80 text-slate-800 dark:text-slate-200"
                 }
               `}
             >
@@ -537,7 +537,7 @@ export default function EditorSoal({
             rounded-lg border transition-colors min-h-[36px]
             ${data.arah_teks === "rtl"
               ? "border-biru-utama bg-biru-muda text-biru-utama"
-              : "border-garis-kartu bg-white text-teks-sekunder hover:bg-biru-sangat-muda"
+              : "border-garis-kartu dark:border-slate-700 bg-white dark:bg-slate-900 text-teks-sekunder dark:text-slate-300 hover:bg-biru-sangat-muda dark:hover:bg-slate-800"
             }
           `}
         >
@@ -551,7 +551,7 @@ export default function EditorSoal({
           onChange={(e) =>
             perbarui({ font_arab: e.target.value as "amiri" | "noto-naskh" })
           }
-          className="text-xs border border-garis-kartu rounded-lg px-2 py-1.5 bg-white min-h-[36px]
+          className="text-xs border border-garis-kartu dark:border-slate-700 rounded-lg px-2 py-1.5 bg-white dark:bg-slate-900 dark:text-white min-h-[36px]
                      focus:ring-2 focus:ring-biru-muda focus:border-biru-utama"
         >
           <option value="amiri">Amiri</option>
@@ -569,7 +569,7 @@ export default function EditorSoal({
             rounded-lg border transition-colors min-h-[36px]
             ${tampilPreview
               ? "border-biru-utama bg-biru-muda text-biru-utama"
-              : "border-garis-kartu bg-white text-teks-sekunder hover:bg-biru-sangat-muda"
+              : "border-garis-kartu dark:border-slate-700 bg-white dark:bg-slate-900 text-teks-sekunder dark:text-slate-300 hover:bg-biru-sangat-muda dark:hover:bg-slate-800"
             }
           `}
         >
@@ -583,7 +583,7 @@ export default function EditorSoal({
         {/* == Kolom Kiri: Editor == */}
         <div className="space-y-4">
           {/* Pertanyaan */}
-          <div className="rounded-xl border border-garis-kartu bg-white overflow-hidden shadow-sm">
+          <div className="rounded-xl border border-garis-kartu dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
             <Toolbar editor={editorPertanyaan} />
             <div onClick={() => { setEditorAktif("pertanyaan"); editorPertanyaan?.commands.focus(); }}>
               <EditorContent editor={editorPertanyaan} />
@@ -592,7 +592,7 @@ export default function EditorSoal({
 
           {/* Opsi A–D */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-teks-sekunder uppercase tracking-wider">
+            <p className="text-xs font-semibold text-teks-sekunder dark:text-slate-400 uppercase tracking-wider">
               Opsi Jawaban — klik lingkaran untuk menandai jawaban benar
             </p>
             {opsiConfig.map(({ label, bidang, placeholder }) => {
@@ -603,8 +603,8 @@ export default function EditorSoal({
                   className={`
                     flex items-start gap-2 rounded-xl border p-2 transition-colors
                     ${benar
-                      ? "border-hijau-sukses bg-hijau-latar"
-                      : "border-garis-kartu bg-white"
+                      ? "border-hijau-sukses bg-hijau-latar dark:bg-emerald-950/40 dark:border-emerald-700"
+                      : "border-garis-kartu dark:border-slate-800 bg-white dark:bg-slate-900"
                     }
                   `}
                 >
@@ -622,15 +622,15 @@ export default function EditorSoal({
                     {benar ? (
                       <CheckCircle2 size={28} className="text-hijau-sukses" />
                     ) : (
-                      <Circle size={28} className="text-garis-kartu hover:text-biru-utama transition-colors" />
+                      <Circle size={28} className="text-garis-kartu dark:text-slate-600 hover:text-biru-utama transition-colors" />
                     )}
                   </button>
 
                   <div className="flex-1 min-w-0">
-                    <span className="text-xs font-bold text-teks-sekunder">
+                    <span className="text-xs font-bold text-teks-sekunder dark:text-slate-300">
                       {label}
                     </span>
-                    <div className="rounded-lg border border-garis-kartu overflow-hidden mt-1">
+                    <div className="rounded-lg border border-garis-kartu dark:border-slate-700 overflow-hidden mt-1">
                       <MiniEditor
                         bidang={bidang}
                         placeholder={placeholder}
@@ -644,9 +644,9 @@ export default function EditorSoal({
           </div>
 
           {/* Penjelasan */}
-          <div className="rounded-xl border border-garis-kartu bg-white overflow-hidden shadow-sm">
-            <div className="px-3 py-2 bg-biru-sangat-muda/50 border-b border-garis-kartu">
-              <span className="text-xs font-semibold text-teks-sekunder uppercase tracking-wider">
+          <div className="rounded-xl border border-garis-kartu dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+            <div className="px-3 py-2 bg-biru-sangat-muda/50 dark:bg-slate-800/60 border-b border-garis-kartu dark:border-slate-800">
+              <span className="text-xs font-semibold text-teks-sekunder dark:text-slate-300 uppercase tracking-wider">
                 Penjelasan (Opsional)
               </span>
             </div>
@@ -668,7 +668,7 @@ export default function EditorSoal({
                   inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                   text-sm font-semibold transition-colors min-h-[48px]
                   ${sedangSimpan
-                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                    ? "bg-gray-200 dark:bg-slate-800 text-gray-400 cursor-not-allowed"
                     : "bg-biru-utama text-white hover:bg-biru-hover active:bg-biru-tua shadow-sm"
                   }
                 `}
@@ -683,8 +683,8 @@ export default function EditorSoal({
                 type="button"
                 onClick={tanganiDuplikat}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
-                           text-sm font-semibold border border-garis-kartu bg-white
-                           text-teks-sekunder hover:bg-biru-sangat-muda hover:text-biru-utama
+                           text-sm font-semibold border border-garis-kartu dark:border-slate-700 bg-white dark:bg-slate-900
+                           text-teks-sekunder dark:text-slate-200 hover:bg-biru-sangat-muda dark:hover:bg-slate-800 hover:text-biru-utama
                            transition-colors min-h-[48px]"
               >
                 <Copy size={16} />
