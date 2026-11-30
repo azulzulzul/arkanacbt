@@ -101,14 +101,14 @@ export default function AppShellPeserta({
   ];
 
   return (
-    <div className="min-h-dvh bg-[#f2f6fc] dark:bg-[#050914] text-slate-900 dark:text-slate-100 flex transition-colors duration-200 relative">
-      {/* Lapisan Tekstur Dot Grid + Ambient Mesh (Light & Dark Mode) */}
+    <div className="min-h-dvh bg-[#f2f6fc] dark:bg-[#050914] text-slate-900 dark:text-slate-100 flex transition-colors duration-200 relative overflow-x-clip">
+      {/* Lapisan Tekstur Grid + Ambient Mesh (Absolute agar WebKit/iOS Safari selalu mem-blur di backdrop-filter) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+        className="pointer-events-none absolute inset-0 overflow-hidden z-0"
       >
-        {/* Tekstur Dot Grid Halus */}
-        <div className="absolute inset-0 bg-tekstur-member [mask-image:radial-gradient(ellipse_80%_75%_at_50%_30%,#000_65%,transparent_100%)]" />
+        {/* Tekstur Grid Arsitektural + Dot Presisi */}
+        <div className="absolute inset-0 bg-tekstur-member" />
 
         {/* Mesh Pastel Lembut (Light Mode) */}
         <div className="dark:hidden absolute -top-24 left-1/5 h-[380px] w-[380px] rounded-full bg-sky-200/55 blur-[110px]" />
@@ -292,7 +292,7 @@ export default function AppShellPeserta({
       {/* ==================================================================== */}
       {/* 2. TOPBAR KHUSUS MOBILE (< 1024px) - GLASSMORPHISM                   */}
       {/* ==================================================================== */}
-      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 border-b border-white/60 dark:border-white/[0.1] bg-white/50 dark:bg-slate-950/35 backdrop-blur-2xl backdrop-saturate-150 px-4 flex items-center justify-between shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
+      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 border-b border-white/60 dark:border-white/[0.1] bg-white/50 dark:bg-slate-950/35 backdrop-blur-2xl backdrop-saturate-150 [-webkit-backdrop-filter:blur(24px)_saturate(160%)] px-4 flex items-center justify-between shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
         <Link href="/ujian" prefetch={true} className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-sm">
             <GraduationCap className="h-4 w-4" />
@@ -315,9 +315,9 @@ export default function AppShellPeserta({
       </header>
 
       {/* ==================================================================== */}
-      {/* 3. KONTEN UTAMA APLIKASI (TANPA ISOLATING Z-INDEX AGAR BLUR BEKERJA) */}
+      {/* 3. KONTEN UTAMA APLIKASI                                             */}
       {/* ==================================================================== */}
-      <div className="relative flex-1 flex flex-col min-w-0 lg:pl-64 pt-14 lg:pt-0 pb-24 lg:pb-8">
+      <div className="relative z-[1] flex-1 flex flex-col min-w-0 lg:pl-64 pt-14 lg:pt-0 pb-24 lg:pb-8">
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {children}
         </main>
@@ -328,7 +328,7 @@ export default function AppShellPeserta({
       {/* ==================================================================== */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-white/60 dark:border-white/[0.12] bg-white/55 dark:bg-slate-950/35 backdrop-blur-2xl backdrop-saturate-150 px-2 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_-8px_32px_rgba(0,0,0,0.5)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-white/60 dark:border-white/[0.12] bg-white/55 dark:bg-slate-950/35 backdrop-blur-2xl backdrop-saturate-150 [-webkit-backdrop-filter:blur(24px)_saturate(160%)] px-2 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_-8px_32px_rgba(0,0,0,0.5)]"
       >
         <div className="grid grid-cols-5 h-full items-center relative">
           {/* Slot 1: Materi Belajar (Coming Soon dengan Tooltip) */}

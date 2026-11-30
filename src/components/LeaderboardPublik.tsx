@@ -213,7 +213,7 @@ export default function LeaderboardPublik({
         <div className="grid gap-4 sm:grid-cols-3 pt-2">
           {/* Juara 2 (Perak / Slate Metallic) */}
           {top3[1] && (
-            <div className="order-2 sm:order-1 glass-card rounded-3xl p-5 text-center border-2 border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 relative flex flex-col justify-between shadow-md">
+            <div className="order-2 sm:order-1 glass-card rounded-3xl p-5 text-center border-2 border-slate-300/80 dark:border-slate-600/60 relative flex flex-col justify-between shadow-md">
               <div className="space-y-2">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-600 text-white shadow-md">
                   <Medal className="h-6 w-6" />
@@ -273,7 +273,7 @@ export default function LeaderboardPublik({
 
           {/* Juara 3 (Perunggu / Bronze Tembaga #9a3412) */}
           {top3[2] && (
-            <div className="order-3 glass-card rounded-3xl p-5 text-center border-2 border-amber-700/70 dark:border-amber-800/60 bg-white/80 dark:bg-slate-900/80 relative flex flex-col justify-between shadow-md">
+            <div className="order-3 glass-card rounded-3xl p-5 text-center border-2 border-amber-700/60 dark:border-amber-700/50 relative flex flex-col justify-between shadow-md">
               <div className="space-y-2">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#9a3412] text-white shadow-md">
                   <Medal className="h-6 w-6" />
