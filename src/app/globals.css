@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/* ==============================================================================
+ * SISTEM DESAIN ARKANA-LMS (Bagian 2A)
+ * Prinsip utama: Keterbacaan tinggi, palet terkunci (Biru utama, Hijau sukses,
+ * Oranye perhatian — TANPA kuning, Merah kesalahan), kontras WCAG AA.
+ * ============================================================================== */
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-arabic-amiri: var(--font-amiri), serif;
+  --font-arabic-naskh: var(--font-noto-naskh), serif;
+
+  /* Keluarga Biru (Warna Utama) */
+  --color-biru-tua: #1e3a8a;
+  --color-biru-utama: #2563eb;
+  --color-biru-hover: #1d4ed8;
+  --color-biru-muda: #dbeafe;
+  --color-biru-sangat-muda: #eff6ff;
+
+  /* Hijau (Aksen Sukses / Lulus) */
+  --color-hijau-sukses: #15803d;
+  --color-hijau-muda: #dcfce7;
+  --color-hijau-latar: #f0fdf4;
+
+  /* Oranye (Aksen Perhatian / Peringatan — Pengganti Kuning) */
+  --color-oranye-perhatian: #ea580c;
+  --color-oranye-cerah: #f97316;
+  --color-oranye-latar: #fff7ed;
+
+  /* Merah (Kesalahan / Tidak Lulus) */
+  --color-merah-error: #dc2626;
+  --color-merah-latar: #fef2f2;
+
+  /* Netral */
+  --color-latar-halaman: #f4f7fb;
+  --color-teks-utama: #0f172a;
+  --color-teks-sekunder: #334155;
+  --color-garis-kartu: #e2e8f0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-teks-utama);
+    background-color: var(--color-latar-halaman);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Pastikan elemen form minimal 16px di HP agar Safari iOS tidak auto-zoom */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Hormati preferensi kurangi gerak */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Kelas utilitas kartu dan tombol konsisten */
+.kartu-putih {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgb(15 23 42 / 0.05), 0 1px 2px -1px rgb(15 23 42 / 0.04);
+}
+
+.tombol-utama {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background-color 150ms ease;
+  cursor: pointer;
+}
+
+.tombol-utama:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.tombol-utama:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tombol-sekunder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+}
+
+.tombol-sekunder:hover:not(:disabled) {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+}
+
+/* Dukungan konten teks kaya & teks Arab (RTL / Bidirectional) */
+.konten-soal {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #0f172a;
+  background-color: #ffffff;
+  unicode-bidi: plaintext;
+}
+
+.konten-soal[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  font-family: var(--font-noto-naskh), var(--font-amiri), var(--font-sans);
+}
+
+.konten-soal[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+}

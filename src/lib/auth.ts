@@ -1,0 +1,177 @@
+import { redirect } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
+import { buatKlienSupabaseServer } from "@/lib/supabase/server";
+import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import type { PeranPengguna, Profil } from "@/types/database";
+
+/**
+ * Mengambil daftar email admin bootstrap dari variabel lingkungan ADMIN_EMAILS.
+ * Hanya dipakai untuk admin pertama saat pertama kali masuk.
+ */
+function ambilDaftarAdminBootstrap(): string[] {
+  const raw = process.env.ADMIN_EMAILS ?? "";
+  return raw
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/**
+ * Memastikan pengguna yang terautentikasi memiliki baris di tabel `profil`,
+ * menerapkan penugasan peran berdasarkan email (jika ada) atau bootstrap ADMIN_EMAILS.
+ */
+export async function sinkronkanProfilPengguna(user: User): Promise<Profil> {
+  const adminDb = buatKlienSupabaseAdmin();
+  const email = (user.email ?? "").trim().toLowerCase();
+
+  // 1. Cek apakah profil sudah ada
+  const { data: profilAda } = await adminDb
+    .from("profil")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profilAda) {
+    // Sinkronkan email jika berubah (mis. setelah penautan)
+    if (email && profilAda.email !== email) {
+      await adminDb.from("profil").update({ email }).eq("id", user.id);
+      profilAda.email = email;
+    }
+    return profilAda as Profil;
+  }
+
+  // 2. Pengguna baru — tentukan peran awal
+  let peranAwal: PeranPengguna = "peserta";
+  let namaAwal: string | null =
+    (user.user_metadata?.full_name as string | undefined) ??
+    (user.user_metadata?.name as string | undefined) ??
+    null;
+
+  // Cek penugasan peran berdasarkan email yang belum terpakai
+  if (email) {
+    const { data: penugasan } = await adminDb
+      .from("penugasan_peran_email")
+      .select("*")
+      .ilike("email", email)
+      .eq("sudah_terpakai", false)
+      .maybeSingle();
+
+    if (penugasan) {
+      peranAwal = penugasan.peran as PeranPengguna;
+      if (!namaAwal && penugasan.nama_awal) {
+        namaAwal = penugasan.nama_awal;
+      }
+
+      await adminDb
+        .from("penugasan_peran_email")
+        .update({
+          sudah_terpakai: true,
+          terpakai_pada: new Date().toISOString(),
+        })
+        .eq("id", penugasan.id);
+
+      await adminDb.from("log_perubahan_peran").insert({
+        pengubah_id: penugasan.ditugaskan_oleh ?? null,
+        target_id: user.id,
+        target_email: email,
+        peran_lama: null,
+        peran_baru: peranAwal,
+        keterangan: "Penugasan peran otomatis saat masuk pertama kali",
+      });
+    } else if (ambilDaftarAdminBootstrap().includes(email)) {
+      peranAwal = "admin";
+      await adminDb.from("log_perubahan_peran").insert({
+        pengubah_id: null,
+        target_id: user.id,
+        target_email: email,
+        peran_lama: null,
+        peran_baru: "admin",
+        keterangan: "Bootstrap admin pertama dari ADMIN_EMAILS",
+      });
+    }
+  }
+
+  // 3. Simpan baris profil baru
+  const { data: profilBaru, error } = await adminDb
+    .from("profil")
+    .insert({
+      id: user.id,
+      email,
+      nama_lengkap: namaAwal,
+      nomor_whatsapp: null,
+      peran: peranAwal,
+      profil_lengkap: false,
+    })
+    .select("*")
+    .single();
+
+  if (error || !profilBaru) {
+    throw new Error(
+      `Gagal membuat profil pengguna: ${error?.message ?? "tidak diketahui"}`
+    );
+  }
+
+  return profilBaru as Profil;
+}
+
+/**
+ * Mengambil sesi pengguna saat ini beserta profil dari basis data.
+ * Mengembalikan null jika belum login.
+ */
+export async function dapatkanPenggunaSaatIni(): Promise<{
+  user: User;
+  profil: Profil;
+} | null> {
+  const supabase = await buatKlienSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return null;
+
+  const profil = await sinkronkanProfilPengguna(user);
+  return { user, profil };
+}
+
+/**
+ * Memeriksa apakah profil sudah dianggap lengkap sesuai perannya.
+ * Peserta wajib punya nama_lengkap + nomor_whatsapp; staf cukup nama_lengkap.
+ */
+export function apakahProfilLengkap(profil: Profil): boolean {
+  const adaNama = Boolean(profil.nama_lengkap && profil.nama_lengkap.trim().length >= 2);
+  if (profil.peran === "peserta") {
+    const adaWa = Boolean(
+      profil.nomor_whatsapp && profil.nomor_whatsapp.trim().length >= 8
+    );
+    return adaNama && adaWa;
+  }
+  return adaNama;
+}
+
+/**
+ * Penjaga rute server: mewajibkan login dan (opsional) peran tertentu.
+ */
+export async function wajibLogin(opsi?: {
+  peranDiizinkan?: PeranPengguna[];
+  wajibProfilLengkap?: boolean;
+}): Promise<{ user: User; profil: Profil }> {
+  const hasil = await dapatkanPenggunaSaatIni();
+  if (!hasil) {
+    redirect("/login");
+  }
+
+  const { peranDiizinkan, wajibProfilLengkap = false } = opsi ?? {};
+
+  if (peranDiizinkan && !peranDiizinkan.includes(hasil.profil.peran)) {
+    if (hasil.profil.peran === "peserta") {
+      redirect("/ujian");
+    }
+    redirect("/admin");
+  }
+
+  if (wajibProfilLengkap && !apakahProfilLengkap(hasil.profil)) {
+    redirect("/profil?lengkapi=1");
+  }
+
+  return hasil;
+}
