@@ -70,7 +70,7 @@ export default async function ProfilPage({
   });
 
   return (
-    <div className="min-h-dvh bg-[#f4f7fb]">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-[#0f172a] dark:text-[#f1f5f9] transition-colors duration-200">
       <NavbarAplikasi
         namaSitus={pengaturan.nama_situs}
         namaPengguna={profil.nama_lengkap}

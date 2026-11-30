@@ -24,7 +24,7 @@ export default async function LeaderboardPage() {
   const daftarUjian = (daftarUjianRaw || []) as Array<{ id: string; judul: string }>;
 
   return (
-    <div className="min-h-dvh bg-[#f4f7fb]">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-[#0f172a] dark:text-[#f1f5f9] transition-colors duration-200">
       <NavbarAplikasi
         namaSitus={pengaturan.nama_situs}
         namaPengguna={sesi?.profil.nama_lengkap || null}
@@ -35,7 +35,7 @@ export default async function LeaderboardPage() {
         <div className="flex items-center justify-between">
           <Link
             href={sesi ? "/ujian" : "/"}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb] hover:text-[#1d4ed8]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>{sesi ? "Kembali ke Daftar Ujian" : "Kembali ke Beranda"}</span>
@@ -43,16 +43,16 @@ export default async function LeaderboardPage() {
         </div>
 
         {/* Header Title */}
-        <div className="kartu-putih p-6">
+        <div className="glass-card rounded-2xl p-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eff6ff] text-[#2563eb]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
               <Trophy className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-[#0f172a] sm:text-2xl">
+              <h1 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
                 Papan Peringkat (Leaderboard)
               </h1>
-              <p className="mt-0.5 text-sm text-[#475569]">
+              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
                 Peringkat prestasi peserta berdasarkan nilai terbaik dan kecepatan pengerjaan.
               </p>
             </div>

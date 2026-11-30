@@ -82,7 +82,7 @@ export default async function DaftarUjianPage() {
   const sekarang = new Date();
 
   return (
-    <div className="min-h-dvh bg-[#f4f7fb]">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-[#0f172a] dark:text-[#f1f5f9] transition-colors duration-200">
       <NavbarAplikasi
         namaSitus={pengaturan.nama_situs}
         namaPengguna={profil.nama_lengkap}
@@ -91,20 +91,20 @@ export default async function DaftarUjianPage() {
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8 space-y-6">
         {/* Banner Selamat Datang */}
-        <div className="kartu-putih p-6">
+        <div className="glass-card rounded-2xl p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-xl font-bold text-[#0f172a] sm:text-2xl">
+              <h1 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
                 Halo, {profil.nama_lengkap || "Peserta"}
               </h1>
-              <p className="mt-1 text-base text-[#334155]">
+              <p className="mt-1 text-base text-slate-600 dark:text-slate-400">
                 Pilih ujian yang tersedia di bawah ini untuk mulai mengerjakan ulangan.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
-              <Link href="/leaderboard" className="tombol-sekunder !min-h-[42px] !text-sm">
-                <Trophy className="h-4 w-4 text-[#2563eb]" />
+              <Link href="/leaderboard" className="tombol-sekunder !min-h-[42px] !text-sm dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                <Trophy className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <span>Papan Peringkat</span>
               </Link>
             </div>
@@ -115,23 +115,23 @@ export default async function DaftarUjianPage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <BookOpen className="h-5 w-5 text-[#2563eb]" />
-              <h2 className="text-lg font-bold text-[#0f172a]">
+              <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 Daftar Ujian Aktif
               </h2>
             </div>
-            <span className="text-xs font-semibold text-[#64748b]">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {daftarUjian.length} Ujian Tersedia
             </span>
           </div>
 
           {daftarUjian.length === 0 ? (
-            <div className="kartu-putih p-10 text-center space-y-3">
-              <Clock className="mx-auto h-10 w-10 text-[#94a3b8]" />
-              <p className="text-base font-semibold text-[#0f172a]">
+            <div className="glass-card rounded-2xl p-10 text-center space-y-3">
+              <Clock className="mx-auto h-10 w-10 text-slate-400" />
+              <p className="text-base font-semibold text-slate-900 dark:text-white">
                 Belum ada ujian yang diterbitkan saat ini
               </p>
-              <p className="text-sm text-[#475569]">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Silakan periksa kembali nanti saat pengajar atau admin telah menerbitkan jadwal ujian.
               </p>
             </div>
@@ -181,12 +181,12 @@ export default async function DaftarUjianPage() {
                 return (
                   <div
                     key={ujian.id}
-                    className="kartu-putih p-5 sm:p-6 transition-colors hover:border-[#93c5fd]"
+                    className="glass-card hover-lift rounded-2xl p-5 sm:p-6 transition-all duration-200"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="space-y-2 flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-lg font-bold text-[#0f172a]">
+                          <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                             {ujian.judul}
                           </h3>
 
@@ -222,40 +222,40 @@ export default async function DaftarUjianPage() {
                         </div>
 
                         {ujian.deskripsi && (
-                          <p className="text-sm text-[#475569] line-clamp-2">
+                          <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
                             {ujian.deskripsi}
                           </p>
                         )}
 
                         {/* Metrik Info Ujian */}
-                        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-[#334155]">
+                        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                           <span className="inline-flex items-center gap-1.5">
-                            <BookOpen className="h-4 w-4 text-[#2563eb]" />
+                            <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                             {totalSoal} Soal Pilihan Ganda
                           </span>
 
                           <span className="inline-flex items-center gap-1.5">
-                            <Clock className="h-4 w-4 text-[#2563eb]" />
+                            <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                             {ujian.timer_aktif
                               ? `${ujian.durasi_menit} Menit`
                               : "Tanpa Batas Waktu"}
                           </span>
 
                           <span className="inline-flex items-center gap-1.5">
-                            <Award className="h-4 w-4 text-[#16a34a]" />
+                            <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                             Passing Grade: {ujian.nilai_kelulusan}
                           </span>
 
                           {ujian.maks_percobaan !== null && (
-                            <span className="text-[#64748b]">
+                            <span className="text-slate-500 dark:text-slate-400">
                               Percobaan: {jumlahSelesai}/{ujian.maks_percobaan}
                             </span>
                           )}
                         </div>
 
                         {ujian.mode_jadwal === "terjadwal" && (
-                          <div className="flex items-center gap-1.5 pt-1 text-xs text-[#64748b]">
-                            <Calendar className="h-3.5 w-3.5 text-[#2563eb]" />
+                          <div className="flex items-center gap-1.5 pt-1 text-xs text-slate-500 dark:text-slate-400">
+                            <Calendar className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                             <span>
                               Jadwal: {formatTanggalIndo(ujian.jadwal_mulai)} s.d.{" "}
                               {formatTanggalIndo(ujian.jadwal_selesai)}

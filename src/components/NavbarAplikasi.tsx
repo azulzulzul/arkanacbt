@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
 import type { PeranPengguna } from "@/types/database";
+import SakelarTema from "./SakelarTema";
 
 interface NavbarAplikasiProps {
   namaSitus: string;
@@ -134,6 +135,8 @@ export default function NavbarAplikasi({
 
         {/* Profil Singkat & Tombol Keluar (Desktop) */}
         <div className="hidden items-center gap-3 lg:flex">
+          <SakelarTema ringkas />
+
           <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-blue-300 border border-slate-700">
               {inisialPengguna}
@@ -173,19 +176,22 @@ export default function NavbarAplikasi({
       {/* Laci Menu HP */}
       {menuTerbuka && (
         <div className="border-t border-slate-800 bg-[#0f172a] px-4 py-4 lg:hidden space-y-3">
-          {/* Card Info User HP */}
-          <div className="flex items-center gap-3 rounded-xl bg-slate-800/80 p-3 border border-slate-700/80">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white shadow-md shadow-blue-600/30">
-              {inisialPengguna}
+          {/* Card Info User HP & Tema */}
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-800/80 p-3 border border-slate-700/80">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white shadow-md shadow-blue-600/30 shrink-0">
+                {inisialPengguna}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-white">
+                  {namaPengguna || "Pengguna"}
+                </p>
+                <p className="text-xs text-slate-400 capitalize">
+                  Peran: {peran.replace("_", " ")}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-white">
-                {namaPengguna || "Pengguna"}
-              </p>
-              <p className="text-xs text-slate-400 capitalize">
-                Peran: {peran.replace("_", " ")}
-              </p>
-            </div>
+            <SakelarTema ringkas />
           </div>
 
           {/* Navigasi HP */}
