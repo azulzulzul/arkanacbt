@@ -69,3 +69,66 @@ export interface LandingCustomProps {
     rataRata: number;
   }> | null;
 }
+
+export type StatusUjian = "draf" | "terbit" | "ditutup" | "arsip";
+export type ModeJadwal = "dadakan" | "terjadwal" | "berulang";
+export type TampilkanPembahasan = "tidak_pernah" | "setelah_ditutup" | "langsung";
+
+export interface Ujian {
+  id: string;
+  judul: string;
+  deskripsi: string | null;
+  petunjuk: string | null;
+  jumlah_soal_tampil: number;
+  timer_aktif: boolean;
+  durasi_menit: number;
+  nilai_kelulusan: number;
+  acak_soal: boolean;
+  acak_pilihan: boolean;
+  maks_percobaan: number | null;
+  mode_jadwal: ModeJadwal;
+  jadwal_mulai: string | null;
+  jadwal_selesai: string | null;
+  tampilkan_pembahasan: TampilkanPembahasan;
+  batas_pelanggaran: number;
+  status: StatusUjian;
+  dibuat_oleh: string | null;
+  created_at: string;
+  updated_at: string;
+  jumlah_soal?: number;
+}
+
+export type StatusSoal = "draf" | "aktif" | "arsip";
+export type ArahTeks = "ltr" | "rtl" | "auto";
+export type KunciJawaban = "A" | "B" | "C" | "D";
+
+export interface Soal {
+  id: string;
+  ujian_id: string;
+  kategori: string | null;
+  status: StatusSoal;
+  pertanyaan_html: string;
+  pertanyaan_dir: ArahTeks;
+  gambar_soal_url: string | null;
+  youtube_video_id: string | null;
+  pilihan_a_html: string;
+  pilihan_a_dir: ArahTeks;
+  pilihan_a_gambar_url: string | null;
+  pilihan_b_html: string;
+  pilihan_b_dir: ArahTeks;
+  pilihan_b_gambar_url: string | null;
+  pilihan_c_html: string;
+  pilihan_c_dir: ArahTeks;
+  pilihan_c_gambar_url: string | null;
+  pilihan_d_html: string;
+  pilihan_d_dir: ArahTeks;
+  pilihan_d_gambar_url: string | null;
+  kunci_jawaban: KunciJawaban;
+  pembahasan_html: string | null;
+  pembahasan_dir: ArahTeks;
+  pembahasan_gambar_url: string | null;
+  dihapus: boolean;
+  dibuat_oleh: string | null;
+  created_at: string;
+  updated_at: string;
+}
