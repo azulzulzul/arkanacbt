@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { redirect, notFound } from "next/navigation";
 import LayarUjian from "@/components/LayarUjian";
-import { wajibLogin } from "@/lib/auth";
+import PratinjauUjianTamu, {
+  type DataPratinjauSoal,
+} from "@/components/PratinjauUjianTamu";
+import { dapatkanPenggunaSaatIni } from "@/lib/auth";
+import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import type {
   ArahTeks,
@@ -72,17 +77,56 @@ function bentukSoalSiswa(
   };
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const adminDb = buatKlienSupabaseAdmin();
+  const pengaturan = await ambilPengaturanSitus();
+
+  const { data: ujian } = await adminDb
+    .from("ujian")
+    .select("judul, deskripsi, jumlah_soal_tampil")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!ujian) {
+    return {
+      title: `Ujian Tidak Ditemukan — ${pengaturan.nama_situs}`,
+    };
+  }
+
+  const deskripsi =
+    ujian.deskripsi?.trim() ||
+    `Kerjakan ${ujian.jumlah_soal_tampil} soal ujian "${ujian.judul}" di ${pengaturan.nama_situs}.`;
+
+  return {
+    title: `${ujian.judul} — ${pengaturan.nama_situs}`,
+    description: deskripsi,
+    openGraph: {
+      title: ujian.judul,
+      description: deskripsi,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ujian.judul,
+      description: deskripsi,
+    },
+  };
+}
+
 export default async function LayarUjianPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { profil } = await wajibLogin({ wajibProfilLengkap: true });
-
   const adminDb = buatKlienSupabaseAdmin();
 
-  // 1. Ambil data ujian
+  // 1. Ambil data ujian terlebih dahulu
   const { data: ujianData, error: errUjian } = await adminDb
     .from("ujian")
     .select("*")
@@ -94,7 +138,85 @@ export default async function LayarUjianPage({
   }
   const ujian = ujianData as Ujian;
 
-  // 2. Ambil percobaan aktif
+  // 2. Cek apakah pengguna sudah login
+  const sesi = await dapatkanPenggunaSaatIni();
+
+  // Jika belum login -> tampilkan pratinjau Soal #1 + 50% gradual blur + tombol login Gmail
+  if (!sesi) {
+    if (ujian.status !== "terbit") {
+      redirect(`/login?lanjut=${encodeURIComponent(`/ujian/${ujian.id}/persiapan`)}`);
+    }
+
+    const pengaturan = await ambilPengaturanSitus();
+    const { data: soalPertamaRow } = await adminDb
+      .from("soal")
+      .select(
+        "pertanyaan_html, pertanyaan_dir, gambar_soal_url, pilihan_a_html, pilihan_a_dir, pilihan_a_gambar_url, pilihan_b_html, pilihan_b_dir, pilihan_b_gambar_url, pilihan_c_html, pilihan_c_dir, pilihan_c_gambar_url, pilihan_d_html, pilihan_d_dir, pilihan_d_gambar_url"
+      )
+      .eq("ujian_id", ujian.id)
+      .eq("dihapus", false)
+      .eq("status", "aktif")
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    const soalPertama: DataPratinjauSoal | null = soalPertamaRow
+      ? {
+        pertanyaan_html: soalPertamaRow.pertanyaan_html,
+        pertanyaan_dir: (soalPertamaRow.pertanyaan_dir as ArahTeks) || "ltr",
+        gambar_soal_url: soalPertamaRow.gambar_soal_url,
+        pilihan: [
+          {
+            label: "A",
+            html: soalPertamaRow.pilihan_a_html,
+            dir: (soalPertamaRow.pilihan_a_dir as ArahTeks) || "ltr",
+            gambar_url: soalPertamaRow.pilihan_a_gambar_url,
+          },
+          {
+            label: "B",
+            html: soalPertamaRow.pilihan_b_html,
+            dir: (soalPertamaRow.pilihan_b_dir as ArahTeks) || "ltr",
+            gambar_url: soalPertamaRow.pilihan_b_gambar_url,
+          },
+          {
+            label: "C",
+            html: soalPertamaRow.pilihan_c_html,
+            dir: (soalPertamaRow.pilihan_c_dir as ArahTeks) || "ltr",
+            gambar_url: soalPertamaRow.pilihan_c_gambar_url,
+          },
+          {
+            label: "D",
+            html: soalPertamaRow.pilihan_d_html,
+            dir: (soalPertamaRow.pilihan_d_dir as ArahTeks) || "ltr",
+            gambar_url: soalPertamaRow.pilihan_d_gambar_url,
+          },
+        ],
+      }
+      : null;
+
+    return (
+      <PratinjauUjianTamu
+        namaSitus={pengaturan.nama_situs}
+        ujian={{
+          id: ujian.id,
+          judul: ujian.judul,
+          deskripsi: ujian.deskripsi,
+          durasi_menit: ujian.durasi_menit,
+          timer_aktif: ujian.timer_aktif,
+          jumlah_soal_tampil: ujian.jumlah_soal_tampil,
+          nilai_kelulusan: ujian.nilai_kelulusan,
+        }}
+        soalPertama={soalPertama}
+      />
+    );
+  }
+
+  const { profil } = sesi;
+  if (!profil.profil_lengkap) {
+    redirect(`/profil?lengkapi=1`);
+  }
+
+  // 3. Ambil percobaan aktif
   let { data: percobaanAktif } = await adminDb
     .from("percobaan_ujian")
     .select("*")

@@ -216,10 +216,15 @@ export async function POST(request: NextRequest) {
     }
 
     const adminDb = buatKlienSupabaseAdmin();
+    // Guardrail: ujian baru selalu punya 0 soal, tidak boleh langsung terbit (otomatis draf)
+    const statusAwal: StatusUjian =
+      validasi.data.status === "terbit" ? "draf" : validasi.data.status;
+
     const { data, error } = await adminDb
       .from("ujian")
       .insert({
         ...validasi.data,
+        status: statusAwal,
         dibuat_oleh: sesi.user.id,
       })
       .select("*")
@@ -268,6 +273,31 @@ export async function PATCH(request: NextRequest) {
     }
 
     const adminDb = buatKlienSupabaseAdmin();
+
+    // Guardrail: ujian dengan 0 soal aktif tidak boleh diterbitkan
+    if (validasi.data.status === "terbit") {
+      const { count, error: errHitung } = await adminDb
+        .from("soal")
+        .select("id", { count: "exact", head: true })
+        .eq("ujian_id", id)
+        .eq("dihapus", false)
+        .eq("status", "aktif");
+
+      if (errHitung) {
+        return NextResponse.json({ error: errHitung.message }, { status: 500 });
+      }
+
+      if (!count || count < 1) {
+        return NextResponse.json(
+          {
+            error:
+              "Ujian tidak dapat diterbitkan karena belum memiliki soal aktif. Tambahkan minimal 1 soal terlebih dahulu.",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const { data, error } = await adminDb
       .from("ujian")
       .update({

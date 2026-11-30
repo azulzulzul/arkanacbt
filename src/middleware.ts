@@ -45,9 +45,13 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
-  const perluLogin = RUTE_TERLINDUNGI.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
+  const apakahPratinjauUjianPublik =
+    /^\/ujian\/[^/]+(?:\/opengraph-image)?\/?$/.test(pathname);
+  const perluLogin =
+    !apakahPratinjauUjianPublik &&
+    RUTE_TERLINDUNGI.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
 
   // 1. Jika belum masuk dan mencoba membuka rute terlindungi
   if (perluLogin && !user) {

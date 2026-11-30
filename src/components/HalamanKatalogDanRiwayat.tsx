@@ -19,9 +19,11 @@ import {
   ChevronRight,
   XCircle,
   PenLine,
+  Share2,
 } from "lucide-react";
 import { dapatkanInfoGrade } from "@/lib/grade";
 import RekamanMateriNonaktif from "@/components/RekamanMateriNonaktif";
+import ModalShareUjian from "@/components/ModalShareUjian";
 import { Component as TombolKilau } from "@/components/ui/button";
 import type { PercobaanUjian, Ujian } from "@/types/database";
 
@@ -123,6 +125,10 @@ export default function HalamanKatalogDanRiwayat({
   namaSitus,
 }: HalamanKatalogDanRiwayatProps) {
   const [tabAktif, setTabAktif] = useState<"katalog" | "riwayat">("katalog");
+  const [ujianDibagikan, setUjianDibagikan] = useState<{
+    id: string;
+    judul: string;
+  } | null>(null);
   const sekarang = new Date();
 
   // Periksa apakah ada ulangan aktif yang sedang berlangsung
@@ -598,6 +604,18 @@ export default function HalamanKatalogDanRiwayat({
                         )}
 
                         <RekamanMateriNonaktif tipe="tombol" kompak judulUjian={ujian.judul} />
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setUjianDibagikan({ id: ujian.id, judul: ujian.judul })
+                          }
+                          title="Bagikan Ujian"
+                          aria-label="Bagikan Ujian"
+                          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 transition-colors cursor-pointer"
+                        >
+                          <Share2 className="h-4 w-4" />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -747,6 +765,11 @@ export default function HalamanKatalogDanRiwayat({
           )}
         </section>
       )}
+
+      <ModalShareUjian
+        ujian={ujianDibagikan}
+        onTutup={() => setUjianDibagikan(null)}
+      />
     </div>
   );
 }

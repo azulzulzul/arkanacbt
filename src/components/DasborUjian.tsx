@@ -28,7 +28,9 @@ import {
   Globe,
   ArrowRight,
   ArrowLeft,
+  Share2,
 } from "lucide-react";
+import ModalShareUjian from "@/components/ModalShareUjian";
 import type {
   ModeJadwal,
   StatusUjian,
@@ -143,6 +145,18 @@ export default function DasborUjian() {
   const [pesanSukses, setPesanSukses] = useState<string | null>(null);
 
   const [kataKunci, setKataKunci] = useState("");
+  const [tooltipAktif, setTooltipAktif] = useState<string | null>(null);
+  const [ujianDibagikan, setUjianDibagikan] = useState<{
+    id: string;
+    judul: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!tooltipAktif) return;
+    const tutupTooltip = () => setTooltipAktif(null);
+    document.addEventListener("click", tutupTooltip);
+    return () => document.removeEventListener("click", tutupTooltip);
+  }, [tooltipAktif]);
   const [filterStatus, setFilterStatus] = useState<string>("semua");
 
   const [bukaModal, setBukaModal] = useState(false);
@@ -342,6 +356,13 @@ export default function DasborUjian() {
     ujian: Ujian,
     statusBaru: StatusUjian
   ) => {
+    if (statusBaru === "terbit" && (ujian.jumlah_soal ?? 0) < 1) {
+      setPesanError(
+        `Ujian "${ujian.judul}" belum bisa diterbitkan karena masih 0 soal. Tambahkan minimal 1 soal aktif di Bank Soal terlebih dahulu.`
+      );
+      return;
+    }
+
     setSedangUbahStatusId(ujian.id);
     setPesanError(null);
 
@@ -540,50 +561,91 @@ export default function DasborUjian() {
                       </p>
                     )}
 
-                    {/* Metrik & Parameter Ujian Kompak 1 Baris */}
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] sm:text-xs font-medium">
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100/80 dark:bg-white/[0.06] px-2.5 py-1 border border-slate-200/70 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                        <BookOpen className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                        <span>
-                          <strong>{ujian.jumlah_soal ?? 0}</strong> Soal (Tampil{" "}
-                          <strong>{ujian.jumlah_soal_tampil}</strong>)
-                        </span>
-                      </span>
-
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100/80 dark:bg-white/[0.06] px-2.5 py-1 border border-slate-200/70 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                        <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                        <span>
-                          {ujian.timer_aktif
+                    {/* Metrik & Parameter Ujian Ringkas (Ikon + Tooltip Hover/Klik) */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {[
+                        {
+                          kunci: "soal",
+                          teks: `${ujian.jumlah_soal ?? 0} Soal (Tampil ${ujian.jumlah_soal_tampil})`,
+                          Ikon: BookOpen,
+                          warna:
+                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-blue-600 dark:text-blue-400",
+                          rataKiri: true,
+                        },
+                        {
+                          kunci: "durasi",
+                          teks: ujian.timer_aktif
                             ? `${ujian.durasi_menit} Menit`
-                            : "Bebas Waktu"}
-                        </span>
-                      </span>
-
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
-                        <Award className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>
-                          KKM <strong>{ujian.nilai_kelulusan}</strong>
-                        </span>
-                      </span>
-
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-orange-50 dark:bg-orange-950/50 px-2.5 py-1 border border-orange-200/80 dark:border-orange-800/60 text-orange-700 dark:text-orange-300 whitespace-nowrap">
-                        <ShieldAlert className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" />
-                        <span>
-                          Batas <strong>{ujian.batas_pelanggaran}x</strong>
-                        </span>
-                      </span>
-
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100/80 dark:bg-white/[0.06] px-2.5 py-1 border border-slate-200/70 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                        <Repeat className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-                        <span>
-                          {ujian.maks_percobaan === 1
-                            ? "1x Coba"
-                            : ujian.maks_percobaan !== null &&
-                              ujian.maks_percobaan >= 2
-                            ? `Maks ${ujian.maks_percobaan}x`
-                            : "Tak Terbatas"}
-                        </span>
-                      </span>
+                            : "Bebas Waktu",
+                          Ikon: Clock,
+                          warna:
+                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-blue-600 dark:text-blue-400",
+                        },
+                        {
+                          kunci: "kkm",
+                          teks: `KKM ${ujian.nilai_kelulusan}`,
+                          Ikon: Award,
+                          warna:
+                            "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400",
+                        },
+                        {
+                          kunci: "batas",
+                          teks: `Batas ${ujian.batas_pelanggaran}x`,
+                          Ikon: ShieldAlert,
+                          warna:
+                            "bg-orange-50 dark:bg-orange-950/50 border-orange-200/80 dark:border-orange-800/60 text-orange-600 dark:text-orange-400",
+                        },
+                        {
+                          kunci: "percobaan",
+                          teks:
+                            ujian.maks_percobaan === 1
+                              ? "1x Coba"
+                              : ujian.maks_percobaan !== null &&
+                                ujian.maks_percobaan >= 2
+                              ? `Maks ${ujian.maks_percobaan}x`
+                              : "Tak Terbatas",
+                          Ikon: Repeat,
+                          warna:
+                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-slate-600 dark:text-slate-300",
+                        },
+                      ].map(({ kunci, teks, Ikon, warna, rataKiri }) => {
+                        const idTip = `${ujian.id}-${kunci}`;
+                        const terbuka = tooltipAktif === idTip;
+                        return (
+                          <div key={kunci} className="relative group/tip">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setTooltipAktif(terbuka ? null : idTip);
+                              }}
+                              aria-label={teks}
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-transform active:scale-95 cursor-pointer ${warna}`}
+                            >
+                              <Ikon className="h-3.5 w-3.5" />
+                            </button>
+                            <div
+                              role="tooltip"
+                              className={`pointer-events-none absolute bottom-full mb-2 z-30 whitespace-nowrap rounded-lg bg-slate-900 dark:bg-white px-2.5 py-1 text-[11px] font-bold text-white dark:text-slate-900 shadow-lg transition-all duration-150 ${
+                                rataKiri
+                                  ? "left-0"
+                                  : "left-1/2 -translate-x-1/2"
+                              } ${
+                                terbuka
+                                  ? "opacity-100 visible translate-y-0"
+                                  : "opacity-0 invisible translate-y-1 group-hover/tip:opacity-100 group-hover/tip:visible group-hover/tip:translate-y-0"
+                              }`}
+                            >
+                              {teks}
+                              <span
+                                className={`absolute -bottom-1 h-2 w-2 rotate-45 bg-slate-900 dark:bg-white ${
+                                  rataKiri ? "left-3" : "left-1/2 -translate-x-1/2"
+                                }`}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {/* Informasi Jadwal jika Terjadwal */}
@@ -645,6 +707,25 @@ export default function DasborUjian() {
                         </span>
                       </button>
                     )}
+
+                    <button
+                      type="button"
+                      disabled={
+                        ujian.status !== "terbit" || (ujian.jumlah_soal ?? 0) < 1
+                      }
+                      onClick={() =>
+                        setUjianDibagikan({ id: ujian.id, judul: ujian.judul })
+                      }
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 transition-all hover:bg-blue-50/80 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800/60 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      title={
+                        ujian.status !== "terbit" || (ujian.jumlah_soal ?? 0) < 1
+                          ? "Terbitkan ujian (minimal 1 soal) untuk membagikan"
+                          : "Bagikan Ujian"
+                      }
+                      aria-label="Bagikan Ujian"
+                    >
+                      <Share2 className="h-4 w-4" />
+                    </button>
 
                     <button
                       type="button"
@@ -1346,6 +1427,11 @@ export default function DasborUjian() {
           </div>
         </div>
       )}
+
+      <ModalShareUjian
+        ujian={ujianDibagikan}
+        onTutup={() => setUjianDibagikan(null)}
+      />
     </div>
   );
 }
