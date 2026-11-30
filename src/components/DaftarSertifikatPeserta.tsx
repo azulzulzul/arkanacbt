@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Award,
@@ -13,9 +13,6 @@ import {
   Share2,
   X,
   Loader2,
-  MessageCircle,
-  Send,
-  ImageDown,
 } from "lucide-react";
 import { dapatkanInfoGrade } from "@/lib/grade";
 
@@ -42,12 +39,9 @@ function formatTanggalIndo(isoString: string | null): string {
 }
 
 function buatTeksUcapan(cert: ItemSertifikat, origin: string): string {
-  const infoGrade = dapatkanInfoGrade(cert.grade);
-  const nilaiBulat = Math.round(Number(cert.nilai || 0));
-  const predikat = infoGrade.label ? ` (${infoGrade.label})` : "";
   const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
 
-  return `Alhamdulillah, saya telah menyelesaikan ujian "${cert.judul_ujian}" dengan nilai ${nilaiBulat}${predikat}. Semoga Allah mudahkan untuk mengamalkan ilmunya.\n\nUji pemahamanmu juga di sini:\n${urlUjian}`;
+  return `Alhamdulillah, ujian "${cert.judul_ujian}" telah dikerjakan. Semoga Allah mudahkan mengamalkan ilmunya.\n\nIkut kerjakan soal ujian "${cert.judul_ujian}" di sini:\n${urlUjian}`;
 }
 
 export default function DaftarSertifikatPeserta({
@@ -57,8 +51,39 @@ export default function DaftarSertifikatPeserta({
 }) {
   const [kodeTersalin, setKodeTersalin] = useState<string | null>(null);
   const [certDibagikan, setCertDibagikan] = useState<ItemSertifikat | null>(null);
-  const [sedangMemprosesShare, setSedangMemprosesShare] = useState(false);
+  const [blobSertifikat, setBlobSertifikat] = useState<Blob | null>(null);
+  const [sedangSiapkanGambar, setSedangSiapkanGambar] = useState(false);
   const [statusShare, setStatusShare] = useState<string | null>(null);
+
+  // Pra-muat gambar PNG sertifikat saat modal dibuka agar Web Share API
+  // dapat dipanggil langsung di dalam klik pengguna (wajib di Safari iOS).
+  useEffect(() => {
+    if (!certDibagikan) {
+      setBlobSertifikat(null);
+      return;
+    }
+
+    let batal = false;
+    setSedangSiapkanGambar(true);
+    fetch(`/api/sertifikat/unduh?percobaan_id=${certDibagikan.percobaan_id}&format=png`)
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!batal) {
+          setBlobSertifikat(blob);
+          setSedangSiapkanGambar(false);
+        }
+      })
+      .catch(() => {
+        if (!batal) {
+          setBlobSertifikat(null);
+          setSedangSiapkanGambar(false);
+        }
+      });
+
+    return () => {
+      batal = true;
+    };
+  }, [certDibagikan]);
 
   const salinKode = (kode: string) => {
     if (navigator?.clipboard) {
@@ -73,18 +98,6 @@ export default function DaftarSertifikatPeserta({
     return process.env.NEXT_PUBLIC_SITE_URL || "";
   };
 
-  const unduhGambarSertifikat = async (cert: ItemSertifikat): Promise<Blob | null> => {
-    try {
-      const res = await fetch(
-        `/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=png`
-      );
-      if (!res.ok) return null;
-      return await res.blob();
-    } catch {
-      return null;
-    }
-  };
-
   const picuDownloadBlob = (blob: Blob, namaFile: string) => {
     const urlObj = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -97,16 +110,14 @@ export default function DaftarSertifikatPeserta({
   };
 
   const bagikanNativeDenganGambar = async (cert: ItemSertifikat) => {
-    setSedangMemprosesShare(true);
     setStatusShare(null);
     const origin = dapatkanOrigin();
     const teks = buatTeksUcapan(cert, origin);
     const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
 
     try {
-      const blob = await unduhGambarSertifikat(cert);
-      if (blob) {
-        const file = new File([blob], `sertifikat-${cert.kode_verifikasi}.png`, {
+      if (blobSertifikat) {
+        const file = new File([blobSertifikat], `sertifikat-${cert.kode_verifikasi}.png`, {
           type: "image/png",
         });
 
@@ -116,17 +127,13 @@ export default function DaftarSertifikatPeserta({
           navigator.canShare?.({ files: [file] })
         ) {
           await navigator.share({
-            title: `Sertifikat ${cert.judul_ujian}`,
             text: teks,
             files: [file],
           });
-          setStatusShare("Berhasil membuka menu bagikan dengan gambar sertifikat.");
-          setSedangMemprosesShare(false);
           return;
         }
 
-        // Cadangan desktop: unduh PNG + salin teks ucapan
-        picuDownloadBlob(blob, `sertifikat-${cert.kode_verifikasi}.png`);
+        picuDownloadBlob(blobSertifikat, `sertifikat-${cert.kode_verifikasi}.png`);
       }
 
       if (navigator?.clipboard) {
@@ -135,48 +142,73 @@ export default function DaftarSertifikatPeserta({
 
       if (typeof navigator !== "undefined" && navigator.share) {
         await navigator.share({
-          title: `Sertifikat ${cert.judul_ujian}`,
+          title: cert.judul_ujian,
           text: teks,
           url: urlUjian,
         });
-        setStatusShare("Tautan & ucapan dibagikan.");
       } else {
-        setStatusShare(
-          "Gambar sertifikat diunduh & teks ucapan disalin. Silakan tempel ke media sosial Anda."
-        );
+        setStatusShare("Gambar sertifikat diunduh & teks disalin. Siap ditempel ke medsos.");
       }
     } catch (err: any) {
       if (err?.name !== "AbortError") {
-        setStatusShare("Gagal memproses bagikan otomatis. Gunakan tombol medsos di bawah.");
+        if (blobSertifikat) {
+          picuDownloadBlob(blobSertifikat, `sertifikat-${cert.kode_verifikasi}.png`);
+        }
+        if (navigator?.clipboard) {
+          await navigator.clipboard.writeText(teks);
+        }
+        setStatusShare("Gambar sertifikat diunduh & teks disalin. Siap diunggah ke medsos.");
       }
-    } finally {
-      setSedangMemprosesShare(false);
     }
   };
 
-  const siapkanUntukInstagram = async (cert: ItemSertifikat) => {
-    setSedangMemprosesShare(true);
-    setStatusShare(null);
-    const teks = buatTeksUcapan(cert, dapatkanOrigin());
+  const bagikanKePlatform = async (
+    cert: ItemSertifikat,
+    platform: "whatsapp" | "instagram" | "facebook" | "telegram" | "x"
+  ) => {
+    const origin = dapatkanOrigin();
+    const teks = buatTeksUcapan(cert, origin);
+    const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
 
-    const blob = await unduhGambarSertifikat(cert);
-    if (blob) {
-      picuDownloadBlob(blob, `sertifikat-${cert.kode_verifikasi}.png`);
+    // Unduh gambar PNG sertifikat & salin teks agar gambar + teks selalu tersedia
+    if (blobSertifikat) {
+      picuDownloadBlob(blobSertifikat, `sertifikat-${cert.kode_verifikasi}.png`);
     }
     if (navigator?.clipboard) {
-      await navigator.clipboard.writeText(teks);
+      navigator.clipboard.writeText(teks).catch(() => {});
     }
-    setStatusShare(
-      "Gambar sertifikat telah diunduh & caption ucapan disalin. Siap diunggah ke Instagram Story / Feed!"
-    );
-    setSedangMemprosesShare(false);
+
+    if (platform === "instagram") {
+      setStatusShare("Gambar diunduh & teks disalin. Siap diunggah ke Instagram!");
+      return;
+    }
+
+    let urlTujuan = "";
+    if (platform === "whatsapp") {
+      urlTujuan = `https://wa.me/?text=${encodeURIComponent(teks)}`;
+    } else if (platform === "facebook") {
+      urlTujuan = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+        urlUjian
+      )}&quote=${encodeURIComponent(teks)}`;
+    } else if (platform === "telegram") {
+      urlTujuan = `https://t.me/share/url?url=${encodeURIComponent(
+        urlUjian
+      )}&text=${encodeURIComponent(teks)}`;
+    } else if (platform === "x") {
+      urlTujuan = `https://twitter.com/intent/tweet?text=${encodeURIComponent(teks)}`;
+    }
+
+    if (urlTujuan) {
+      window.open(urlTujuan, "_blank", "noopener,noreferrer");
+      setStatusShare("Gambar diunduh & teks disalin. Silakan lampirkan gambar jika perlu.");
+    }
   };
 
   const salinTeksSaja = async (cert: ItemSertifikat) => {
     const teks = buatTeksUcapan(cert, dapatkanOrigin());
     if (navigator?.clipboard) {
       await navigator.clipboard.writeText(teks);
-      setStatusShare("Teks ucapan syukur & tautan ujian berhasil disalin.");
+      setStatusShare("Teks ucapan berhasil disalin.");
     }
   };
 
@@ -271,7 +303,7 @@ export default function DaftarSertifikatPeserta({
                   </div>
                 </div>
 
-                {/* Tombol Aksi Kompak: PDF, PNG, Verifikasi, Bagikan */}
+                {/* Tombol Aksi Kompak: PDF, PNG, Bagikan, Verifikasi */}
                 <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
                   <a
                     href={`/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=pdf`}
@@ -322,25 +354,31 @@ export default function DaftarSertifikatPeserta({
       )}
 
       {/* ==================================================================== */}
-      {/* MODAL BAGIKAN SERTIFIKAT & UCAPAN SYUKUR KE MEDSOS                   */}
+      {/* MODAL BAGIKAN SERTIFIKAT (TENGAH LAYAR, KOMPAK, IKON MEDSOS)         */}
       {/* ==================================================================== */}
       {certDibagikan && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-xs p-0 sm:p-4">
-          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4"
+          onClick={() => setCertDibagikan(null)}
+        >
+          <div
+            className="w-full max-w-sm max-h-[85dvh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-2xl space-y-3.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div className="min-w-0">
-                <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <Share2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  Bagikan Capaian
+                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <Share2 className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <span>Bagikan Capaian</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {certDibagikan.judul_ujian}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCertDibagikan(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 aria-label="Tutup"
               >
                 <X className="h-4 w-4" />
@@ -348,108 +386,117 @@ export default function DaftarSertifikatPeserta({
             </div>
 
             {/* Pratinjau Teks Ucapan Syukur */}
-            <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 p-3.5 text-xs text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+            <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 p-3 text-xs text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed break-words">
               {buatTeksUcapan(certDibagikan, dapatkanOrigin())}
             </div>
 
             {statusShare && (
-              <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-3 py-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                 {statusShare}
               </div>
             )}
 
-            {/* Tombol Utama: Bagikan Gambar Sertifikat + Teks */}
+            {/* Tombol Utama: Bagikan Gambar + Teks (Native Share) */}
             <button
               type="button"
-              disabled={sedangMemprosesShare}
+              disabled={sedangSiapkanGambar}
               onClick={() => bagikanNativeDenganGambar(certDibagikan)}
-              className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500 transition-all cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500 transition-all cursor-pointer disabled:opacity-60"
             >
-              {sedangMemprosesShare ? (
+              {sedangSiapkanGambar ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Menyiapkan Gambar Sertifikat...</span>
+                  <span>Menyiapkan Gambar...</span>
                 </>
               ) : (
                 <>
                   <Share2 className="h-4 w-4" />
-                  <span>Bagikan Gambar + Ucapan (HP / Medsos)</span>
+                  <span>Bagikan Gambar + Teks</span>
                 </>
               )}
             </button>
 
-            {/* Pilihan Platform Langsung */}
-            <div className="grid grid-cols-2 gap-2">
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(
-                  buatTeksUcapan(certDibagikan, dapatkanOrigin())
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition-colors"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>WhatsApp</span>
-              </a>
-
-              <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-                  `${dapatkanOrigin()}/ujian/${certDibagikan.ujian_id}`
-                )}&quote=${encodeURIComponent(
-                  buatTeksUcapan(certDibagikan, dapatkanOrigin())
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1877F2] px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition-opacity"
-              >
-                <ExternalLink className="h-4 w-4" />
-                <span>Facebook</span>
-              </a>
-
+            {/* Baris Ikon Medsos Saja (Compact, Gambar + Teks) */}
+            <div className="flex items-center justify-between gap-2 pt-1">
+              {/* WhatsApp */}
               <button
                 type="button"
-                disabled={sedangMemprosesShare}
-                onClick={() => siapkanUntukInstagram(certDibagikan)}
-                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-60"
+                disabled={sedangSiapkanGambar}
+                onClick={() => bagikanKePlatform(certDibagikan, "whatsapp")}
+                aria-label="Bagikan ke WhatsApp"
+                title="WhatsApp (Gambar + Teks)"
+                className="flex h-11 flex-1 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
               >
-                <ImageDown className="h-4 w-4" />
-                <span>Instagram (PNG + Teks)</span>
+                <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.156-.313.328-.141.625.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.406 1.484.313.156.484.125.672-.078.188-.203.766-.891.969-1.203.203-.313.406-.25.688-.156.281.094 1.781.844 2.094 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
+                </svg>
               </button>
 
-              <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(
-                  `${dapatkanOrigin()}/ujian/${certDibagikan.ujian_id}`
-                )}&text=${encodeURIComponent(
-                  buatTeksUcapan(certDibagikan, dapatkanOrigin())
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#229ED9] px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition-opacity"
+              {/* Instagram */}
+              <button
+                type="button"
+                disabled={sedangSiapkanGambar}
+                onClick={() => bagikanKePlatform(certDibagikan, "instagram")}
+                aria-label="Bagikan ke Instagram"
+                title="Instagram (Gambar + Teks)"
+                className="flex h-11 flex-1 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
               >
-                <Send className="h-4 w-4" />
-                <span>Telegram</span>
-              </a>
-            </div>
+                <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
+                </svg>
+              </button>
 
-            <div className="grid grid-cols-2 gap-2">
-              <a
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                  buatTeksUcapan(certDibagikan, dapatkanOrigin())
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+              {/* Facebook */}
+              <button
+                type="button"
+                disabled={sedangSiapkanGambar}
+                onClick={() => bagikanKePlatform(certDibagikan, "facebook")}
+                aria-label="Bagikan ke Facebook"
+                title="Facebook (Gambar + Teks)"
+                className="flex h-11 flex-1 items-center justify-center rounded-2xl bg-[#1877F2] text-white shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
               >
-                <span>X / Twitter</span>
-              </a>
+                <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+                </svg>
+              </button>
 
+              {/* Telegram */}
+              <button
+                type="button"
+                disabled={sedangSiapkanGambar}
+                onClick={() => bagikanKePlatform(certDibagikan, "telegram")}
+                aria-label="Bagikan ke Telegram"
+                title="Telegram (Gambar + Teks)"
+                className="flex h-11 flex-1 items-center justify-center rounded-2xl bg-[#229ED9] text-white shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+                </svg>
+              </button>
+
+              {/* X / Twitter */}
+              <button
+                type="button"
+                disabled={sedangSiapkanGambar}
+                onClick={() => bagikanKePlatform(certDibagikan, "x")}
+                aria-label="Bagikan ke X"
+                title="X (Gambar + Teks)"
+                className="flex h-11 flex-1 items-center justify-center rounded-2xl bg-slate-900 dark:bg-slate-700 text-white shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </button>
+
+              {/* Salin Teks */}
               <button
                 type="button"
                 onClick={() => salinTeksSaja(certDibagikan)}
-                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                aria-label="Salin Teks Ucapan"
+                title="Salin Teks"
+                className="flex h-11 flex-1 items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-all cursor-pointer"
               >
-                <Copy className="h-3.5 w-3.5" />
-                <span>Salin Teks</span>
+                <Copy className="h-4 w-4" />
               </button>
             </div>
           </div>

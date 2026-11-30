@@ -373,3 +373,17 @@
   opacity: 0;
   animation: glassFadeUp 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@keyframes lightSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  55%,
+  100% {
+    transform: translateX(140%);
+  }
+}
+
+.animate-light-sweep {
+  animation: lightSweep 2.6s ease-in-out infinite;
+}
