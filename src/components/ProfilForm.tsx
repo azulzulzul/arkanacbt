@@ -2,8 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, Link2, Unlink } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Link2,
+  Unlink,
+  User,
+  ShieldCheck,
+  Mail,
+  Phone,
+  Lock,
+  Sparkles,
+  Loader2,
+} from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
+import SakelarTema from "./SakelarTema";
 import type { Profil } from "@/types/database";
 
 interface IdentitasRingkas {
@@ -73,7 +86,7 @@ export default function ProfilForm({
         return;
       }
 
-      setSukses("Profil berhasil disimpan.");
+      setSukses("Perubahan profil berhasil disimpan.");
       setMemuat(false);
       router.refresh();
 
@@ -142,20 +155,23 @@ export default function ProfilForm({
   return (
     <div className="space-y-6">
       {wajibLengkapi && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-orange-200 bg-[#fff7ed] p-4 text-sm font-medium text-[#ea580c]">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
-          <span>
-            Silakan lengkapi profil Anda terlebih dahulu sebelum melanjutkan.
-          </span>
+        <div className="flex items-start gap-3 rounded-2xl border border-orange-200 dark:border-orange-900/50 bg-orange-50/80 dark:bg-orange-950/40 p-4 text-sm font-medium text-orange-800 dark:text-orange-300 backdrop-blur-md">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-orange-500" />
+          <div>
+            <p className="font-bold">Lengkapi Profil Anda</p>
+            <p className="text-xs text-orange-700/80 dark:text-orange-300/80 mt-0.5">
+              Nama lengkap wajib diisi dengan benar karena akan dicetak otomatis pada sertifikat resmi.
+            </p>
+          </div>
         </div>
       )}
 
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-[#fef2f2] p-4 text-sm font-medium text-[#dc2626]"
+          className="flex items-start gap-3 rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/80 dark:bg-rose-950/40 p-4 text-sm font-medium text-rose-800 dark:text-rose-300 backdrop-blur-md"
         >
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
           <span>{error}</span>
         </div>
       )}
@@ -163,99 +179,144 @@ export default function ProfilForm({
       {sukses && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-green-200 bg-[#f0fdf4] p-4 text-sm font-medium text-[#15803d]"
+          className="flex items-start gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/80 dark:bg-emerald-950/40 p-4 text-sm font-medium text-emerald-800 dark:text-emerald-300 backdrop-blur-md"
         >
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
           <span>{sukses}</span>
         </div>
       )}
 
-      <form onSubmit={tanganiSimpan} className="glass-card rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl border border-slate-200/80 dark:border-slate-800">
-        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-4">
-          <h1 className="text-xl font-black text-slate-900 dark:text-white">Profil Pengguna</h1>
-          <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">
-            Peran: {labelPeran}
+      {/* Form Data Diri Peserta */}
+      <form
+        onSubmit={tanganiSimpan}
+        className="glass-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl border border-slate-200/80 dark:border-slate-800/80 relative overflow-hidden"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
+          <div>
+            <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              Informasi Akun Peserta
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Perbarui identitas profil dan kontak verifikasi Anda
+            </p>
+          </div>
+          <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-3.5 py-1 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 w-fit">
+            Hak Akses: {labelPeran}
           </span>
         </div>
 
-        <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-            Alamat Email Akun
-          </label>
-          <input
-            type="email"
-            disabled
-            value={profil.email}
-            className="min-h-[48px] w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 px-4 py-2.5 text-base text-slate-500 dark:text-slate-400 cursor-not-allowed"
-          />
+        <div className="space-y-4">
+          <div>
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              Alamat Email Terdaftar
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                type="email"
+                disabled
+                value={profil.email}
+                className="min-h-[48px] w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/60 pl-10 pr-4 py-2.5 text-sm text-slate-500 dark:text-slate-400 cursor-not-allowed font-medium"
+              />
+            </div>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+              Email digunakan sebagai ID permanen akun Anda.
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="nama_lengkap"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+            >
+              Nama Lengkap Peserta <span className="text-rose-500">*</span>
+            </label>
+            <div className="relative">
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                id="nama_lengkap"
+                type="text"
+                required
+                value={nama}
+                onChange={(e) => setNama(e.target.value)}
+                placeholder="Masukkan nama lengkap Anda"
+                className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 pl-10 pr-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15 transition-all"
+              />
+            </div>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+              Pastikan ejaan sesuai KTP/identitas resmi karena otomatis dicetak ke sertifikat.
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="nomor_whatsapp"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+            >
+              Nomor WhatsApp{" "}
+              {profil.peran === "peserta" ? (
+                <span className="text-rose-500">*</span>
+              ) : (
+                <span className="text-xs font-normal text-slate-400">(opsional untuk staf)</span>
+              )}
+            </label>
+            <div className="relative">
+              <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                id="nomor_whatsapp"
+                type="tel"
+                inputMode="tel"
+                required={profil.peran === "peserta"}
+                value={wa}
+                onChange={(e) => setWa(e.target.value)}
+                placeholder="Contoh: 081234567890"
+                className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 pl-10 pr-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15 transition-all"
+              />
+            </div>
+          </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="nama_lengkap"
-            className="mb-1.5 block text-sm font-semibold text-[#0f172a]"
+        <div className="pt-2 flex items-center justify-end">
+          <button
+            type="submit"
+            disabled={memuat}
+            className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 hover:from-blue-500 hover:to-indigo-500 focus:outline-none focus:ring-4 focus:ring-blue-500/25 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
-            Nama Lengkap <span className="text-[#dc2626]">*</span>
-          </label>
-          <input
-            id="nama_lengkap"
-            type="text"
-            required
-            value={nama}
-            onChange={(e) => setNama(e.target.value)}
-            placeholder="Masukkan nama lengkap Anda"
-            className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 px-4 py-2.5 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="nomor_whatsapp"
-            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
-          >
-            Nomor WhatsApp{" "}
-            {profil.peran === "peserta" ? (
-              <span className="text-[#dc2626]">*</span>
+            {memuat ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Menyimpan Perubahan...</span>
+              </>
             ) : (
-              <span className="text-xs font-normal text-slate-400">
-                (opsional untuk staf)
-              </span>
+              <span>Simpan Profil</span>
             )}
-          </label>
-          <input
-            id="nomor_whatsapp"
-            type="tel"
-            inputMode="tel"
-            required={profil.peran === "peserta"}
-            value={wa}
-            onChange={(e) => setWa(e.target.value)}
-            placeholder="Contoh: 081234567890"
-            className="min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 px-4 py-2.5 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-          />
+          </button>
         </div>
-
-        <button type="submit" disabled={memuat} className="tombol-utama w-full sm:w-auto !min-h-[46px]">
-          {memuat ? "Menyimpan..." : "Simpan Profil"}
-        </button>
       </form>
 
-      {/* Metode Masuk & Penautan Gmail */}
-      <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl border border-slate-200/80 dark:border-slate-800">
-        <h2 className="text-lg font-black text-slate-900 dark:text-white">
-          Metode Masuk & Tautan Gmail
-        </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Anda dapat menautkan akun Google / Gmail ke akun yang sama agar bisa
-          masuk menggunakan kedua metode tanpa membuat akun baru.
-        </p>
+      {/* Metode Masuk & Keamanan */}
+      <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl border border-slate-200/80 dark:border-slate-800/80">
+        <div className="border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
+          <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <Lock className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            Metode Masuk & Keamanan
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Kelola tautan akun Google dan kredensial autentikasi Anda
+          </p>
+        </div>
 
         {memuatIdentitas ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">Memuat status metode masuk...</p>
+          <div className="flex items-center gap-2 text-xs text-slate-400 py-3">
+            <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+            <span>Memeriksa status metode masuk...</span>
+          </div>
         ) : (
           <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4">
+            <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4">
               <div>
-                <p className="font-bold text-slate-900 dark:text-white">
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
                   Email & Kata Sandi
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{profil.email}</p>
@@ -271,9 +332,9 @@ export default function ProfilForm({
               </span>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-bold text-slate-900 dark:text-white">Google / Gmail</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">Google / Gmail</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {googleId
                     ? `Terhubung (${googleId.email || "Akun Google"})`
@@ -285,24 +346,39 @@ export default function ProfilForm({
                   type="button"
                   onClick={tanganiLepasGoogle}
                   disabled={!adaEmail}
-                  className="tombol-sekunder text-xs sm:text-sm !min-h-[42px]"
+                  className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs cursor-pointer"
                 >
                   <Unlink className="h-4 w-4" />
-                  Lepas Tautan Google
+                  <span>Lepas Tautan Google</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={tanganiTautkanGoogle}
-                  className="tombol-sekunder text-xs sm:text-sm !min-h-[42px]"
+                  className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100/70 dark:hover:bg-blue-900/40 transition-colors shadow-xs cursor-pointer"
                 >
-                  <Link2 className="h-4 w-4 text-[#2563eb]" />
-                  Hubungkan Gmail
+                  <Link2 className="h-4 w-4" />
+                  <span>Hubungkan Akun Google</span>
                 </button>
               )}
             </div>
           </div>
         )}
+      </div>
+
+      {/* Pengaturan Preferensi Tema */}
+      <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl border border-slate-200/80 dark:border-slate-800/80">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-base font-black text-slate-900 dark:text-white">
+              Tema Tampilan Layar
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Sesuaikan mode terang atau gelap sesuai kenyamanan mata Anda
+            </p>
+          </div>
+          <SakelarTema ringkas />
+        </div>
       </div>
     </div>
   );

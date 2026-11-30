@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
+import NavigasiLoadingBar from "@/components/NavigasiLoadingBar";
 
 export const metadata: Metadata = {
   title: "Arkana-LMS — Sistem Ulangan Online",
@@ -52,6 +54,9 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased bg-[#f4f7fb] text-[#0f172a] dark:bg-[#090d16] dark:text-[#f1f5f9] transition-colors duration-200">
+        <Suspense fallback={null}>
+          <NavigasiLoadingBar />
+        </Suspense>
         {children}
       </body>
     </html>

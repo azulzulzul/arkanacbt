@@ -56,21 +56,21 @@ export default function AppShellPeserta({
   const inisial = dapatkanInisial(namaPengguna);
   const adalahStaf = peran === "admin" || peran === "editor_soal";
 
-  // Menu Desktop Sidebar
+  // Menu Desktop Sidebar (Terfokus & Presisi)
   const navItemsDesktop = [
     {
       href: "/ujian",
-      label: "Katalog Ulangan",
-      sublabel: "Bank soal & evaluasi",
+      label: "Katalog & Riwayat Ulangan",
+      sublabel: "Bank soal, pengerjaan & riwayat",
       ikon: BookOpen,
       aktif: pathname === "/ujian" || pathname.startsWith("/ujian/"),
     },
     {
-      href: "/profil",
-      label: "Riwayat & Sertifikat",
-      sublabel: "Hasil & kredensial resmi",
+      href: "/sertifikat",
+      label: "Sertifikat Kelulusan",
+      sublabel: "Koleksi & unduh kredensial",
       ikon: Award,
-      aktif: pathname === "/profil",
+      aktif: pathname === "/sertifikat" || pathname.startsWith("/sertifikat/"),
     },
     {
       href: "/leaderboard",
@@ -78,6 +78,13 @@ export default function AppShellPeserta({
       sublabel: "Capaian prestasi berkala",
       ikon: Trophy,
       aktif: pathname === "/leaderboard",
+    },
+    {
+      href: "/profil",
+      label: "Pengaturan Akun",
+      sublabel: "Data profil & keamanan",
+      ikon: User,
+      aktif: pathname === "/profil" || pathname.startsWith("/profil/"),
     },
   ];
 
@@ -91,6 +98,7 @@ export default function AppShellPeserta({
         <div className="p-5 border-b border-slate-100 dark:border-slate-800/80">
           <Link
             href="/ujian"
+            prefetch={true}
             className="group flex items-center gap-3 transition-opacity hover:opacity-95"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-md shadow-blue-500/25 ring-1 ring-white/20 transition-transform group-hover:scale-105">
@@ -119,6 +127,7 @@ export default function AppShellPeserta({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={`group flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-bold transition-all ${
                   item.aktif
                     ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
@@ -157,6 +166,7 @@ export default function AppShellPeserta({
               </p>
               <Link
                 href="/admin"
+                prefetch={true}
                 className="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition-all"
               >
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 group-hover:scale-105 transition-transform">
@@ -183,19 +193,23 @@ export default function AppShellPeserta({
           </div>
 
           <div className="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-xs font-black text-white shrink-0">
+            <Link
+              href="/profil"
+              prefetch={true}
+              className="flex items-center gap-2.5 min-w-0 flex-1 group"
+            >
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-xs font-black text-white shrink-0 group-hover:scale-105 transition-transform">
                 {inisial}
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                <span className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                   {namaPengguna || "Peserta"}
                 </span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 capitalize truncate">
                   {peran.replace("_", " ")}
                 </span>
               </div>
-            </div>
+            </Link>
 
             <button
               type="button"
@@ -214,7 +228,7 @@ export default function AppShellPeserta({
       {/* 2. TOPBAR KHUSUS MOBILE (< 1024px) - TANPA HAMBURGER MENU            */}
       {/* ==================================================================== */}
       <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl px-4 flex items-center justify-between shadow-xs">
-        <Link href="/ujian" className="flex items-center gap-2.5">
+        <Link href="/ujian" prefetch={true} className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-sm">
             <GraduationCap className="h-4 w-4" />
           </div>
@@ -227,7 +241,8 @@ export default function AppShellPeserta({
           <SakelarTema ringkas />
           <Link
             href="/profil"
-            className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+            prefetch={true}
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-colors"
           >
             {inisial}
           </Link>
@@ -244,29 +259,31 @@ export default function AppShellPeserta({
       </div>
 
       {/* ==================================================================== */}
-      {/* 4. FIXED MOBILE BOTTOM NAVBAR (< 1024px) DENGAN TAB TENGAH ULANGAN   */}
+      {/* 4. FIXED MOBILE BOTTOM NAVBAR (< 1024px) DENGAN 5-SLOT TERSTRUKTUR   */}
       {/* ==================================================================== */}
       <nav
         aria-label="Navigasi Bawah Mobile"
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl px-2 shadow-lg"
       >
         <div className="grid grid-cols-5 h-full items-center relative">
-          {/* Tab 1: Ringkasan / Beranda */}
+          {/* Slot 1: Beranda/Katalog */}
           <Link
             href="/ujian"
+            prefetch={true}
             className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-              pathname === "/ujian" && !pathname.includes("/hasil")
+              (pathname === "/ujian" && !pathname.includes("/hasil")) || pathname.startsWith("/ujian")
                 ? "text-blue-600 dark:text-blue-400 font-bold"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
             <LayoutDashboard className="h-5 w-5" />
-            <span className="text-[10px] tracking-tight">Beranda</span>
+            <span className="text-[10px] tracking-tight">Katalog</span>
           </Link>
 
-          {/* Tab 2: Papan Peringkat */}
+          {/* Slot 2: Papan Peringkat */}
           <Link
             href="/leaderboard"
+            prefetch={true}
             className={`flex flex-col items-center justify-center gap-1 transition-colors ${
               pathname === "/leaderboard"
                 ? "text-blue-600 dark:text-blue-400 font-bold"
@@ -277,10 +294,11 @@ export default function AppShellPeserta({
             <span className="text-[10px] tracking-tight">Peringkat</span>
           </Link>
 
-          {/* Tab 3: TENGAH & PALING BESAR -> ULANGAN (FLOATING ELEVATED TAB) */}
+          {/* Slot 3: TENGAH & FLOATING ELEVATED BUTTON -> ULANGAN */}
           <div className="flex justify-center items-center -mt-6">
             <Link
               href="/ujian"
+              prefetch={true}
               className="group flex flex-col items-center justify-center focus:outline-none"
               title="Katalog Ulangan"
             >
@@ -293,11 +311,12 @@ export default function AppShellPeserta({
             </Link>
           </div>
 
-          {/* Tab 4: Sertifikat */}
+          {/* Slot 4: Sertifikat (Rute Mandiri Langsung) */}
           <Link
-            href="/profil"
+            href="/sertifikat"
+            prefetch={true}
             className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-              pathname === "/profil"
+              pathname === "/sertifikat" || pathname.startsWith("/sertifikat/")
                 ? "text-blue-600 dark:text-blue-400 font-bold"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
@@ -306,11 +325,12 @@ export default function AppShellPeserta({
             <span className="text-[10px] tracking-tight">Sertifikat</span>
           </Link>
 
-          {/* Tab 5: Akun / Profil */}
+          {/* Slot 5: Akun / Profil (Langsung Buka Pengaturan Akun) */}
           <Link
-            href="/profil?tab=profil"
+            href="/profil"
+            prefetch={true}
             className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-              pathname.includes("tab=profil")
+              pathname === "/profil" || pathname.startsWith("/profil/")
                 ? "text-blue-600 dark:text-blue-400 font-bold"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
