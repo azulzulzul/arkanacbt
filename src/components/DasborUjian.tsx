@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Plus,
   BookOpen,
+  Settings,
   Settings2,
   Trash2,
   Clock,
@@ -600,10 +601,10 @@ export default function DasborUjian() {
                   </div>
 
                   {/* Tombol Aksi Lengkap */}
-                  <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 lg:flex-shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-200/60 dark:border-white/[0.08]">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 lg:flex-shrink-0 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-slate-200/60 dark:border-white/[0.08]">
                     <Link
                       href={`/admin/ujian/${ujian.id}/soal`}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-all hover:from-blue-500 hover:to-indigo-500"
+                      className="inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-all hover:from-blue-500 hover:to-indigo-500 whitespace-nowrap"
                     >
                       <BookOpen className="h-4 w-4 shrink-0" />
                       <span>Bank Soal</span>
@@ -614,12 +615,16 @@ export default function DasborUjian() {
                         type="button"
                         disabled={sedangUbahStatusId === ujian.id}
                         onClick={() => tanganiUbahStatusCepat(ujian, "ditutup")}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50/70 dark:bg-orange-950/40 px-3.5 py-2 text-xs sm:text-sm font-semibold text-orange-700 dark:text-orange-300 transition-all hover:bg-orange-100/80 dark:hover:bg-orange-900/50 disabled:opacity-50 cursor-pointer"
+                        className="inline-flex h-10 flex-1 sm:flex-none sm:w-[114px] items-center justify-center gap-1.5 rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/80 dark:bg-amber-950/40 px-3 text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300 transition-all hover:bg-amber-100/80 dark:hover:bg-amber-900/50 disabled:opacity-50 cursor-pointer whitespace-nowrap"
                         title="Tutup Ujian Sekarang"
                       >
-                        <Lock className="h-4 w-4 shrink-0" />
+                        {sedangUbahStatusId === ujian.id ? (
+                          <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                        ) : (
+                          <Lock className="h-3.5 w-3.5 shrink-0" />
+                        )}
                         <span>
-                          {sedangUbahStatusId === ujian.id ? "..." : "Tutup"}
+                          {sedangUbahStatusId === ujian.id ? "Proses..." : "Tutup"}
                         </span>
                       </button>
                     ) : (
@@ -627,12 +632,16 @@ export default function DasborUjian() {
                         type="button"
                         disabled={sedangUbahStatusId === ujian.id}
                         onClick={() => tanganiUbahStatusCepat(ujian, "terbit")}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/40 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 transition-all hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 disabled:opacity-50 cursor-pointer"
+                        className="inline-flex h-10 flex-1 sm:flex-none sm:w-[114px] items-center justify-center gap-1.5 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/80 dark:bg-emerald-950/40 px-3 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 transition-all hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 disabled:opacity-50 cursor-pointer whitespace-nowrap"
                         title="Terbitkan Ujian Sekarang"
                       >
-                        <Globe className="h-4 w-4 shrink-0" />
+                        {sedangUbahStatusId === ujian.id ? (
+                          <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                        ) : (
+                          <Globe className="h-3.5 w-3.5 shrink-0" />
+                        )}
                         <span>
-                          {sedangUbahStatusId === ujian.id ? "..." : "Terbitkan"}
+                          {sedangUbahStatusId === ujian.id ? "Proses..." : "Terbitkan"}
                         </span>
                       </button>
                     )}
@@ -640,20 +649,21 @@ export default function DasborUjian() {
                     <button
                       type="button"
                       onClick={() => bukaModalUbah(ujian)}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-white/[0.06] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all hover:bg-blue-50/70 dark:hover:bg-white/10 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 transition-all hover:bg-blue-50/80 dark:hover:bg-white/10 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800/60 cursor-pointer"
+                      title="Atur Ujian"
+                      aria-label="Atur Ujian"
                     >
-                      <Settings2 className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
-                      <span>Atur</span>
+                      <Settings className="h-4 w-4" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setUjianAkanDihapus(ujian)}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/40 px-3.5 py-2 text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 transition-all hover:bg-rose-100/70 dark:hover:bg-rose-900/50 cursor-pointer"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition-all hover:bg-rose-100/80 dark:hover:bg-rose-900/50 cursor-pointer"
                       title="Hapus Ujian"
+                      aria-label="Hapus Ujian"
                     >
-                      <Trash2 className="h-4 w-4 shrink-0" />
-                      <span>Hapus</span>
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
