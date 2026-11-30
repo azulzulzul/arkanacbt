@@ -308,7 +308,7 @@ export default async function DaftarUjianPage() {
               </div>
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="space-y-3">
               {daftarUjian.map((ujian, index) => {
                 const totalSoal =
                   jumlahSoalPerUjian[ujian.id] !== undefined
@@ -363,198 +363,158 @@ export default async function DaftarUjianPage() {
                 return (
                   <div
                     key={ujian.id}
-                    style={{ animationDelay: `${150 + index * 60}ms` }}
-                    className="animate-stagger glass-card hover:-translate-y-1.5 group relative flex flex-col justify-between rounded-3xl p-6 transition-all duration-300 hover:border-blue-400 dark:hover:border-blue-500 shadow-sm"
+                    style={{ animationDelay: `${index * 40}ms` }}
+                    className="animate-stagger glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-md transition-all duration-200 group"
                   >
-                    <div className="space-y-4">
-                      {/* Baris Status Badge Atas */}
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        {percobaanAktif ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 dark:bg-orange-950/60 px-3 py-1 text-xs font-bold text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-800/60 shadow-xs">
-                            <span className="h-2 w-2 rounded-full bg-orange-500 animate-pulse" />
-                            Sedang Dikerjakan
-                          </span>
-                        ) : percobaanTerakhir ? (
-                          percobaanTerakhir.lulus ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 shadow-xs">
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                              Lulus KKM
-                              {infoGradeTerakhir && (
-                                <span className="font-arabic-amiri font-bold text-emerald-800 dark:text-emerald-300">
-                                  ({infoGradeTerakhir.arab})
-                                </span>
-                              )}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 px-3 py-1 text-xs font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 shadow-xs">
-                              <AlertCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
-                              Belum Capai KKM
-                            </span>
-                          )
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 shadow-xs">
-                            <Sparkles className="h-3.5 w-3.5 text-blue-500" />
-                            Tersedia
-                          </span>
-                        )}
-
-                        {/* Nilai Terakhir Pill */}
-                        {percobaanTerakhir && (
-                          <div className="flex items-center gap-1.5 text-xs font-bold">
-                            <span className="text-slate-500 dark:text-slate-400">Skor Terakhir:</span>
-                            <span
-                              className={`tabular-nums px-2 py-0.5 rounded-md ${
-                                percobaanTerakhir.lulus
-                                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
-                                  : "bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300"
-                              }`}
-                            >
-                              {nilaiTerakhir} / 100
-                            </span>
-                          </div>
-                        )}
+                    {/* SISI KIRI: Ikon, Info Paket & Metadata */}
+                    <div className="flex items-start gap-4 min-w-0 flex-1">
+                      {/* Ikon Tile Modern */}
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800/60 shrink-0 group-hover:scale-105 transition-transform mt-0.5">
+                        <BookOpen className="h-5 w-5 stroke-[2.2]" />
                       </div>
 
-                      {/* Judul & Deskripsi */}
-                      <div>
-                        <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
-                          {ujian.judul}
-                        </h3>
+                      {/* Detail Info */}
+                      <div className="space-y-1.5 min-w-0 flex-1">
+                        {/* Baris Judul & Badges */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                            {ujian.judul}
+                          </h3>
+
+                          {/* Status Badge Ringkas */}
+                          {percobaanAktif ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 dark:bg-orange-950/60 px-2.5 py-0.5 text-[11px] font-bold text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-800/60">
+                              <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse" />
+                              Sedang Dikerjakan
+                            </span>
+                          ) : percobaanTerakhir ? (
+                            percobaanTerakhir.lulus ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                                <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                                Lulus KKM
+                                {infoGradeTerakhir && (
+                                  <span className="font-arabic-amiri font-bold text-emerald-800 dark:text-emerald-300">
+                                    ({infoGradeTerakhir.arab})
+                                  </span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/60 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
+                                <AlertCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
+                                Belum Lulus
+                              </span>
+                            )
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60">
+                              <Sparkles className="h-3 w-3 text-blue-500" />
+                              Tersedia
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Deskripsi (1 baris jika ada) */}
                         {ujian.deskripsi && (
-                          <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
                             {ujian.deskripsi}
                           </p>
                         )}
-                      </div>
 
-                      {/* Visual Indikator KKM & Progress Nilai */}
-                      <div className="rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 p-3.5 border border-slate-200/60 dark:border-slate-700/60 space-y-2">
-                        <div className="flex items-center justify-between text-xs font-semibold">
-                          <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                        {/* Baris Metadata Pills */}
+                        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                          <span className="flex items-center gap-1 font-medium">
+                            <BookOpen className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                            {totalSoal} Soal
+                          </span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1 font-medium">
+                            <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                            {ujian.timer_aktif ? `${ujian.durasi_menit} Menit` : "Tanpa Batas"}
+                          </span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300">
                             <Award className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                            Target Kelulusan (KKM)
+                            KKM {nilaiKkm}
                           </span>
-                          <span className="font-bold text-slate-900 dark:text-white tabular-nums">
-                            {nilaiKkm} / 100
-                          </span>
-                        </div>
-
-                        {/* Progress Bar KKM */}
-                        <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                          {nilaiTerakhir !== null ? (
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                nilaiTerakhir >= nilaiKkm
-                                  ? "bg-emerald-500 dark:bg-emerald-400"
-                                  : "bg-rose-500 dark:bg-rose-400"
-                              }`}
-                              style={{ width: `${Math.min(100, Math.max(0, nilaiTerakhir))}%` }}
-                            />
-                          ) : (
-                            <div
-                              className="h-full bg-blue-500/30 rounded-full"
-                              style={{ width: `${Math.min(100, Math.max(0, nilaiKkm))}%` }}
-                            />
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Metadata Grid */}
-                      <div className="grid grid-cols-2 gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 pt-1">
-                        <div className="flex items-center gap-1.5">
-                          <BookOpen className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                          <span className="truncate">{totalSoal} Soal Ulangan</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                          <span className="truncate">
-                            {ujian.timer_aktif
-                              ? `${ujian.durasi_menit} Menit`
-                              : "Tanpa Batas Waktu"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <RotateCcw className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                          <span className="truncate">
+                          <span>•</span>
+                          <span className="flex items-center gap-1 font-medium">
+                            <RotateCcw className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                             {ujian.maks_percobaan !== null && ujian.maks_percobaan > 0
                               ? `Percobaan: ${jumlahSelesai}/${ujian.maks_percobaan}`
-                              : "Percobaan Bebas"}
+                              : "Bebas"}
                           </span>
-                        </div>
-                        {ujian.mode_jadwal === "terjadwal" ? (
-                          <div className="flex items-center gap-1.5">
-                            <Calendar className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400 shrink-0" />
-                            <span className="truncate">Terjadwal</span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1.5">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            <span className="truncate">Fleksibel</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {ujian.mode_jadwal === "terjadwal" && (
-                        <div className="rounded-xl bg-orange-50/70 dark:bg-orange-950/40 p-2.5 text-[11px] text-orange-800 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800/50 flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">
-                            Jadwal: {formatTanggalIndo(ujian.jadwal_mulai)} s.d.{" "}
-                            {formatTanggalIndo(ujian.jadwal_selesai)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Tombol Aksi di Bawah Card */}
-                    <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col gap-2.5">
-                      {percobaanAktif ? (
-                        <Link
-                          href={`/ujian/${ujian.id}`}
-                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-600/30 transition-all hover:bg-orange-500 hover:shadow-orange-500/40 active:scale-[0.98]"
-                        >
-                          <PlayCircle className="h-4 w-4" />
-                          <span>Lanjutkan Ulangan</span>
-                        </Link>
-                      ) : habisPercobaan ? (
-                        <div className="space-y-2">
-                          <div className="w-full text-center rounded-2xl bg-slate-100 dark:bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                            Batas Maksimal Percobaan Habis
-                          </div>
-                          {percobaanTerakhir && (
-                            <Link
-                              href={`/ujian/${ujian.id}/hasil`}
-                              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-2xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
-                            >
-                              <BarChart3 className="h-3.5 w-3.5" />
-                              <span>Lihat Hasil & Pembahasan Ulangan</span>
-                            </Link>
+                          {ujian.mode_jadwal === "terjadwal" && (
+                            <>
+                              <span>•</span>
+                              <span className="flex items-center gap-1 text-orange-600 dark:text-orange-400 font-bold">
+                                <Calendar className="h-3.5 w-3.5" />
+                                {pesanJadwal || "Terjadwal"}
+                              </span>
+                            </>
                           )}
                         </div>
-                      ) : jadwalTerkunci ? (
-                        <div className="w-full text-center rounded-2xl bg-slate-100 dark:bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                          {pesanJadwal}
+                      </div>
+                    </div>
+
+                    {/* SISI KANAN: Skor Capaian & Tombol Aksi */}
+                    <div className="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800/80 shrink-0">
+                      {/* Skor Terakhir (jika pernah dikerjakan) */}
+                      {percobaanTerakhir && (
+                        <div className="flex flex-col items-start lg:items-end pr-2">
+                          <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
+                            Skor Terakhir
+                          </span>
+                          <span
+                            className={`text-base font-black tabular-nums ${
+                              percobaanTerakhir.lulus
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-rose-600 dark:text-rose-400"
+                            }`}
+                          >
+                            {nilaiTerakhir}{" "}
+                            <span className="text-xs font-semibold text-slate-400">/ 100</span>
+                          </span>
                         </div>
-                      ) : (
-                        <Link
-                          href={`/ujian/${ujian.id}/persiapan`}
-                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 hover:shadow-blue-500/40 active:scale-[0.98]"
-                        >
-                          <span>{percobaanTerakhir ? "Ulangi Ulangan" : "Mulai Ulangan"}</span>
-                          <ArrowRight className="h-4 w-4" />
-                        </Link>
                       )}
 
-                      {!percobaanAktif && percobaanTerakhir && !habisPercobaan && (
-                        <Link
-                          href={`/ujian/${ujian.id}/hasil`}
-                          className="text-center text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline pt-0.5 inline-flex items-center justify-center gap-1"
-                        >
-                          <BarChart3 className="h-3.5 w-3.5" />
-                          <span>Lihat Riwayat & Pembahasan</span>
-                        </Link>
-                      )}
+                      {/* Tombol Aksi */}
+                      <div className="flex items-center gap-2">
+                        {!percobaanAktif && percobaanTerakhir && (
+                          <Link
+                            href={`/ujian/${ujian.id}/hasil`}
+                            className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-xs"
+                            title="Lihat Rekap Hasil & Pembahasan"
+                          >
+                            <BarChart3 className="h-4 w-4" />
+                            <span className="hidden sm:inline">Pembahasan</span>
+                          </Link>
+                        )}
 
-                      <div className="pt-1">
+                        {percobaanAktif ? (
+                          <Link
+                            href={`/ujian/${ujian.id}`}
+                            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-600/30 hover:bg-orange-500 transition-all active:scale-[0.98]"
+                          >
+                            <PlayCircle className="h-4 w-4" />
+                            <span>Lanjutkan</span>
+                          </Link>
+                        ) : habisPercobaan ? (
+                          <span className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                            Percobaan Habis
+                          </span>
+                        ) : jadwalTerkunci ? (
+                          <span className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                            Terkunci
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/ujian/${ujian.id}/persiapan`}
+                            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/25 hover:bg-blue-500 transition-all active:scale-[0.98]"
+                          >
+                            <span>{percobaanTerakhir ? "Ulangi" : "Mulai"}</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        )}
+
                         <RekamanMateriNonaktif tipe="tombol" judulUjian={ujian.judul} />
                       </div>
                     </div>
