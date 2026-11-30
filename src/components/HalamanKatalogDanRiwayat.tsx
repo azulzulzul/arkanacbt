@@ -387,7 +387,7 @@ export default function HalamanKatalogDanRiwayat({
                   ? "bg-orange-500 text-white shadow-sm shadow-orange-500/30"
                   : percobaanTerakhir
                   ? percobaanTerakhir.lulus
-                    ? "bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60"
+                    ? "bg-emerald-500/15 text-emerald-600 border border-emerald-400/60 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/50 shadow-[0_0_16px_rgba(16,185,129,0.4)] dark:shadow-[0_0_20px_rgba(52,211,153,0.4)]"
                     : "bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
                   : "bg-blue-600 text-white shadow-md shadow-blue-600/25";
 
@@ -395,10 +395,20 @@ export default function HalamanKatalogDanRiwayat({
                   <div
                     key={ujian.id}
                     style={{ animationDelay: `${index * 40}ms` }}
-                    className={`animate-stagger glass-card rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-md transition-all duration-200 group ${gayaKartu}`}
+                    className={`animate-stagger glass-card relative rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-md transition-all duration-200 group ${gayaKartu}`}
                   >
+                    {/* Cahaya hijau lembut di dalam kartu saja saat ujian sudah Lulus */}
+                    {percobaanTerakhir?.lulus && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden z-0"
+                      >
+                        <div className="absolute -top-10 -left-10 h-36 w-36 rounded-full bg-emerald-500/20 dark:bg-emerald-400/20 blur-2xl" />
+                      </div>
+                    )}
+
                     {/* SISI KIRI: Ikon, Info Paket & Metadata */}
-                    <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
+                    <div className="relative z-[1] flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
                       <div
                         className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl shrink-0 group-hover:scale-105 transition-transform mt-0.5 ${gayaIkon}`}
                       >
@@ -482,7 +492,7 @@ export default function HalamanKatalogDanRiwayat({
                     </div>
 
                     {/* SISI KANAN: Skor/Status di Kiri + Tombol Aksi Konsisten di Kanan */}
-                    <div className="flex items-center justify-between lg:justify-end gap-3 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800/80 shrink-0">
+                    <div className="relative z-[1] flex items-center justify-between lg:justify-end gap-3 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800/80 shrink-0">
                       {percobaanTerakhir ? (
                         <div className="flex flex-col items-start lg:items-end pr-2">
                           <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
