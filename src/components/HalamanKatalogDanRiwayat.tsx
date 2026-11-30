@@ -149,7 +149,7 @@ export default function HalamanKatalogDanRiwayat({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <div
           style={{ animationDelay: "50ms" }}
-          className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
+          className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200 !shadow-[0_12px_28px_-6px_rgba(15,23,42,0.16),0_4px_12px_-4px_rgba(37,99,235,0.12)] dark:!shadow-[0_16px_36px_-6px_rgba(0,0,0,0.9),0_0_24px_-6px_rgba(59,130,246,0.22)]"
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -171,7 +171,7 @@ export default function HalamanKatalogDanRiwayat({
 
         <div
           style={{ animationDelay: "100ms" }}
-          className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
+          className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200 !shadow-[0_12px_28px_-6px_rgba(15,23,42,0.16),0_4px_12px_-4px_rgba(99,102,241,0.12)] dark:!shadow-[0_16px_36px_-6px_rgba(0,0,0,0.9),0_0_24px_-6px_rgba(99,102,241,0.22)]"
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -193,7 +193,7 @@ export default function HalamanKatalogDanRiwayat({
 
         <div
           style={{ animationDelay: "150ms" }}
-          className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
+          className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200 !shadow-[0_12px_28px_-6px_rgba(15,23,42,0.16),0_4px_12px_-4px_rgba(16,185,129,0.12)] dark:!shadow-[0_16px_36px_-6px_rgba(0,0,0,0.9),0_0_24px_-6px_rgba(16,185,129,0.22)]"
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -217,7 +217,7 @@ export default function HalamanKatalogDanRiwayat({
 
         <div
           style={{ animationDelay: "200ms" }}
-          className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
+          className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200 !shadow-[0_12px_28px_-6px_rgba(15,23,42,0.16),0_4px_12px_-4px_rgba(249,115,22,0.12)] dark:!shadow-[0_16px_36px_-6px_rgba(0,0,0,0.9),0_0_24px_-6px_rgba(249,115,22,0.22)]"
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
