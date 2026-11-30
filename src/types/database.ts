@@ -132,3 +132,74 @@ export interface Soal {
   created_at: string;
   updated_at: string;
 }
+
+export type StatusPercobaan =
+  | "berlangsung"
+  | "selesai"
+  | "auto_submit_waktu"
+  | "auto_submit_pelanggaran"
+  | "dianulir";
+
+export interface PemetaanPilihan {
+  label: "A" | "B" | "C" | "D";
+  asal: "A" | "B" | "C" | "D";
+}
+
+export interface UrutanSoalItem {
+  soal_id: string;
+  pemetaan_pilihan: PemetaanPilihan[];
+}
+
+export interface PercobaanUjian {
+  id: string;
+  ujian_id: string;
+  peserta_id: string;
+  status: StatusPercobaan;
+  urutan_soal_json: UrutanSoalItem[];
+  waktu_mulai: string;
+  batas_waktu: string | null;
+  waktu_selesai: string | null;
+  durasi_detik: number | null;
+  jumlah_benar: number;
+  total_soal: number;
+  nilai: number;
+  lulus: boolean;
+  jumlah_pelanggaran: number;
+  alasan_anulir: string | null;
+  dianulir_oleh: string | null;
+  dianulir_pada: string | null;
+  created_at: string;
+}
+
+export interface JawabanPeserta {
+  id: string;
+  percobaan_id: string;
+  soal_id: string;
+  jawaban_dipilih: "A" | "B" | "C" | "D" | null;
+  ragu_ragu: boolean;
+  benar: boolean | null;
+  updated_at: string;
+}
+
+export interface LogPelanggaran {
+  id: string;
+  percobaan_id: string;
+  jenis: string;
+  keterangan: string | null;
+  terjadi_pada: string;
+}
+
+export interface SoalSiswa {
+  id: string;
+  nomor: number;
+  pertanyaan_html: string;
+  pertanyaan_dir: ArahTeks;
+  gambar_soal_url: string | null;
+  youtube_video_id: string | null;
+  pilihan: Array<{
+    label: "A" | "B" | "C" | "D";
+    html: string;
+    dir: ArahTeks;
+    gambar_url: string | null;
+  }>;
+}
