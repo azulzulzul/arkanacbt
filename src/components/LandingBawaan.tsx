@@ -102,7 +102,7 @@ export default function LandingBawaan({
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#e2e8f0]">
                     <Image
                       src={pengaturan.hero_gambar_url}
-                      alt={pengaturan.hero_judul}
+                      alt={pengaturan.hero_judul || pengaturan.nama_situs}
                       fill
                       className="object-cover"
                     />

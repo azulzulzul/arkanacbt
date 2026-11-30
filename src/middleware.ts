@@ -49,11 +49,57 @@ export async function middleware(request: NextRequest) {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 
+  // 1. Jika belum masuk dan mencoba membuka rute terlindungi
   if (perluLogin && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("lanjut", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  // 2. Jika sudah masuk, periksa profil dan peran
+  if (user && perluLogin) {
+    const { data: profil } = await supabase
+      .from("profil")
+      .select("peran, profil_lengkap")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    // Wajib lengkapi profil jika belum lengkap (kecuali sedang di halaman /profil)
+    if (profil && !profil.profil_lengkap && pathname !== "/profil") {
+      const profilUrl = request.nextUrl.clone();
+      profilUrl.pathname = "/profil";
+      profilUrl.searchParams.set("lengkapi", "1");
+      return NextResponse.redirect(profilUrl);
+    }
+
+    // Penjagaan rute admin (/admin/*)
+    if (pathname.startsWith("/admin")) {
+      const peran = profil?.peran || "peserta";
+
+      // Peserta biasa ditolak total dari seluruh area /admin
+      if (peran === "peserta") {
+        const ujianUrl = request.nextUrl.clone();
+        ujianUrl.pathname = "/ujian";
+        ujianUrl.searchParams.set("pesan", "akses_ditolak");
+        return NextResponse.redirect(ujianUrl);
+      }
+
+      // Editor Soal hanya boleh membuka /admin, /admin/ujian, dan /admin/soal
+      if (peran === "editor_soal") {
+        const diizinkan =
+          pathname === "/admin" ||
+          pathname.startsWith("/admin/ujian") ||
+          pathname.startsWith("/admin/soal");
+
+        if (!diizinkan) {
+          const redirectUrl = request.nextUrl.clone();
+          redirectUrl.pathname = "/admin/ujian";
+          redirectUrl.searchParams.set("pesan", "akses_terbatas");
+          return NextResponse.redirect(redirectUrl);
+        }
+      }
+    }
   }
 
   return supabaseResponse;

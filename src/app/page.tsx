@@ -57,7 +57,7 @@ export default async function HomePage() {
         const props: LandingCustomProps = {
           namaSitus: pengaturan.nama_situs,
           logoUrl: pengaturan.logo_url,
-          teksSambutan: pengaturan.teks_sambutan,
+          teksSambutan: pengaturan.teks_sambutan ?? null,
           sudahLogin: false,
           urlLogin: "/login",
           urlUjian: "/ujian",

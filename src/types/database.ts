@@ -7,25 +7,31 @@ export interface Profil {
   nomor_whatsapp: string | null;
   peran: PeranPengguna;
   profil_lengkap: boolean;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
+  dibuat_pada?: string;
+  diperbarui_pada?: string;
 }
 
 export interface PengaturanSitus {
   id: number;
   nama_situs: string;
+  deskripsi_situs?: string | null;
   logo_url: string | null;
-  teks_sambutan: string | null;
-  nilai_kelulusan_bawaan: number;
-  batas_pelanggaran_bawaan: number;
-  leaderboard_publik: boolean;
-  mode_beranda: "landing_page" | "langsung_login";
+  teks_sambutan?: string | null;
+  nilai_kelulusan_bawaan?: number;
+  nilai_kelulusan_default?: number;
+  batas_pelanggaran_bawaan?: number;
+  batas_pelanggaran_default?: number;
+  leaderboard_publik?: boolean;
+  mode_beranda: "landing_page" | "langsung_login" | "landing" | "login" | "ujian";
   sumber_landing: "bawaan" | "folder_khusus";
-  hero_judul: string;
-  hero_deskripsi: string;
-  hero_teks_tombol: string;
-  hero_gambar_url: string | null;
-  updated_at: string;
+  hero_judul?: string;
+  hero_deskripsi?: string;
+  hero_teks_tombol?: string;
+  hero_gambar_url?: string | null;
+  updated_at?: string;
+  diperbarui_pada?: string;
 }
 
 export interface LandingSection {
