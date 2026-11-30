@@ -176,87 +176,98 @@ export default async function HasilUjianPage({
       namaPengguna={profil.nama_lengkap}
       peran={profil.peran}
     >
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <Link
           href="/ujian"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Kembali ke Katalog Ulangan</span>
         </Link>
 
         {/* Kartu Skor Utama */}
-        <div className="glass-card rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 dark:border-slate-800">
+        <div className="glass-card rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 dark:border-white/[0.08]">
           <div
-            className={`p-6 sm:p-10 text-center text-white ${
-              adalahLulus
-                ? "bg-gradient-to-br from-emerald-600 via-green-600 to-emerald-700"
-                : "bg-gradient-to-br from-red-600 via-rose-600 to-red-700"
+            className={`relative overflow-hidden p-5 sm:p-8 text-center text-white ${
+              adalahLulus ? "bg-aurora-lulus" : "bg-aurora-gagal"
             }`}
           >
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner">
-              {adalahLulus ? (
-                <CheckCircle2 className="h-10 w-10 text-white" />
-              ) : (
-                <XCircle className="h-10 w-10 text-white" />
-              )}
-            </div>
+            {/* Lapisan Cahaya Aurora Animasi */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-white/15 blur-3xl animate-pulse"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-white/15 blur-3xl animate-pulse"
+            />
 
-            <span className="mt-4 inline-block rounded-full bg-white/20 px-4 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              {adalahLulus ? "Selamat, Anda Lulus!" : "Belum Lulus"}
-            </span>
-
-            <h1 className="mt-2 text-3xl font-extrabold sm:text-5xl tracking-tight">
-              Nilai: {percobaan.nilai}
-            </h1>
-
-            {adalahLulus && infoGrade.grade && (
-              <div className="mt-3 inline-flex items-center gap-2.5 rounded-2xl bg-white/20 px-5 py-2 backdrop-blur-md text-white shadow-sm">
-                <span className="text-xl sm:text-2xl font-bold font-arabic-amiri">{infoGrade.arab}</span>
-                <span className="text-sm sm:text-base font-semibold">• {infoGrade.label} ({infoGrade.arti})</span>
+            <div className="relative z-10 space-y-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3.5 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-wider backdrop-blur-md border border-white/25 shadow-xs">
+                {adalahLulus ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 text-white shrink-0" />
+                ) : (
+                  <XCircle className="h-3.5 w-3.5 text-white shrink-0" />
+                )}
+                <span>{adalahLulus ? "Selamat, Anda Lulus!" : "Belum Lulus"}</span>
               </div>
-            )}
 
-            <p className="mt-2 text-sm text-white/90 font-medium">
-              Standar Kelulusan (KKM): {nilaiKelulusan} • Ujian: {ujian.judul}
-            </p>
+              <h1 className="text-3xl font-black sm:text-5xl tracking-tight tabular-nums drop-shadow-xs">
+                Nilai: {percobaan.nilai}
+              </h1>
+
+              {adalahLulus && infoGrade.grade && (
+                <div className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-3.5 py-1 backdrop-blur-md text-white border border-white/20 shadow-xs">
+                  <span className="text-base sm:text-xl font-bold font-arabic-amiri">
+                    {infoGrade.arab}
+                  </span>
+                  <span className="text-xs sm:text-sm font-semibold">
+                    • {infoGrade.label} ({infoGrade.arti})
+                  </span>
+                </div>
+              )}
+
+              <p className="text-xs sm:text-sm text-white/90 font-medium">
+                KKM {nilaiKelulusan} • {ujian.judul}
+              </p>
+            </div>
           </div>
 
-          {/* Rincian Metrik */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 sm:p-8 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 text-center">
-            <div>
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Jawaban Benar
+          {/* Rincian Metrik Kompak */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 p-3.5 sm:p-5 bg-white/60 dark:bg-transparent border-b border-slate-200/80 dark:border-white/[0.08]">
+            <div className="rounded-xl sm:rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] p-3 text-center">
+              <p className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                Benar
               </p>
-              <p className="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">
+              <p className="mt-1 text-lg sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {percobaan.jumlah_benar} / {percobaan.total_soal}
               </p>
             </div>
 
-            <div>
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Jawaban Salah / Kosong
+            <div className="rounded-xl sm:rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] p-3 text-center">
+              <p className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                Salah / Kosong
               </p>
-              <p className="mt-1 text-2xl font-black text-rose-600 dark:text-rose-400">
+              <p className="mt-1 text-lg sm:text-2xl font-black text-rose-600 dark:text-rose-400 tabular-nums">
                 {percobaan.total_soal - percobaan.jumlah_benar}
               </p>
             </div>
 
-            <div>
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Durasi Pengerjaan
+            <div className="rounded-xl sm:rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] p-3 text-center">
+              <p className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                Durasi
               </p>
-              <p className="mt-1 text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <p className="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                 {formatDurasi(percobaan.durasi_detik)}
               </p>
             </div>
 
-            <div>
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Pelanggaran Anti-Curang
+            <div className="rounded-xl sm:rounded-2xl bg-slate-50/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] p-3 text-center">
+              <p className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                Pelanggaran
               </p>
               <p
-                className={`mt-1 text-base sm:text-lg font-bold ${
+                className={`mt-1 text-sm sm:text-base font-bold ${
                   percobaan.jumlah_pelanggaran > 0
                     ? "text-[#ea580c] dark:text-orange-400"
                     : "text-emerald-600 dark:text-emerald-400"
@@ -267,31 +278,38 @@ export default async function HasilUjianPage({
             </div>
           </div>
 
-          {/* Tombol Aksi */}
-          <div className="p-6 bg-slate-50/80 dark:bg-slate-900/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
-            <Link href="/ujian" className="tombol-sekunder !text-sm">
+          {/* Tombol Aksi Rapi & Sejajar */}
+          <div className="p-3.5 sm:p-5 bg-slate-50/80 dark:bg-white/[0.02] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <Link
+              href="/ujian"
+              className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.06] px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+            >
               <ArrowLeft className="h-4 w-4" />
               <span>Daftar Ujian</span>
             </Link>
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
               {adalahLulus && (
                 <a
                   href={`/api/sertifikat/unduh?percobaan_id=${percobaan.id}&format=pdf`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#16a34a] px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-[#15803d] transition-all"
+                  className={`${
+                    !(bolehUlang && ujian.status === "terbit") ? "col-span-2" : ""
+                  } min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-500 transition-all active:scale-[0.98]`}
                 >
-                  <Award className="h-4 w-4" />
+                  <Award className="h-4 w-4 shrink-0" />
                   <span>Unduh Sertifikat</span>
                 </a>
               )}
               {bolehUlang && ujian.status === "terbit" && (
                 <Link
                   href={`/ujian/${ujian.id}/persiapan`}
-                  className="tombol-utama !text-sm"
+                  className={`${
+                    !adalahLulus ? "col-span-2" : ""
+                  } min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/25 hover:bg-blue-500 transition-all active:scale-[0.98]`}
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className="h-4 w-4 shrink-0" />
                   <span>Ulangi Ujian</span>
                 </Link>
               )}

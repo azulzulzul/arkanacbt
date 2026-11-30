@@ -101,20 +101,29 @@ export default function AppShellPeserta({
   ];
 
   return (
-    <div className="min-h-dvh bg-slate-50 dark:bg-[#050914] text-slate-900 dark:text-slate-100 flex transition-colors duration-200 relative">
-      {/* Ambient Glow Latar Belakang (Khusus Dark Mode agar Efek Kaca Hidup) */}
+    <div className="min-h-dvh bg-[#f2f6fc] dark:bg-[#050914] text-slate-900 dark:text-slate-100 flex transition-colors duration-200 relative">
+      {/* Lapisan Tekstur Dot Grid + Ambient Mesh (Light & Dark Mode) */}
       <div
         aria-hidden="true"
-        className="hidden dark:block pointer-events-none fixed inset-0 overflow-hidden z-0"
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       >
-        <div className="absolute -top-28 left-1/4 h-[420px] w-[420px] rounded-full bg-blue-600/15 blur-[130px]" />
-        <div className="absolute bottom-0 right-1/6 h-[380px] w-[380px] rounded-full bg-indigo-600/12 blur-[130px]" />
+        {/* Tekstur Dot Grid Halus */}
+        <div className="absolute inset-0 bg-tekstur-member [mask-image:radial-gradient(ellipse_80%_75%_at_50%_30%,#000_65%,transparent_100%)]" />
+
+        {/* Mesh Pastel Lembut (Light Mode) */}
+        <div className="dark:hidden absolute -top-24 left-1/5 h-[380px] w-[380px] rounded-full bg-sky-200/55 blur-[110px]" />
+        <div className="dark:hidden absolute top-1/3 -right-16 h-[340px] w-[340px] rounded-full bg-blue-200/45 blur-[110px]" />
+        <div className="dark:hidden absolute bottom-0 left-1/3 h-[320px] w-[320px] rounded-full bg-indigo-200/35 blur-[110px]" />
+
+        {/* Ambient Glow (Dark Mode) */}
+        <div className="hidden dark:block absolute -top-28 left-1/4 h-[420px] w-[420px] rounded-full bg-blue-600/15 blur-[130px]" />
+        <div className="hidden dark:block absolute bottom-0 right-1/6 h-[380px] w-[380px] rounded-full bg-indigo-600/12 blur-[130px]" />
       </div>
 
       {/* ==================================================================== */}
       {/* 1. FIXED LEFT SIDEBAR (DESKTOP >= 1024px)                            */}
       {/* ==================================================================== */}
-      <aside className="hidden lg:flex w-64 fixed inset-y-0 left-0 z-30 flex-col justify-between border-r border-slate-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#090e1c]/75 backdrop-blur-2xl backdrop-saturate-150 shadow-sm">
+      <aside className="hidden lg:flex w-64 fixed inset-y-0 left-0 z-30 flex-col justify-between border-r border-slate-200/75 dark:border-white/[0.08] bg-white/70 dark:bg-[#090e1c]/75 backdrop-blur-2xl backdrop-saturate-150 shadow-sm">
         {/* Header Sidebar: Brand & Identitas */}
         <div className="p-5 border-b border-slate-100 dark:border-slate-800/80">
           <Link
@@ -280,9 +289,9 @@ export default function AppShellPeserta({
       </aside>
 
       {/* ==================================================================== */}
-      {/* 2. TOPBAR KHUSUS MOBILE (< 1024px) - TANPA HAMBURGER MENU            */}
+      {/* 2. TOPBAR KHUSUS MOBILE (< 1024px) - GLASSMORPHISM                   */}
       {/* ==================================================================== */}
-      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl px-4 flex items-center justify-between shadow-xs">
+      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 border-b border-slate-200/70 dark:border-white/[0.08] bg-white/70 dark:bg-[#090e1c]/70 backdrop-blur-xl backdrop-saturate-150 px-4 flex items-center justify-between shadow-xs">
         <Link href="/ujian" prefetch={true} className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-sm">
             <GraduationCap className="h-4 w-4" />
@@ -307,18 +316,18 @@ export default function AppShellPeserta({
       {/* ==================================================================== */}
       {/* 3. KONTEN UTAMA APLIKASI (RESPONSIF DENGAN OFFSET SIDEBAR/BOTTOMNAV) */}
       {/* ==================================================================== */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 pt-14 lg:pt-0 pb-24 lg:pb-8">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 lg:pl-64 pt-14 lg:pt-0 pb-24 lg:pb-8">
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {children}
         </main>
       </div>
 
       {/* ==================================================================== */}
-      {/* 4. FIXED MOBILE BOTTOM NAVBAR (< 1024px) DENGAN 5-SLOT TERSTRUKTUR   */}
+      {/* 4. FIXED MOBILE BOTTOM NAVBAR (< 1024px) - GLASSMORPHISM             */}
       {/* ==================================================================== */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl px-2 shadow-lg"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-slate-200/70 dark:border-white/[0.08] bg-white/75 dark:bg-[#090e1c]/75 backdrop-blur-xl backdrop-saturate-150 px-2 shadow-lg"
       >
         <div className="grid grid-cols-5 h-full items-center relative">
           {/* Slot 1: Materi Belajar (Coming Soon dengan Tooltip) */}

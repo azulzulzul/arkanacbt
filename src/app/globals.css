@@ -94,10 +94,17 @@
 
 /* Glassmorphism 2026 */
 .glass-card {
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 8px 24px -8px rgba(15, 23, 42, 0.06);
 }
 
 .dark .glass-card {
@@ -115,10 +122,10 @@
 }
 
 .glass-topbar {
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.75);
 }
 
 .dark .glass-topbar {
@@ -129,10 +136,10 @@
 }
 
 .glass-sidebar {
-  background-color: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-right: 1px solid rgba(226, 232, 240, 0.8);
+  background-color: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-right: 1px solid rgba(226, 232, 240, 0.75);
 }
 
 .dark .glass-sidebar {
@@ -140,6 +147,17 @@
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Tekstur Dot Grid Halus untuk Kanvas Member */
+.bg-tekstur-member {
+  background-image: radial-gradient(rgba(100, 116, 139, 0.22) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.dark .bg-tekstur-member {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 /* Micro-animations */
@@ -393,4 +411,28 @@
 
 .animate-light-sweep {
   animation: lightSweep 2.6s ease-in-out infinite;
+}
+
+@keyframes auroraFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.bg-aurora-lulus {
+  background: linear-gradient(135deg, #047857, #16a34a, #0d9488, #059669);
+  background-size: 240% 240%;
+  animation: auroraFlow 7s ease-in-out infinite;
+}
+
+.bg-aurora-gagal {
+  background: linear-gradient(135deg, #9f1239, #dc2626, #e11d48, #b91c1c);
+  background-size: 240% 240%;
+  animation: auroraFlow 7s ease-in-out infinite;
 }
