@@ -421,7 +421,13 @@ export default function HalamanKatalogDanRiwayat({
 
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                          <h3
+                            className={`text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors ${
+                              !ujian.deskripsi?.trim()
+                                ? "text-lg sm:text-xl font-extrabold tracking-tight"
+                                : "text-sm sm:text-base font-bold"
+                            }`}
+                          >
                             {ujian.judul}
                           </h3>
 
