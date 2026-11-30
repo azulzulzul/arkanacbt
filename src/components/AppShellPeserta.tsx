@@ -101,11 +101,20 @@ export default function AppShellPeserta({
   ];
 
   return (
-    <div className="min-h-dvh bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 flex transition-colors duration-200">
+    <div className="min-h-dvh bg-slate-50 dark:bg-[#050914] text-slate-900 dark:text-slate-100 flex transition-colors duration-200 relative">
+      {/* Ambient Glow Latar Belakang (Khusus Dark Mode agar Efek Kaca Hidup) */}
+      <div
+        aria-hidden="true"
+        className="hidden dark:block pointer-events-none fixed inset-0 overflow-hidden z-0"
+      >
+        <div className="absolute -top-28 left-1/4 h-[420px] w-[420px] rounded-full bg-blue-600/15 blur-[130px]" />
+        <div className="absolute bottom-0 right-1/6 h-[380px] w-[380px] rounded-full bg-indigo-600/12 blur-[130px]" />
+      </div>
+
       {/* ==================================================================== */}
       {/* 1. FIXED LEFT SIDEBAR (DESKTOP >= 1024px)                            */}
       {/* ==================================================================== */}
-      <aside className="hidden lg:flex w-64 fixed inset-y-0 left-0 z-30 flex-col justify-between border-r border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl shadow-sm">
+      <aside className="hidden lg:flex w-64 fixed inset-y-0 left-0 z-30 flex-col justify-between border-r border-slate-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#090e1c]/75 backdrop-blur-2xl backdrop-saturate-150 shadow-sm">
         {/* Header Sidebar: Brand & Identitas */}
         <div className="p-5 border-b border-slate-100 dark:border-slate-800/80">
           <Link

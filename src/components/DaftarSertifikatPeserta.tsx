@@ -170,7 +170,22 @@ export default function DaftarSertifikatPeserta({
     const teks = buatTeksUcapan(cert, origin);
     const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
 
-    // Unduh gambar PNG sertifikat & salin teks agar gambar + teks selalu tersedia
+    // Di HP yang mendukung Web Share Level 2, langsung kirim file gambar + teks
+    if (blobSertifikat && typeof navigator !== "undefined" && navigator.share) {
+      const file = new File([blobSertifikat], `sertifikat-${cert.kode_verifikasi}.png`, {
+        type: "image/png",
+      });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ text: teks, files: [file] });
+          return;
+        } catch (err: any) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+    }
+
+    // Cadangan desktop / browser tanpa file-share: unduh PNG & salin teks
     if (blobSertifikat) {
       picuDownloadBlob(blobSertifikat, `sertifikat-${cert.kode_verifikasi}.png`);
     }
