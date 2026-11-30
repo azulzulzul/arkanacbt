@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
@@ -337,6 +336,71 @@ function PreviewSoal({
 }
 
 /* ========================================================================== *
+ *  MINI EDITOR (DIPISAH KE LUAR AGAR TIDAK RE-MOUNT TIAP KETIK 1 HURUF)     *
+ * ========================================================================== */
+function MiniEditor({
+  bidang,
+  placeholder,
+  konten,
+  arahTeks,
+  fontClass,
+  onUbahKonten,
+  onFokus,
+}: {
+  bidang: "opsi_a" | "opsi_b" | "opsi_c" | "opsi_d" | "penjelasan";
+  placeholder: string;
+  konten: string;
+  arahTeks: "ltr" | "rtl";
+  fontClass: string;
+  onUbahKonten: (bidang: "opsi_a" | "opsi_b" | "opsi_c" | "opsi_d" | "penjelasan", html: string) => void;
+  onFokus: (bidang: "opsi_a" | "opsi_b" | "opsi_c" | "opsi_d" | "penjelasan") => void;
+}) {
+  const miniEditor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({ heading: false }),
+      TextStyle,
+      Color,
+      Placeholder.configure({ placeholder }),
+    ],
+    content: konten,
+    onUpdate({ editor }) {
+      onUbahKonten(bidang, editor.getHTML());
+    },
+    onFocus() {
+      onFokus(bidang);
+    },
+    editorProps: {
+      attributes: {
+        class: `prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[44px] p-2.5 text-slate-900 dark:text-slate-100 ${fontClass}`,
+        dir: arahTeks,
+      },
+    },
+  });
+
+  useEffect(() => {
+    if (miniEditor) {
+      miniEditor.setOptions({
+        editorProps: {
+          attributes: {
+            class: `prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[44px] p-2.5 text-slate-900 dark:text-slate-100 ${fontClass}`,
+            dir: arahTeks,
+          },
+        },
+      });
+    }
+  }, [miniEditor, arahTeks, fontClass]);
+
+  useEffect(() => {
+    if (miniEditor && !miniEditor.isFocused && konten !== miniEditor.getHTML()) {
+      miniEditor.commands.setContent(konten || "", { emitUpdate: false });
+    }
+  }, [miniEditor, konten]);
+
+  return <EditorContent editor={miniEditor} />;
+}
+
+/* ========================================================================== *
  *  KOMPONEN UTAMA: EditorSoal                                                *
  * ========================================================================== */
 export default function EditorSoal({
@@ -398,9 +462,9 @@ export default function EditorSoal({
 
   /* ---- Tiptap Editor (Pertanyaan — utama) ---- */
   const editorPertanyaan = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit,
-      Underline,
       TextStyle,
       Color,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -412,61 +476,21 @@ export default function EditorSoal({
     },
     editorProps: {
       attributes: {
-        class: `prose prose-sm max-w-none focus:outline-none min-h-[100px] p-3 ${fontClass}`,
+        class: `prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[100px] p-3 text-slate-900 dark:text-slate-100 ${fontClass}`,
         dir: data.arah_teks,
       },
     },
   });
 
-  /* ---- Tiptap Editor — mini (untuk opsi & penjelasan) ---- */
-  function MiniEditor({
-    bidang,
-    placeholder,
-    konten,
-  }: {
-    bidang: "opsi_a" | "opsi_b" | "opsi_c" | "opsi_d" | "penjelasan";
-    placeholder: string;
-    konten: string;
-  }) {
-    const miniEditor = useEditor({
-      extensions: [
-        StarterKit.configure({ heading: false }),
-        Underline,
-        TextStyle,
-        Color,
-        Placeholder.configure({ placeholder }),
-      ],
-      content: konten,
-      onUpdate({ editor }) {
-        perbarui({ [bidang]: editor.getHTML() });
-      },
-      onFocus() {
-        setEditorAktif(bidang);
-      },
-      editorProps: {
-        attributes: {
-          class: `prose prose-sm max-w-none focus:outline-none min-h-[40px] p-2 ${fontClass}`,
-          dir: data.arah_teks,
-        },
-      },
-    });
-
-    // Sinkronisasi direction saat berubah
-    useEffect(() => {
-      if (miniEditor) {
-        miniEditor.setOptions({
-          editorProps: {
-            attributes: {
-              class: `prose prose-sm max-w-none focus:outline-none min-h-[40px] p-2 ${fontClass}`,
-              dir: data.arah_teks,
-            },
-          },
-        });
-      }
-    }, [miniEditor, data.arah_teks, fontClass]);
-
-    return <EditorContent editor={miniEditor} />;
-  }
+  const tanganiUbahMini = useCallback(
+    (
+      bidang: "opsi_a" | "opsi_b" | "opsi_c" | "opsi_d" | "penjelasan",
+      html: string
+    ) => {
+      perbarui({ [bidang]: html });
+    },
+    [perbarui]
+  );
 
   /* ---- Sinkronisasi direction untuk editor utama ---- */
   useEffect(() => {
@@ -474,7 +498,7 @@ export default function EditorSoal({
       editorPertanyaan.setOptions({
         editorProps: {
           attributes: {
-            class: `prose prose-sm max-w-none focus:outline-none min-h-[100px] p-3 ${fontClass}`,
+            class: `prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[100px] p-3 text-slate-900 dark:text-slate-100 ${fontClass}`,
             dir: data.arah_teks,
           },
         },
@@ -635,6 +659,10 @@ export default function EditorSoal({
                         bidang={bidang}
                         placeholder={placeholder}
                         konten={data[bidang]}
+                        arahTeks={data.arah_teks}
+                        fontClass={fontClass}
+                        onUbahKonten={tanganiUbahMini}
+                        onFokus={setEditorAktif}
                       />
                     </div>
                   </div>
@@ -654,6 +682,10 @@ export default function EditorSoal({
               bidang="penjelasan"
               placeholder="Tulis penjelasan jawaban benar (opsional)…"
               konten={data.penjelasan || ""}
+              arahTeks={data.arah_teks}
+              fontClass={fontClass}
+              onUbahKonten={tanganiUbahMini}
+              onFokus={setEditorAktif}
             />
           </div>
 
