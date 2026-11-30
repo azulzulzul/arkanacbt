@@ -14,7 +14,6 @@ import {
   GraduationCap,
   FileCheck2,
   ChevronRight,
-  BarChart3,
 } from "lucide-react";
 import AppShellPeserta from "@/components/AppShellPeserta";
 import { wajibLogin } from "@/lib/auth";
@@ -178,24 +177,24 @@ export default async function DaftarUjianPage() {
         {/* ============================================================== */}
         {/* 2. STATISTIK RINGKAS CAPAIAN ULANGAN PESERTA                  */}
         {/* ============================================================== */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           <div
             style={{ animationDelay: "50ms" }}
-            className="animate-stagger glass-card hover:-translate-y-1 rounded-2xl p-5 transition-all duration-200"
+            className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Ulangan Tersedia
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800/60">
-                <BookOpen className="h-5 w-5" />
+              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-blue-50 text-blue-600 border border-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800/60">
+                <BookOpen className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
               </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+              <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
                 {daftarUjian.length}
               </span>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Paket Aktif
               </span>
             </div>
@@ -203,21 +202,21 @@ export default async function DaftarUjianPage() {
 
           <div
             style={{ animationDelay: "100ms" }}
-            className="animate-stagger glass-card hover:-translate-y-1 rounded-2xl p-5 transition-all duration-200"
+            className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Ulangan Diikuti
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800/60">
-                <FileCheck2 className="h-5 w-5" />
+              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800/60">
+                <FileCheck2 className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
               </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+              <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
                 {totalDiikuti}
               </span>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Dari {daftarUjian.length} Ulangan
               </span>
             </div>
@@ -225,21 +224,21 @@ export default async function DaftarUjianPage() {
 
           <div
             style={{ animationDelay: "150ms" }}
-            className="animate-stagger glass-card hover:-translate-y-1 rounded-2xl p-5 transition-all duration-200"
+            className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Lulus KKM
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60">
-                <GraduationCap className="h-5 w-5" />
+              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60">
+                <GraduationCap className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
               </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+              <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
                 {totalLulus}
               </span>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
+              <span className="text-[10px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 sm:px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
                 {totalDiikuti > 0
                   ? `${Math.round((totalLulus / totalDiikuti) * 100)}% Kelulusan`
                   : "Siap"}
@@ -249,23 +248,23 @@ export default async function DaftarUjianPage() {
 
           <div
             style={{ animationDelay: "200ms" }}
-            className="animate-stagger glass-card hover:-translate-y-1 rounded-2xl p-5 transition-all duration-200"
+            className="animate-stagger glass-card hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Sertifikat Diraih
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-100 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-800/60">
-                <Award className="h-5 w-5" />
+              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-orange-50 text-orange-600 border border-orange-100 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-800/60">
+                <Award className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
               </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+              <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
                 {totalSertifikatPeserta}
               </span>
               <Link
                 href="/profil"
-                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"
+                className="text-[10px] sm:text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"
               >
                 <span>Lihat Sertifikat</span>
                 <ChevronRight className="h-3 w-3" />
@@ -478,17 +477,6 @@ export default async function DaftarUjianPage() {
 
                       {/* Tombol Aksi */}
                       <div className="flex items-center gap-2">
-                        {!percobaanAktif && percobaanTerakhir && (
-                          <Link
-                            href={`/ujian/${ujian.id}/hasil`}
-                            className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-xs"
-                            title="Lihat Rekap Hasil & Pembahasan"
-                          >
-                            <BarChart3 className="h-4 w-4" />
-                            <span className="hidden sm:inline">Pembahasan</span>
-                          </Link>
-                        )}
-
                         {percobaanAktif ? (
                           <Link
                             href={`/ujian/${ujian.id}`}
@@ -515,7 +503,7 @@ export default async function DaftarUjianPage() {
                           </Link>
                         )}
 
-                        <RekamanMateriNonaktif tipe="tombol" judulUjian={ujian.judul} />
+                        <RekamanMateriNonaktif tipe="tombol" kompak judulUjian={ujian.judul} />
                       </div>
                     </div>
                   </div>
