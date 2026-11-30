@@ -186,97 +186,101 @@ export default function HalamanKatalogDanRiwayat({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <div
           style={{ animationDelay: "50ms" }}
-          className="animate-stagger glass-card shadow-kartu-stat hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
+          className="animate-stagger glass-card stat-card-blue shadow-kartu-stat hover:-translate-y-1 relative overflow-hidden rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="relative z-10 pr-10 sm:pr-14">
+            <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-blue-900/70 dark:text-slate-400">
               Ulangan Tersedia
             </span>
-            <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-blue-50 text-blue-600 border border-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800/60">
-              <BookOpen className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+              <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+                {daftarUjian.length}
+              </span>
+              <span className="text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400">
+                Paket Aktif
+              </span>
             </div>
           </div>
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-            <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
-              {daftarUjian.length}
-            </span>
-            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Paket Aktif
-            </span>
-          </div>
+          <BookOpen
+            strokeWidth={1.6}
+            className="pointer-events-none absolute -right-2 -bottom-2 sm:-right-2.5 sm:-bottom-2.5 h-16 w-16 sm:h-24 sm:w-24 text-blue-500/75 dark:text-blue-400/25 transition-transform duration-300"
+          />
         </div>
 
         <div
           style={{ animationDelay: "100ms" }}
-          className="animate-stagger glass-card shadow-kartu-stat hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
+          className="animate-stagger glass-card stat-card-indigo shadow-kartu-stat hover:-translate-y-1 relative overflow-hidden rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="relative z-10 pr-10 sm:pr-14">
+            <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-indigo-900/70 dark:text-slate-400">
               Ulangan Diikuti
             </span>
-            <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800/60">
-              <FileCheck2 className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+              <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+                {totalDiikuti}
+              </span>
+              <span className="text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400">
+                Dari {daftarUjian.length} Ulangan
+              </span>
             </div>
           </div>
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-            <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
-              {totalDiikuti}
-            </span>
-            <span className="text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Dari {daftarUjian.length} Ulangan
-            </span>
-          </div>
+          <FileCheck2
+            strokeWidth={1.6}
+            className="pointer-events-none absolute -right-2 -bottom-2 sm:-right-2.5 sm:-bottom-2.5 h-16 w-16 sm:h-24 sm:w-24 text-indigo-500/75 dark:text-indigo-400/25 transition-transform duration-300"
+          />
         </div>
 
         <div
           style={{ animationDelay: "150ms" }}
-          className="animate-stagger glass-card shadow-kartu-stat hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
+          className="animate-stagger glass-card stat-card-emerald shadow-kartu-stat hover:-translate-y-1 relative overflow-hidden rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="relative z-10 pr-10 sm:pr-14">
+            <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-900/70 dark:text-slate-400">
               Lulus KKM
             </span>
-            <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60">
-              <GraduationCap className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+              <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+                {totalLulus}
+              </span>
+              <span className="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-white/70 dark:bg-emerald-950/60 px-1.5 sm:px-2 py-0.5 rounded-md border border-emerald-200/80 dark:border-emerald-800/60">
+                {totalDiikuti > 0
+                  ? `${Math.round((totalLulus / totalDiikuti) * 100)}% Kelulusan`
+                  : "Siap"}
+              </span>
             </div>
           </div>
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-            <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
-              {totalLulus}
-            </span>
-            <span className="text-[10px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 sm:px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
-              {totalDiikuti > 0
-                ? `${Math.round((totalLulus / totalDiikuti) * 100)}% Kelulusan`
-                : "Siap"}
-            </span>
-          </div>
+          <GraduationCap
+            strokeWidth={1.6}
+            className="pointer-events-none absolute -right-2 -bottom-2 sm:-right-2.5 sm:-bottom-2.5 h-16 w-16 sm:h-24 sm:w-24 text-emerald-500/75 dark:text-emerald-400/25 transition-transform duration-300"
+          />
         </div>
 
         <div
           style={{ animationDelay: "200ms" }}
-          className="animate-stagger glass-card shadow-kartu-stat hover:-translate-y-1 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all duration-200"
+          className="animate-stagger glass-card stat-card-orange shadow-kartu-stat hover:-translate-y-1 relative overflow-hidden rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="relative z-10 pr-10 sm:pr-14">
+            <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-orange-900/70 dark:text-slate-400">
               Sertifikat Diraih
             </span>
-            <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-orange-50 text-orange-600 border border-orange-100 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-800/60">
-              <Award className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+              <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+                {totalSertifikatPeserta}
+              </span>
+              <Link
+                href="/sertifikat"
+                prefetch={true}
+                className="text-[10px] sm:text-xs font-bold text-orange-700 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"
+              >
+                <span>Lihat Sertifikat</span>
+                <ChevronRight className="h-3 w-3" />
+              </Link>
             </div>
           </div>
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-            <span className="text-xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
-              {totalSertifikatPeserta}
-            </span>
-            <Link
-              href="/sertifikat"
-              prefetch={true}
-              className="text-[10px] sm:text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"
-            >
-              <span>Lihat Sertifikat</span>
-              <ChevronRight className="h-3 w-3" />
-            </Link>
-          </div>
+          <Award
+            strokeWidth={1.6}
+            className="pointer-events-none absolute -right-2 -bottom-2 sm:-right-2.5 sm:-bottom-2.5 h-16 w-16 sm:h-24 sm:w-24 text-orange-500/75 dark:text-orange-400/25 transition-transform duration-300"
+          />
         </div>
       </div>
 

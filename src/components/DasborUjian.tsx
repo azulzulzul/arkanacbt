@@ -420,7 +420,7 @@ export default function DasborUjian() {
       )}
 
       {/* Bar Pencarian & Filter Elegan */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 shadow-xs">
+      <div className="glass-card shadow-kartu-bawah rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
             {/* Input Pencarian */}
@@ -479,12 +479,12 @@ export default function DasborUjian() {
 
       {/* Daftar Kartu Ujian Modern */}
       {sedangMuat ? (
-        <div className="glass-card rounded-2xl p-12 text-center text-sm font-semibold text-slate-500 dark:text-slate-400 shadow-xs">
+        <div className="glass-card shadow-kartu-bawah rounded-2xl p-12 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">
           <RefreshCw className="mx-auto h-6 w-6 animate-spin text-[#2563eb]" />
           <p className="mt-2">Memuat daftar ujian...</p>
         </div>
       ) : ujianTersaring.length === 0 ? (
-        <div className="glass-card rounded-2xl p-12 text-center space-y-3 shadow-xs">
+        <div className="glass-card shadow-kartu-bawah rounded-2xl p-12 text-center space-y-3">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500">
             <FileText className="h-6 w-6" />
           </div>
@@ -509,7 +509,7 @@ export default function DasborUjian() {
             return (
               <div
                 key={ujian.id}
-                className="glass-card hover-lift group rounded-2xl p-4 sm:p-5 transition-all duration-200 hover:border-blue-400/70 dark:hover:border-blue-500/50"
+                className="glass-card shadow-kartu-bawah hover-lift group rounded-2xl p-4 sm:p-5 transition-all duration-200 hover:border-blue-400/70 dark:hover:border-blue-500/50"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="space-y-2.5 flex-1 min-w-0">

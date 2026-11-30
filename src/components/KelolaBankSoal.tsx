@@ -315,7 +315,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
     <div className="space-y-6">
       {/* Header Info Ujian */}
       {infoUjian && (
-        <div className="glass-card rounded-2xl p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shadow-sm">
+        <div className="glass-card shadow-kartu-bawah rounded-2xl p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
               Bank Soal Ujian
@@ -424,7 +424,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
       )}
 
       {/* Bar Pencarian & Filter */}
-      <div className="glass-card rounded-2xl p-4 shadow-sm">
+      <div className="glass-card shadow-kartu-bawah rounded-2xl p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1 max-w-md">
@@ -517,7 +517,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             return (
               <div
                 key={soal.id}
-                className="glass-card rounded-2xl p-4 sm:p-5 transition-all hover:border-blue-400/60 shadow-sm"
+                className="glass-card shadow-kartu-bawah rounded-2xl p-4 sm:p-5 transition-all hover:border-blue-400/60"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex-1 min-w-0 space-y-2">
