@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Plus,
   BookOpen,
@@ -24,6 +25,8 @@ import {
   HelpCircle,
   Lock,
   Globe,
+  ArrowRight,
+  ArrowLeft,
 } from "lucide-react";
 import type {
   ModeJadwal,
@@ -132,6 +135,7 @@ function formatTanggalIndo(isoString: string | null): string {
 }
 
 export default function DasborUjian() {
+  const router = useRouter();
   const [daftarUjian, setDaftarUjian] = useState<Ujian[]>([]);
   const [sedangMuat, setSedangMuat] = useState(true);
   const [pesanError, setPesanError] = useState<string | null>(null);
@@ -282,11 +286,14 @@ export default function DasborUjian() {
         throw new Error(json.error || "Gagal menyimpan data ujian.");
       }
 
-      setPesanSukses(
-        modeEdit
-          ? "Pengaturan ujian berhasil diperbarui."
-          : "Ujian baru berhasil dibuat."
-      );
+      // Jika membuat ujian baru, langsung arahkan ke Bank Soal ujian tersebut
+      if (!modeEdit && json.ujian?.id) {
+        setBukaModal(false);
+        router.push(`/admin/ujian/${json.ujian.id}/soal`);
+        return;
+      }
+
+      setPesanSukses("Pengaturan ujian berhasil diperbarui.");
       setBukaModal(false);
       muatDaftarUjian();
       setTimeout(() => setPesanSukses(null), 4000);
@@ -690,7 +697,10 @@ export default function DasborUjian() {
               <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 p-1">
                 <button
                   type="button"
-                  onClick={() => setTabModal("umum")}
+                  onClick={() => {
+                    setErrorForm(null);
+                    setTabModal("umum");
+                  }}
                   className={`min-h-[36px] rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     tabModal === "umum"
                       ? "bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-xs"
@@ -701,7 +711,14 @@ export default function DasborUjian() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTabModal("aturan")}
+                  onClick={() => {
+                    if (!modeEdit && !form.judul.trim()) {
+                      setErrorForm("Isi Judul Ujian terlebih dahulu pada langkah 1.");
+                      return;
+                    }
+                    setErrorForm(null);
+                    setTabModal("aturan");
+                  }}
                   className={`min-h-[36px] rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     tabModal === "aturan"
                       ? "bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-xs"
@@ -712,7 +729,20 @@ export default function DasborUjian() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTabModal("jadwal")}
+                  onClick={() => {
+                    if (!modeEdit) {
+                      if (!form.judul.trim()) {
+                        setErrorForm("Isi Judul Ujian terlebih dahulu pada langkah 1.");
+                        return;
+                      }
+                      if (tabModal === "umum") {
+                        setErrorForm("Lanjutkan ke langkah 2 (Aturan & Nilai) terlebih dahulu.");
+                        return;
+                      }
+                    }
+                    setErrorForm(null);
+                    setTabModal("jadwal");
+                  }}
                   className={`min-h-[36px] rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     tabModal === "jadwal"
                       ? "bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-xs"
@@ -1127,29 +1157,121 @@ export default function DasborUjian() {
               </div>
 
               {/* Sticky Footer Modal */}
-              <div className="shrink-0 flex items-center justify-end gap-3 px-5 sm:px-6 py-4 border-t border-slate-200/80 dark:border-white/[0.08] bg-slate-50/80 dark:bg-slate-900/90">
-                <button
-                  type="button"
-                  onClick={() => setBukaModal(false)}
-                  disabled={sedangSimpan}
-                  className="min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-2 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={sedangSimpan}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2 text-sm font-bold text-white shadow-md shadow-blue-600/25 transition-all hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 cursor-pointer"
-                >
-                  {sedangSimpan ? (
-                    <>
-                      <RefreshCw className="h-4 w-4 animate-spin" />
-                      <span>Menyimpan...</span>
-                    </>
-                  ) : (
-                    <span>{modeEdit ? "Simpan Perubahan" : "Buat Ujian"}</span>
-                  )}
-                </button>
+              <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-t border-slate-200/80 dark:border-white/[0.08] bg-slate-50/80 dark:bg-slate-900/90">
+                {!modeEdit ? (
+                  <>
+                    {tabModal === "umum" ? (
+                      <button
+                        type="button"
+                        onClick={() => setBukaModal(false)}
+                        className="min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-2 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                      >
+                        Batal
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setErrorForm(null);
+                          setTabModal(tabModal === "jadwal" ? "aturan" : "umum");
+                        }}
+                        disabled={sedangSimpan}
+                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                        <span>Kembali</span>
+                      </button>
+                    )}
+
+                    {tabModal === "umum" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!form.judul.trim()) {
+                            setErrorForm("Judul ujian wajib diisi.");
+                            return;
+                          }
+                          setErrorForm(null);
+                          setTabModal("aturan");
+                        }}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2 text-sm font-bold text-white shadow-md shadow-blue-600/25 transition-all hover:from-blue-500 hover:to-indigo-500 cursor-pointer"
+                      >
+                        <span>Lanjut: Aturan & Nilai</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    ) : tabModal === "aturan" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (
+                            form.jumlah_soal_tampil < 1 ||
+                            form.jumlah_soal_tampil > 200
+                          ) {
+                            setErrorForm("Jumlah soal tampil harus antara 1 hingga 200.");
+                            return;
+                          }
+                          if (form.nilai_kelulusan < 0 || form.nilai_kelulusan > 100) {
+                            setErrorForm("KKM kelulusan harus antara 0 hingga 100.");
+                            return;
+                          }
+                          if (form.timer_aktif && form.durasi_menit < 1) {
+                            setErrorForm("Durasi ujian minimal 1 menit.");
+                            return;
+                          }
+                          setErrorForm(null);
+                          setTabModal("jadwal");
+                        }}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2 text-sm font-bold text-white shadow-md shadow-blue-600/25 transition-all hover:from-blue-500 hover:to-indigo-500 cursor-pointer"
+                      >
+                        <span>Lanjut: Jadwal & Bahas</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={sedangSimpan}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2 text-sm font-bold text-white shadow-md shadow-emerald-600/25 transition-all hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 cursor-pointer"
+                      >
+                        {sedangSimpan ? (
+                          <>
+                            <RefreshCw className="h-4 w-4 animate-spin" />
+                            <span>Membuat & Membuka...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Buat Ujian & Buka Bank Soal</span>
+                            <ArrowRight className="h-4 w-4" />
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <div className="flex w-full items-center justify-end gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setBukaModal(false)}
+                      disabled={sedangSimpan}
+                      className="min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-2 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={sedangSimpan}
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2 text-sm font-bold text-white shadow-md shadow-blue-600/25 transition-all hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 cursor-pointer"
+                    >
+                      {sedangSimpan ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 animate-spin" />
+                          <span>Menyimpan...</span>
+                        </>
+                      ) : (
+                        <span>Simpan Perubahan</span>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
             </form>
           </div>
