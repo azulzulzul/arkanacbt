@@ -128,7 +128,7 @@ export default async function AdminDashboardPage() {
         "Pantau capaian peringkat prestasi peserta periode mingguan dan bulanan.",
       ikon: Trophy,
       kategori: "Prestasi",
-      warnaAksen: "bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/60",
+      warnaAksen: "bg-orange-50 text-orange-600 border-orange-200 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-800/60",
       tampil: adalahAdmin,
     },
     {
@@ -221,7 +221,10 @@ export default async function AdminDashboardPage() {
       {/* ============================================================== */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Metrik 1: Total Ujian */}
-        <div className="glass-card hover-lift group relative overflow-hidden rounded-2xl p-5 transition-all">
+        <div
+          style={{ animationDelay: "50ms" }}
+          className="animate-stagger glass-card hover:-translate-y-1 group relative overflow-hidden rounded-2xl p-5 transition-all duration-200"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Total Ujian
@@ -231,10 +234,10 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
               {totalUjian}
             </span>
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
+            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
               {totalTerbit} Aktif
             </span>
           </div>
@@ -244,7 +247,10 @@ export default async function AdminDashboardPage() {
         </div>
 
         {/* Metrik 2: Total Peserta */}
-        <div className="glass-card hover-lift group relative overflow-hidden rounded-2xl p-5 transition-all">
+        <div
+          style={{ animationDelay: "100ms" }}
+          className="animate-stagger glass-card hover:-translate-y-1 group relative overflow-hidden rounded-2xl p-5 transition-all duration-200"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Peserta Terdaftar
@@ -254,7 +260,7 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
               {totalPeserta}
             </span>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -267,7 +273,10 @@ export default async function AdminDashboardPage() {
         </div>
 
         {/* Metrik 3: Sesi Pengerjaan Selesai */}
-        <div className="glass-card hover-lift group relative overflow-hidden rounded-2xl p-5 transition-all">
+        <div
+          style={{ animationDelay: "150ms" }}
+          className="animate-stagger glass-card hover:-translate-y-1 group relative overflow-hidden rounded-2xl p-5 transition-all duration-200"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Sesi Selesai
@@ -277,7 +286,7 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
               {totalSelesai}
             </span>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -289,22 +298,25 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
 
-        {/* Metrik 4: Rasio Kelulusan */}
-        <div className="glass-card hover-lift group relative overflow-hidden rounded-2xl p-5 transition-all">
+        {/* Metrik 4: Rasio Kelulusan (Orange Aksen - Bebas Kuning) */}
+        <div
+          style={{ animationDelay: "200ms" }}
+          className="animate-stagger glass-card hover:-translate-y-1 group relative overflow-hidden rounded-2xl p-5 transition-all duration-200"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Tingkat Kelulusan
             </span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/60 transition-transform group-hover:scale-105">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-100 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-800/60 transition-transform group-hover:scale-105">
               <GraduationCap className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
               {totalSelesai > 0 ? `${rasioKelulusan}%` : "—"}
             </span>
             {totalSelesai > 0 && (
-              <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800/60">
+              <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800/60">
                 {totalLulusCount}/{totalSelesai} Lulus
               </span>
             )}
@@ -338,13 +350,14 @@ export default async function AdminDashboardPage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {kartuMenu.map((item) => {
+            {kartuMenu.map((item, idx) => {
               const Ikon = item.ikon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="glass-card hover-lift group relative flex flex-col justify-between rounded-2xl p-5 transition-all duration-200 hover:border-blue-400 dark:hover:border-blue-500"
+                  style={{ animationDelay: `${250 + idx * 50}ms` }}
+                  className="animate-stagger glass-card hover:-translate-y-1 group relative flex flex-col justify-between rounded-2xl p-5 transition-all duration-200 hover:border-blue-400 dark:hover:border-blue-500 shadow-sm"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -352,7 +365,7 @@ export default async function AdminDashboardPage() {
                         {item.kategori}
                       </span>
                       <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl border ${item.warnaAksen} transition-transform group-hover:scale-110`}
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl border ${item.warnaAksen} transition-transform group-hover:scale-110 shadow-xs`}
                       >
                         <Ikon className="h-5 w-5" />
                       </div>
@@ -379,10 +392,13 @@ export default async function AdminDashboardPage() {
         {/* KOLOM KANAN (1 Kolom): AKTIVITAS PENGERJAAN & STATUS SISTEM */}
         <div className="space-y-6">
           {/* Widget Aktivitas Pengerjaan Terbaru */}
-          <div className="glass-card rounded-2xl p-5">
+          <div
+            style={{ animationDelay: "300ms" }}
+            className="animate-stagger glass-card rounded-2xl p-5 shadow-sm"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-100 dark:border-blue-800/60">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-100 dark:border-blue-800/60 shadow-xs">
                   <Clock className="h-4 w-4" />
                 </div>
                 <div>
@@ -419,7 +435,7 @@ export default async function AdminDashboardPage() {
                   return (
                     <div
                       key={sesi.id}
-                      className="flex items-center justify-between rounded-xl bg-slate-50/70 dark:bg-slate-800/50 p-3 text-xs border border-slate-100 dark:border-slate-800"
+                      className="flex items-center justify-between rounded-xl bg-slate-50/70 dark:bg-slate-800/50 p-3 text-xs border border-slate-100 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
                     >
                       <div className="min-w-0 pr-2">
                         <p className="font-bold text-slate-900 dark:text-white truncate">
@@ -465,9 +481,12 @@ export default async function AdminDashboardPage() {
           </div>
 
           {/* Widget Status Integritas & Fitur */}
-          <div className="glass-card rounded-2xl p-5 space-y-4">
+          <div
+            style={{ animationDelay: "350ms" }}
+            className="animate-stagger glass-card rounded-2xl p-5 space-y-4 shadow-sm"
+          >
             <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800/60">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800/60 shadow-xs">
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <div>
