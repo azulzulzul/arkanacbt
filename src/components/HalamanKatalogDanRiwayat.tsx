@@ -436,7 +436,7 @@ export default function HalamanKatalogDanRiwayat({
                   <div
                     key={ujian.id}
                     style={{ animationDelay: `${index * 40}ms` }}
-                    className="animate-stagger glass-card shadow-kartu-bawah relative rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 hover:border-blue-400/70 dark:hover:border-blue-500/50 transition-all duration-200 group"
+                    className="animate-stagger glass-card-katalog shadow-kartu-bawah relative rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 hover:border-blue-400/70 dark:hover:border-blue-500/50 transition-all duration-200 group"
                   >
                     {/* Efek cahaya lembut sisi kiri di dalam kartu (tanpa meluber keluar) */}
                     <div
@@ -661,7 +661,7 @@ export default function HalamanKatalogDanRiwayat({
                   <div
                     key={item.id}
                     style={{ animationDelay: `${index * 40}ms` }}
-                    className="animate-stagger glass-card shadow-kartu-bawah relative hover:-translate-y-0.5 rounded-2xl p-3.5 sm:p-4 transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 group"
+                    className="animate-stagger glass-card-katalog shadow-kartu-bawah relative hover:-translate-y-0.5 rounded-2xl p-3.5 sm:p-4 transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 group"
                   >
                     {/* Efek cahaya lembut sisi kiri di dalam kartu */}
                     <div
