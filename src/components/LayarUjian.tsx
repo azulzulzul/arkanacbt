@@ -15,6 +15,8 @@ import {
   Grid,
   X,
   Volume2,
+  Loader2,
+  ArrowLeft,
 } from "lucide-react";
 import type {
   PercobaanUjian,
@@ -511,7 +513,7 @@ export default function LayarUjian({
       {/* ==================================================================== *
        *  KONTEN UTAMA SOAL & PILIHAN JAWABAN (Mobile-First)                  *
        * ==================================================================== */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-5">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-3 sm:px-6 pt-4 sm:pt-8 pb-28 sm:pb-32 space-y-4 sm:space-y-5">
         {soalAktif ? (
           <div
             key={soalAktif.id}
@@ -640,9 +642,9 @@ export default function LayarUjian({
       </main>
 
       {/* ==================================================================== *
-       *  BAR BAWAH (Navigasi Sebelumnya & Selanjutnya)                       *
+       *  BAR BAWAH (Navigasi Sebelumnya & Selanjutnya - Mepet Bawah Viewport)*
        * ==================================================================== */}
-      <footer className="sticky bottom-0 z-40 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md px-3 sm:px-4 py-2.5 sm:py-3.5 shadow-xl">
+      <footer className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3.5 shadow-2xl">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
@@ -858,22 +860,33 @@ export default function LayarUjian({
               </p>
             )}
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row items-center justify-center gap-3 pt-3 w-full">
               <button
                 type="button"
                 onClick={() => setModalKumpul(false)}
                 disabled={sedangKumpul}
-                className="tombol-sekunder !min-h-[44px] !text-sm"
+                className="tombol-sekunder w-full sm:w-auto !min-h-[44px] !px-5 !text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                Cek Kembali
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+                <span>Cek Kembali</span>
               </button>
               <button
                 type="button"
                 onClick={() => tanganiKumpulUjian("selesai")}
                 disabled={sedangKumpul}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#16a34a] px-5 py-2 text-sm font-semibold text-white hover:bg-[#15803d] disabled:opacity-60 shadow-md"
+                className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] px-6 py-2.5 text-sm font-bold text-white shadow-md disabled:opacity-60 cursor-pointer active:scale-95 transition-all"
               >
-                {sedangKumpul ? "Mengumpulkan..." : "Ya, Kumpulkan Ujian"}
+                {sedangKumpul ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                    <span>Mengumpulkan...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4 shrink-0" />
+                    <span>Ya, Kumpulkan Ujian</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
