@@ -338,14 +338,6 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
               <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>Impor Excel / CSV</span>
             </button>
-            <button
-              type="button"
-              onClick={bukaTambahSoal}
-              className="tombol-utama !min-h-[46px] !text-sm flex-shrink-0 shadow-md shadow-blue-500/20"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Tambah Soal Baru</span>
-            </button>
           </div>
         </div>
       )}
@@ -498,14 +490,24 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
               : "Tidak ada soal yang sesuai dengan pencarian atau filter"}
           </p>
           {daftarSoal.length === 0 && (
-            <button
-              type="button"
-              onClick={bukaTambahSoal}
-              className="tombol-utama !min-h-[44px] !text-sm mx-auto shadow-md shadow-blue-500/20"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Tambah Soal Pertama</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={bukaTambahSoal}
+                className="tombol-utama !min-h-[44px] !text-sm shadow-md shadow-blue-500/20"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Tulis Soal</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalImporTerbuka(true)}
+                className="tombol-sekunder !min-h-[44px] !text-sm flex items-center gap-2 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
+              >
+                <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span>Impor Excel / CSV</span>
+              </button>
+            </div>
           )}
         </div>
       ) : (
@@ -585,6 +587,17 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
               </div>
             );
           })}
+
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={bukaTambahSoal}
+              className="tombol-utama w-full sm:w-auto !min-h-[46px] !text-sm shadow-md shadow-blue-500/20"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Tulis Soal</span>
+            </button>
+          </div>
         </div>
       )}
 
