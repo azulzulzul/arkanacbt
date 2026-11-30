@@ -533,36 +533,36 @@ export default function HalamanKatalogDanRiwayat({
       {/* 5. KONTEN TAB 2: RIWAYAT SAYA (DIPINDAHKAN DARI PROFIL)        */}
       {/* ============================================================== */}
       {tabAktif === "riwayat" && (
-        <section className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <History className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                Riwayat Pengerjaan Ulangan
+        <section className="space-y-3">
+          <div className="flex items-start justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-2.5">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <History className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-blue-600 dark:text-blue-400" />
+                <span className="truncate">Riwayat Pengerjaan Ulangan</span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Daftar lengkap sesi ulangan yang telah Anda selesaikan beserta skor dan pembahasannya
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+                Sesi ulangan yang telah diselesaikan beserta skor dan pembahasannya
               </p>
             </div>
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700/80 w-fit">
-              {daftarRiwayat.length} Sesi Tercatat
+            <span className="shrink-0 text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700/80">
+              {daftarRiwayat.length} Sesi
             </span>
           </div>
 
           {daftarRiwayat.length === 0 ? (
-            <div className="glass-card rounded-3xl p-12 text-center space-y-4">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
-                <History className="h-8 w-8" />
+            <div className="glass-card rounded-3xl p-8 sm:p-12 text-center space-y-4">
+              <div className="mx-auto flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+                <History className="h-7 w-7 sm:h-8 sm:w-8" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   Belum Ada Riwayat Pengerjaan
                 </h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                   Seluruh riwayat pengerjaan, skor perolehan, dan audit jawaban Anda akan tercatat di sini setelah menyelesaikan ulangan.
                 </p>
               </div>
-              <div className="pt-2">
+              <div className="pt-1">
                 <button
                   type="button"
                   onClick={() => setTabAktif("katalog")}
@@ -574,7 +574,7 @@ export default function HalamanKatalogDanRiwayat({
               </div>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {daftarRiwayat.map((item, index) => {
                 const infoGrade = dapatkanInfoGrade(item.grade);
                 const adalahDianulir = item.status === "dianulir";
@@ -582,58 +582,56 @@ export default function HalamanKatalogDanRiwayat({
                 return (
                   <div
                     key={item.id}
-                    style={{ animationDelay: `${index * 50}ms` }}
-                    className="animate-stagger glass-card hover:-translate-y-1 rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm border border-slate-200/80 dark:border-slate-800"
+                    style={{ animationDelay: `${index * 40}ms` }}
+                    className="animate-stagger glass-card hover:-translate-y-0.5 rounded-2xl p-3.5 sm:p-4 transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 shadow-sm border border-slate-200/80 dark:border-slate-800"
                   >
-                    <div className="space-y-2 min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 md:justify-start">
+                        <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
                           {item.judul_ujian}
                         </h4>
 
                         {adalahDianulir ? (
-                          <span className="rounded-full bg-rose-50 dark:bg-rose-950/60 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
+                          <span className="shrink-0 rounded-full bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
                             Dianulir
                           </span>
                         ) : item.lulus ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                            <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                             Lulus KKM
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/60 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
-                            <XCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                          <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
+                            <XCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
                             Belum Lulus
                           </span>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                           {formatTanggalIndo(item.waktu_selesai || item.waktu_mulai)}
                         </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                          Durasi: {formatDurasi(item.durasi_detik)}
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
+                          {formatDurasi(item.durasi_detik)}
                         </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                          Benar: {item.jumlah_benar}/{item.total_soal} soal
+                        <span className="inline-flex items-center gap-1">
+                          <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                          {item.jumlah_benar}/{item.total_soal} benar
                         </span>
                       </div>
                     </div>
 
                     {/* Nilai & Tombol Pembahasan / Hasil */}
-                    <div className="flex items-center justify-between md:justify-end gap-5 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800/80">
-                      <div className="text-left md:text-right">
-                        <div className="text-2xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
+                    <div className="flex items-center justify-between md:justify-end gap-4 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800/80">
+                      <div className="flex items-baseline gap-2 md:block md:text-right">
+                        <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight leading-none">
                           {Math.round(Number(item.nilai || 0))}
                         </div>
                         {infoGrade.grade && (
-                          <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-arabic-amiri">
+                          <div className="text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 font-arabic-amiri">
                             {infoGrade.arab} ({infoGrade.label})
                           </div>
                         )}
@@ -642,7 +640,7 @@ export default function HalamanKatalogDanRiwayat({
                       <Link
                         href={`/ujian/${item.ujian_id}/hasil?percobaan_id=${item.id}`}
                         prefetch={true}
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-xs"
+                        className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-xs"
                       >
                         <span>Pembahasan</span>
                         <ArrowRight className="h-3.5 w-3.5" />

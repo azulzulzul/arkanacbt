@@ -111,46 +111,47 @@ export default function LeaderboardPublik({
   return (
     <div className="space-y-6">
       {/* ==================================================================== *
-       *  FILTER & PENGATURAN TAMPILAN (Mobile-First >= 48px)                 *
+       *  FILTER & PENGATURAN TAMPILAN (Compact Mobile-First >= 44px)          *
        * ==================================================================== */}
-      <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl border border-slate-200/80 dark:border-slate-800">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 shadow-xl border border-slate-200/80 dark:border-slate-800">
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           {/* Tab Periode Mingguan vs Bulanan */}
-          <div className="flex rounded-2xl bg-slate-100 dark:bg-slate-800/80 p-1.5 min-h-[48px] border border-slate-200 dark:border-slate-700">
+          <div className="flex rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-slate-800/80 p-1 min-h-[44px] border border-slate-200 dark:border-slate-700">
             <button
               type="button"
               onClick={() => setPeriode("mingguan")}
-              className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold transition-all min-h-[40px] flex items-center justify-center gap-1.5 ${
+              className={`flex-1 rounded-lg sm:rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold transition-all min-h-[36px] flex items-center justify-center gap-1.5 ${
                 periode === "mingguan"
                   ? "bg-[#2563eb] text-white shadow-md shadow-blue-500/20"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <Calendar className="h-4 w-4" />
+              <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>Minggu Ini</span>
             </button>
             <button
               type="button"
               onClick={() => setPeriode("bulanan")}
-              className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold transition-all min-h-[40px] flex items-center justify-center gap-1.5 ${
+              className={`flex-1 rounded-lg sm:rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold transition-all min-h-[36px] flex items-center justify-center gap-1.5 ${
                 periode === "bulanan"
                   ? "bg-[#2563eb] text-white shadow-md shadow-blue-500/20"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <Calendar className="h-4 w-4" />
+              <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>Bulan Ini</span>
             </button>
           </div>
 
-          {/* Filter Dropdown Ujian & Mode Nilai */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Filter Dropdown Ujian & Mode Nilai (2 kolom sejajar di mobile) */}
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3">
             {/* Filter Ujian */}
-            <div className="flex-1 sm:w-64">
+            <div className="min-w-0 sm:w-60">
               <select
                 value={ujianId}
                 onChange={(e) => setUjianId(e.target.value)}
-                className="w-full min-h-[48px] rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                aria-label="Filter Ujian"
+                className="w-full min-h-[44px] rounded-xl sm:rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20 truncate"
               >
                 <option value="semua">Semua Ujian</option>
                 {daftarUjian.map((u) => (
@@ -162,43 +163,46 @@ export default function LeaderboardPublik({
             </div>
 
             {/* Mode Nilai */}
-            <div className="flex-1 sm:w-56">
+            <div className="min-w-0 sm:w-48">
               <select
                 value={modeNilai}
                 onChange={(e) =>
                   setModeNilai(e.target.value as "terbaru" | "rata_rata")
                 }
-                className="w-full min-h-[48px] rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                aria-label="Mode Nilai"
+                className="w-full min-h-[44px] rounded-xl sm:rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20 truncate"
               >
                 <option value="terbaru">Nilai Terakhir</option>
                 <option value="rata_rata">Nilai Rata-rata</option>
               </select>
             </div>
-
-            {/* Tombol Muat Ulang */}
-            <button
-              type="button"
-              onClick={muatData}
-              disabled={sedangMuat}
-              className="tombol-sekunder !min-h-[48px] !px-3.5 !rounded-2xl"
-              title="Segarkan Papan Peringkat"
-            >
-              <RefreshCw className={`h-4 w-4 ${sedangMuat ? "animate-spin" : ""}`} />
-              <span className="sm:hidden">Segarkan</span>
-            </button>
           </div>
         </div>
 
-        {/* Bar Pencarian Nama Peserta */}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={kataKunci}
-            onChange={(e) => setKataKunci(e.target.value)}
-            placeholder="Cari nama peserta..."
-            className="w-full min-h-[48px] rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-2.5 pl-10 pr-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-          />
+        {/* Bar Pencarian Nama Peserta + Tombol Segarkan sejajar */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={kataKunci}
+              onChange={(e) => setKataKunci(e.target.value)}
+              placeholder="Cari nama peserta..."
+              className="w-full min-h-[44px] rounded-xl sm:rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-9 pr-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={muatData}
+            disabled={sedangMuat}
+            aria-label="Segarkan Papan Peringkat"
+            title="Segarkan Papan Peringkat"
+            className="tombol-sekunder shrink-0 !min-h-[44px] !min-w-[44px] !px-3 !rounded-xl sm:!rounded-2xl"
+          >
+            <RefreshCw className={`h-4 w-4 ${sedangMuat ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline text-sm">Segarkan</span>
+          </button>
         </div>
       </div>
 
