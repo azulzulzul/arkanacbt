@@ -263,6 +263,17 @@ export default async function HasilUjianPage({
             </Link>
 
             <div className="flex items-center gap-2">
+              {adalahLulus && (
+                <a
+                  href={`/api/sertifikat/unduh?percobaan_id=${percobaan.id}&format=pdf`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#16a34a] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#15803d] transition-colors"
+                >
+                  <Award className="h-4 w-4" />
+                  <span>Unduh Sertifikat</span>
+                </a>
+              )}
               {bolehUlang && ujian.status === "terbit" && (
                 <Link
                   href={`/ujian/${ujian.id}/persiapan`}

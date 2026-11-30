@@ -203,3 +203,57 @@ export interface SoalSiswa {
     gambar_url: string | null;
   }>;
 }
+
+export type JenisElemenSertifikat = "teks" | "qr_code";
+
+export interface ElemenTemplateSertifikat {
+  id: string;
+  jenis: JenisElemenSertifikat;
+  placeholder: string;
+  teks_kustom?: string;
+  x_persen: number;
+  y_persen: number;
+  lebar_persen: number;
+  tinggi_persen?: number;
+  font_family: string;
+  font_size_pt: number;
+  font_weight: "normal" | "bold" | "600" | "700" | "800";
+  font_style: "normal" | "italic";
+  warna: string;
+  text_align: "left" | "center" | "right" | "justify";
+  word_wrap: boolean;
+  ukuran_qr?: number;
+}
+
+export interface TemplateSertifikat {
+  id: string;
+  nama: string;
+  adalah_bawaan: boolean;
+  aktif: boolean;
+  latar_path: string | null;
+  lebar_asli: number;
+  tinggi_asli: number;
+  elemen_json: ElemenTemplateSertifikat[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Sertifikat {
+  id: string;
+  kode_verifikasi: string;
+  percobaan_id: string;
+  peserta_id: string;
+  ujian_id: string;
+  template_id: string | null;
+  snapshot_data_json: {
+    nama_peserta: string;
+    judul_ujian: string;
+    nilai: number;
+    tanggal_lulus: string;
+    kode_verifikasi: string;
+    penyelenggara: string;
+  };
+  snapshot_template_json: TemplateSertifikat;
+  status: "valid" | "dibatalkan";
+  terbit_pada: string;
+}
