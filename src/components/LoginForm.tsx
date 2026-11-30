@@ -142,13 +142,43 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
   }
 
   return (
-    <div className="w-full max-w-[960px] rounded-3xl bg-white dark:bg-slate-900 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.8)] border border-white/80 dark:border-slate-800 overflow-hidden grid md:grid-cols-2">
+    <div className="relative flex-1 md:flex-none flex flex-col w-full md:max-w-[960px] md:rounded-3xl md:bg-white md:dark:bg-slate-900 md:shadow-[0_24px_64px_-16px_rgba(15,23,42,0.18)] md:dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.8)] md:border md:border-white/80 md:dark:border-slate-800 md:overflow-hidden md:grid md:grid-cols-2">
       {/* ============================================================ */}
-      {/* PANEL KIRI: FORM MASUK / DAFTAR / LUPA SANDI                 */}
+      {/* HEADER MOBILE KHUSUS (< md): Sapaan + Orb di Balik Frosted   */}
       {/* ============================================================ */}
-      <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-10 bg-white dark:bg-slate-900">
-        {/* Bar Atas: Logo Titik & Tombol Ganti Mode */}
-        <div className="flex items-center justify-between gap-3">
+      <div className="relative md:hidden pt-10 pb-20 px-7 overflow-hidden">
+        <div className="relative z-10 flex items-start justify-between">
+          <div>
+            <p className="text-lg font-medium text-slate-600 dark:text-slate-300 leading-snug">
+              Selamat Datang di
+            </p>
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
+              {namaSitus}
+            </h2>
+          </div>
+          <Link
+            href="/"
+            aria-label="Beranda"
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 backdrop-blur-md"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            <span>Beranda</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Lingkaran Orb Mobile: separuh atas tampak tajam, separuh bawah ter-blur di balik sheet */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none md:hidden absolute top-[116px] left-1/2 -translate-x-1/2 z-0 h-36 w-36 rounded-full bg-gradient-to-br from-[#2563eb] via-[#4f46e5] to-[#1d4ed8] shadow-[0_0_50px_rgba(59,130,246,0.45)]"
+      />
+
+      {/* ============================================================ */}
+      {/* PANEL KIRI (DESKTOP) / FROSTED GLASS SHEET (MOBILE)          */}
+      {/* ============================================================ */}
+      <div className="relative z-10 flex-1 flex flex-col justify-between rounded-t-[2.25rem] md:rounded-none border-t border-white/80 dark:border-white/15 md:border-t-0 bg-white/60 dark:bg-slate-900/60 md:bg-white md:dark:bg-slate-900 backdrop-blur-2xl md:backdrop-blur-none shadow-[0_-12px_40px_-10px_rgba(37,99,235,0.12)] dark:shadow-[0_-12px_40px_-10px_rgba(0,0,0,0.6)] md:shadow-none px-6 pt-8 pb-7 sm:p-8 lg:p-10">
+        {/* Bar Atas (Desktop saja): Logo Titik & Tombol Ganti Mode */}
+        <div className="hidden md:flex items-center justify-between gap-3">
           <Link
             href="/"
             aria-label="Beranda"
@@ -176,20 +206,20 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
         </div>
 
         {/* Konten Tengah Form */}
-        <div className="my-auto py-6 sm:py-8 w-full max-w-[340px] mx-auto">
-          {/* Ikon Profil Lingkaran */}
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-b from-slate-100 to-white dark:from-slate-800 dark:to-slate-900 border border-slate-200/80 dark:border-slate-700 shadow-xs">
+        <div className="my-auto py-2 md:py-8 w-full max-w-[340px] mx-auto">
+          {/* Ikon Profil Lingkaran (Desktop saja; di Mobile sudah ada Orb Frosted) */}
+          <div className="hidden md:flex mx-auto mb-4 h-14 w-14 items-center justify-center rounded-full bg-gradient-to-b from-slate-100 to-white dark:from-slate-800 dark:to-slate-900 border border-slate-200/80 dark:border-slate-700 shadow-xs">
             <User className="h-5 w-5 text-slate-600 dark:text-slate-300" />
           </div>
 
-          <div className="text-center mb-6">
+          <div className="text-left md:text-center mb-6">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {mode === "masuk" && "Masuk ke Akun Anda"}
-              {mode === "daftar" && "Daftar Akun Peserta"}
+              {mode === "masuk" && "Masuk"}
+              {mode === "daftar" && "Daftar Akun"}
               {mode === "lupa" && "Lupa Kata Sandi"}
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              {mode === "masuk" && "Masukkan detail akun Anda untuk masuk."}
+              {mode === "masuk" && "Masukkan detail akun Anda untuk melanjutkan."}
               {mode === "daftar" && "Buat akun baru untuk mengikuti ujian."}
               {mode === "lupa" && "Masukkan email untuk tautan pemulihan."}
             </p>
@@ -382,8 +412,24 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
           </form>
         </div>
 
-        {/* Bar Bawah: Hak Cipta & Kembali ke Beranda */}
-        <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 pt-2">
+        {/* Bar Bawah Mobile: Ganti Mode Masuk / Daftar (seperti gambar referensi) */}
+        <div className="md:hidden text-center pt-5 text-xs text-slate-500 dark:text-slate-400">
+          {mode === "masuk" ? "Belum punya akun?" : "Sudah punya akun?"}{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === "masuk" ? "daftar" : "masuk");
+              setPesanError(null);
+              setPesanSukses(null);
+            }}
+            className="font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+          >
+            {mode === "masuk" ? "Daftar" : "Masuk"}
+          </button>
+        </div>
+
+        {/* Bar Bawah Desktop: Hak Cipta & Kembali ke Beranda */}
+        <div className="hidden md:flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 pt-2">
           <span>© {new Date().getFullYear()} {namaSitus}</span>
           <Link
             href="/"
@@ -435,7 +481,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
         </div>
 
         {/* Bagian Bawah: 2 Kolom Informasi dengan Efek Frosted Blur */}
-        <div className="relative z-10 -mx-8 lg:-mx-10 -mb-8 lg:-mb-10 px-8 lg:px-10 py-6 bg-indigo-950/30 backdrop-blur-xl border-t border-white/15 grid grid-cols-2 gap-5">
+        <div className="relative z-10 -mx-8 lg:-mx-10 -mb-8 lg:-mb-10 px-8 lg:px-10 py-6 bg-indigo-950/25 backdrop-blur-md border-t border-white/15 grid grid-cols-2 gap-5">
           <div>
             <p className="text-xs font-bold text-white">Akses Peserta</p>
             <p className="mt-1 text-xs text-indigo-100/80 leading-relaxed">
