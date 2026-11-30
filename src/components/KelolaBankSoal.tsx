@@ -13,8 +13,10 @@ import {
   Tag,
   X,
   RefreshCw,
+  FileSpreadsheet,
 } from "lucide-react";
 import EditorSoal, { type DataSoal } from "@/components/EditorSoal";
+import ModalImporSoal from "@/components/ModalImporSoal";
 import type { Soal, StatusSoal, Ujian } from "@/types/database";
 
 const LABEL_STATUS_SOAL: Record<StatusSoal, { teks: string; kelas: string }> = {
@@ -69,6 +71,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
   const [kataKunci, setKataKunci] = useState("");
   const [filterKategori, setFilterKategori] = useState("semua");
   const [filterStatus, setFilterStatus] = useState("semua");
+  const [modalImporTerbuka, setModalImporTerbuka] = useState(false);
 
   // Editor state
   const [editorTerbuka, setEditorTerbuka] = useState(false);
@@ -326,14 +329,24 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={bukaTambahSoal}
-            className="tombol-utama !min-h-[46px] !text-sm flex-shrink-0"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Tambah Soal Baru</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setModalImporTerbuka(true)}
+              className="tombol-sekunder !min-h-[46px] !text-sm flex-shrink-0 flex items-center gap-2 border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d] hover:bg-[#dcfce7]"
+            >
+              <FileSpreadsheet className="h-4 w-4 text-[#15803d]" />
+              <span>Impor Excel / CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={bukaTambahSoal}
+              className="tombol-utama !min-h-[46px] !text-sm flex-shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Tambah Soal Baru</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -617,6 +630,17 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
           </div>
         </div>
       )}
+      {/* Modal Impor Excel / CSV */}
+      <ModalImporSoal
+        ujianId={ujianId}
+        namaUjian={infoUjian?.judul || "Ujian"}
+        terbuka={modalImporTerbuka}
+        onTutup={() => setModalImporTerbuka(false)}
+        onSelesai={() => {
+          muatData();
+          setPesanSukses("Impor soal massal berhasil disimpan.");
+        }}
+      />
     </div>
   );
 }
