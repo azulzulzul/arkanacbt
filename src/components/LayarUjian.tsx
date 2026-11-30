@@ -51,8 +51,7 @@ export default function LayarUjian({
     jawabanAwal
   );
 
-  // State Micro-Animation & Transisi Soal (Gemini Neon Spec)
-  const [arahTransisi, setArahTransisi] = useState<"maju" | "mundur">("maju");
+  // State Micro-Animation & Transisi Soal (Arkana 2026 Spec: Blur-In & Stagger Opsi)
   const [faseTransisi, setFaseTransisi] = useState<"idle" | "exiting" | "entering">("idle");
 
   const gantiKeSoal = useCallback(
@@ -66,17 +65,17 @@ export default function LayarUjian({
         return;
       }
 
-      const arah = targetIndeks > indeksAktif ? "maju" : "mundur";
-      setArahTransisi(arah);
+      // 1. Fase Keluar: seluruh soal & jawaban ngeblur dan transparan
       setFaseTransisi("exiting");
 
+      // 2. Ganti indeks soal setelah animasi keluar selesai (220ms)
       setTimeout(() => {
         setIndeksAktif(targetIndeks);
         setFaseTransisi("entering");
         setTimeout(() => {
           setFaseTransisi("idle");
-        }, 320);
-      }, 180);
+        }, 360);
+      }, 220);
     },
     [daftarSoal.length, faseTransisi, indeksAktif]
   );
@@ -436,46 +435,48 @@ export default function LayarUjian({
       </div>
 
       {/* ==================================================================== *
-       *  BAR ATAS (Sticky Header Ujian)                                      *
+       *  BAR ATAS (Sticky Header Ujian - Bersih & Fokus Ujian)               *
        * ==================================================================== */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 py-3 shadow-sm">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md px-3 sm:px-4 py-2.5 sm:py-3 shadow-xs">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 sm:gap-3">
           {/* Judul & Nomor Soal */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerNavigasi(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-400 dark:hover:border-blue-500"
-              title="Daftar Soal"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-400 dark:hover:border-blue-500 transition-all shrink-0 cursor-pointer"
+              title="Buka Daftar Nomor Soal"
             >
-              <Grid className="h-4 w-4 text-[#2563eb] dark:text-blue-400" />
+              <Grid className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               <span className="hidden sm:inline">Daftar Soal</span>
-              <span className="sm:hidden font-bold">#{indeksAktif + 1}</span>
+              <span className="font-black text-blue-600 dark:text-blue-400">
+                #{indeksAktif + 1}<span className="text-slate-400 font-normal">/{daftarSoal.length}</span>
+              </span>
             </button>
 
-            <div className="min-w-0 hidden sm:block">
-              <h1 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+            <div className="min-w-0 hidden md:block">
+              <h1 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                 {ujian.judul}
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Soal {indeksAktif + 1} dari {daftarSoal.length}
               </p>
             </div>
           </div>
 
           {/* Timer & Pelanggaran */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
             {/* Indikator Pelanggaran */}
             <div
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold border ${
+              className={`inline-flex min-h-[40px] items-center gap-1 sm:gap-1.5 rounded-xl px-2 sm:px-2.5 py-1 text-xs font-bold border transition-colors ${
                 jumlahPelanggaran > 0
-                  ? "border-[#fdba74] bg-[#fff7ed] text-[#ea580c] dark:bg-orange-950/40 dark:border-orange-800/60 dark:text-orange-400"
-                  : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400"
+                  ? "border-orange-300 bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:border-orange-800/80 dark:text-orange-400"
+                  : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400"
               }`}
               title="Indikator Pelanggaran Anti-Curang"
             >
-              <ShieldAlert className="h-4 w-4" />
-              <span>
+              <ShieldAlert className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400 shrink-0" />
+              <span className="tabular-nums">
                 {jumlahPelanggaran}/{ujian.batas_pelanggaran || 3}
               </span>
             </div>
@@ -483,13 +484,13 @@ export default function LayarUjian({
             {/* Timer */}
             {ujian.timer_aktif && (
               <div
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-bold border ${
+                className={`inline-flex min-h-[40px] items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-bold border tabular-nums ${
                   detikTersisa < 300
                     ? "border-red-300 bg-red-50 text-red-600 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-400 animate-pulse"
                     : "border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-400"
                 }`}
               >
-                <Clock className="h-4 w-4" />
+                <Clock className="h-3.5 w-3.5 shrink-0" />
                 <span>{formatWaktu(detikTersisa)}</span>
               </div>
             )}
@@ -498,10 +499,10 @@ export default function LayarUjian({
             <button
               type="button"
               onClick={() => setModalKumpul(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#16a34a] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#15803d]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-95 cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" />
-              <span>Kumpulkan</span>
+              <span className="hidden xs:inline sm:inline">Kumpulkan</span>
             </button>
           </div>
         </div>
@@ -510,26 +511,18 @@ export default function LayarUjian({
       {/* ==================================================================== *
        *  KONTEN UTAMA SOAL & PILIHAN JAWABAN (Mobile-First)                  *
        * ==================================================================== */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-5 sm:py-8 space-y-5">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-5">
         {soalAktif ? (
           <div
             key={soalAktif.id}
             className={`space-y-4 will-change-transform ${
-              faseTransisi === "exiting"
-                ? arahTransisi === "maju"
-                  ? "animate-q-out-next pointer-events-none"
-                  : "animate-q-out-prev pointer-events-none"
-                : faseTransisi === "entering"
-                  ? arahTransisi === "maju"
-                    ? "animate-q-in-next"
-                    : "animate-q-in-prev"
-                  : ""
+              faseTransisi === "exiting" ? "animate-soal-out" : ""
             }`}
           >
-            {/* Kartu Pertanyaan */}
-            <div className="glass-card rounded-3xl p-5 sm:p-8 space-y-5 shadow-xl">
+            {/* Kartu Pertanyaan: Meluncur dari atas ke bawah, blur transparan -> solid */}
+            <div className="glass-card rounded-3xl p-4 sm:p-7 space-y-4 shadow-xl border border-slate-200/80 dark:border-slate-800 animate-soal-in">
               <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                <span className="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
                   Nomor Soal {indeksAktif + 1}
                 </span>
 
@@ -537,7 +530,7 @@ export default function LayarUjian({
                 <button
                   type="button"
                   onClick={toggleRaguRagu}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all active:scale-95 ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer ${
                     jawabanAktif?.ragu_ragu
                       ? "border-[#ea580c] bg-[#ea580c] text-white shadow-sm ring-2 ring-orange-500/30"
                       : "border-orange-300 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 text-[#ea580c] dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-950/60"
@@ -553,7 +546,7 @@ export default function LayarUjian({
               {/* Teks Soal */}
               <div
                 dir={soalAktif.pertanyaan_dir}
-                className={`konten-soal text-base sm:text-lg leading-relaxed text-slate-900 dark:text-white ${
+                className={`konten-soal text-sm sm:text-base md:text-lg leading-relaxed text-slate-900 dark:text-white font-medium ${
                   soalAktif.pertanyaan_dir === "rtl"
                     ? "font-[Amiri] text-xl sm:text-2xl"
                     : ""
@@ -567,15 +560,15 @@ export default function LayarUjian({
                   <img
                     src={soalAktif.gambar_soal_url}
                     alt="Lampiran Soal"
-                    className="max-h-80 rounded-2xl object-contain border border-slate-200 dark:border-slate-800 shadow-sm"
+                    className="max-h-80 w-auto rounded-2xl object-contain border border-slate-200 dark:border-slate-800 shadow-sm"
                   />
                 </div>
               )}
             </div>
 
-            {/* Kartu Pilihan Jawaban A, B, C, D */}
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
+            {/* Kartu Pilihan Jawaban A, B, C, D: Meluncur naik bertahap satu demi satu */}
+            <div className="space-y-2.5 sm:space-y-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
                 Pilih salah satu jawaban:
               </p>
 
@@ -586,26 +579,26 @@ export default function LayarUjian({
                     key={`${soalAktif.id}-${opsi.label}`}
                     type="button"
                     onClick={() => pilihJawaban(opsi.label)}
-                    style={{ animationDelay: `${idx * 60}ms` }}
+                    style={{ animationDelay: `${idx * 65}ms` }}
                     className={`
-                      w-full text-left rounded-2xl border-2 p-4 sm:p-5
-                      min-h-[56px] flex items-start gap-4 cursor-pointer
-                      glass-option-2026 animate-option-reveal active:scale-[0.985] transition-all
+                      w-full text-left rounded-2xl border-2 p-3.5 sm:p-5
+                      min-h-[54px] flex items-start gap-3 sm:gap-4 cursor-pointer
+                      glass-option-2026 animate-opsi-stagger active:scale-[0.985] transition-all group
                       ${
                         terpilih
-                          ? "border-blue-600 dark:border-blue-500 bg-blue-50/90 dark:bg-blue-950/70 text-blue-950 dark:text-blue-100 ring-2 ring-blue-500/30 scale-[1.01] shadow-md"
-                          : "border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-slate-800/90"
+                          ? "border-blue-600 dark:border-blue-500 bg-blue-50/95 dark:bg-blue-950/80 text-blue-950 dark:text-blue-50 ring-2 ring-blue-500/30 scale-[1.008] shadow-md shadow-blue-500/10"
+                          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/80"
                       }
                     `}
                   >
                     {/* Badge Bulatan Huruf */}
                     <span
                       className={`
-                        flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black mt-0.5 transition-transform
+                        flex-shrink-0 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-xs sm:text-sm font-black mt-0.5 transition-transform
                         ${
                           terpilih
-                            ? "bg-blue-600 text-white shadow-md shadow-blue-500/30 scale-105"
-                            : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/80 dark:border-slate-700"
+                            ? "bg-blue-600 text-white shadow-md shadow-blue-600/30 scale-105"
+                            : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/80 dark:border-slate-700 group-hover:border-blue-400 dark:group-hover:border-blue-500"
                         }
                       `}
                     >
@@ -613,11 +606,11 @@ export default function LayarUjian({
                     </span>
 
                     {/* Isi Teks Jawaban */}
-                    <div className="flex-1 min-w-0 pt-0.5">
+                    <div className="flex-1 min-w-0 pt-0.5 text-inherit">
                       <div
                         dir={opsi.dir}
-                        className={`text-base sm:text-lg leading-relaxed ${
-                          opsi.dir === "rtl" ? "font-[Amiri] text-xl" : ""
+                        className={`text-sm sm:text-base leading-relaxed text-inherit font-medium ${
+                          opsi.dir === "rtl" ? "font-[Amiri] text-lg sm:text-xl" : ""
                         }`}
                         dangerouslySetInnerHTML={{
                           __html: opsi.html || `<span class="text-slate-400">Pilihan ${opsi.label}</span>`,
@@ -649,24 +642,23 @@ export default function LayarUjian({
       {/* ==================================================================== *
        *  BAR BAWAH (Navigasi Sebelumnya & Selanjutnya)                       *
        * ==================================================================== */}
-      <footer className="sticky bottom-0 z-40 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 py-3.5 shadow-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+      <footer className="sticky bottom-0 z-40 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md px-3 sm:px-4 py-2.5 sm:py-3.5 shadow-xl">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => gantiKeSoal(indeksAktif - 1)}
             disabled={indeksAktif === 0 || faseTransisi === "exiting"}
-            className="tombol-sekunder !min-h-[44px] !text-xs sm:!text-sm disabled:opacity-40"
+            className="tombol-sekunder !min-h-[42px] sm:!min-h-[44px] !px-3 sm:!px-4 !text-xs sm:!text-sm disabled:opacity-40 cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Sebelumnya</span>
+            <span className="hidden xs:inline sm:inline">Sebelumnya</span>
           </button>
 
-          {/* Quick Indicator */}
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            <span className="hidden sm:inline">Status:</span>
+          {/* Quick Indicator Mobile & Desktop */}
+          <div className="flex items-center gap-1 sm:gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
             <span className="text-blue-600 dark:text-blue-400 font-bold">{ringkasan.dijawab} dijawab</span>
             {ringkasan.ragu > 0 && (
-              <span className="text-[#ea580c] font-bold">• {ringkasan.ragu} ragu</span>
+              <span className="text-orange-600 dark:text-orange-400 font-bold">• {ringkasan.ragu} ragu</span>
             )}
             <span className="text-slate-400 dark:text-slate-500">• {ringkasan.belum} kosong</span>
           </div>
@@ -676,9 +668,10 @@ export default function LayarUjian({
               type="button"
               onClick={() => gantiKeSoal(indeksAktif + 1)}
               disabled={faseTransisi === "exiting"}
-              className="tombol-utama !min-h-[44px] !text-xs sm:!text-sm disabled:opacity-40"
+              className="tombol-utama !min-h-[42px] sm:!min-h-[44px] !px-3 sm:!px-4 !text-xs sm:!text-sm disabled:opacity-40 cursor-pointer"
             >
-              <span>Selanjutnya</span>
+              <span className="hidden xs:inline sm:inline">Selanjutnya</span>
+              <span className="xs:hidden sm:hidden">Lanjut</span>
               <ChevronRight className="h-4 w-4" />
             </button>
           ) : (
@@ -742,7 +735,7 @@ export default function LayarUjian({
                           ? "bg-[#ea580c] text-white shadow"
                           : adaJawaban
                           ? "bg-[#2563eb] text-white shadow"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-750"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700"
                       }
                     `}
                   >

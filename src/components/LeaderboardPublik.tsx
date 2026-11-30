@@ -303,7 +303,7 @@ export default function LeaderboardPublik({
        *  TABEL LENGKAP PAPAN PERINGKAT                                       *
        * ==================================================================== */}
       <div className="glass-card rounded-3xl overflow-hidden shadow-xl border border-slate-200/80 dark:border-slate-800">
-        <div className="border-b border-slate-200 dark:border-slate-800 px-5 py-4 bg-slate-50/70 dark:bg-slate-850/70 flex items-center justify-between">
+        <div className="border-b border-slate-200 dark:border-slate-800 px-5 py-4 bg-slate-50/70 dark:bg-slate-900/70 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Trophy className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">

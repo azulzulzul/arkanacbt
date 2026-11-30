@@ -10,8 +10,9 @@ import {
   ExternalLink,
   ArrowLeft,
   Building2,
+  GraduationCap,
 } from "lucide-react";
-import NavbarAplikasi from "@/components/NavbarAplikasi";
+import SakelarTema from "@/components/SakelarTema";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
@@ -56,11 +57,25 @@ export default async function HalamanVerifikasiSertifikat({
 
   return (
     <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      <NavbarAplikasi
-        namaSitus={pengaturan.nama_situs}
-        namaPengguna={sesi?.profil.nama_lengkap || null}
-        peran={sesi?.profil.peran || "peserta"}
-      />
+      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0d121f]/95 backdrop-blur-xl px-4 py-3 shadow-xs">
+        <div className="mx-auto flex max-w-4xl items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-sm">
+              <GraduationCap className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white block">
+                {pengaturan.nama_situs}
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block -mt-0.5">
+                Verifikasi Kredensial Resmi
+              </span>
+            </div>
+          </Link>
+
+          <SakelarTema ringkas />
+        </div>
+      </header>
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12 space-y-6">
         <div className="flex items-center justify-between">

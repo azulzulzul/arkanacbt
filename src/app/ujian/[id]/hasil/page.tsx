@@ -12,8 +12,9 @@ import {
   HelpCircle,
   Check,
   X,
+  FileCheck2,
 } from "lucide-react";
-import NavbarAplikasi from "@/components/NavbarAplikasi";
+import AppShellPeserta from "@/components/AppShellPeserta";
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
@@ -75,24 +76,26 @@ export default async function HasilUjianPage({
 
   if (errPercobaan || !percobaanData) {
     return (
-      <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200">
-        <NavbarAplikasi
-          namaSitus={pengaturan.nama_situs}
-          namaPengguna={profil.nama_lengkap}
-          peran={profil.peran}
-        />
-        <main className="mx-auto max-w-4xl px-4 py-12 text-center space-y-4">
+      <AppShellPeserta
+        namaSitus={pengaturan.nama_situs}
+        namaPengguna={profil.nama_lengkap}
+        peran={profil.peran}
+      >
+        <div className="max-w-xl mx-auto py-12 text-center space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400">
+            <BookOpen className="h-7 w-7" />
+          </div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Belum Ada Hasil Ujian
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             Anda belum menyelesaikan sesi ujian ini atau belum ada data penilaian.
           </p>
-          <Link href={`/ujian/${ujian.id}/persiapan`} className="tombol-utama">
+          <Link href={`/ujian/${ujian.id}/persiapan`} className="tombol-utama inline-flex">
             Mulai Ujian
           </Link>
-        </main>
-      </div>
+        </div>
+      </AppShellPeserta>
     );
   }
 
@@ -168,20 +171,18 @@ export default async function HasilUjianPage({
   const infoGrade = dapatkanInfoGrade(percobaan.grade);
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      <NavbarAplikasi
-        namaSitus={pengaturan.nama_situs}
-        namaPengguna={profil.nama_lengkap}
-        peran={profil.peran}
-      />
-
-      <main className="mx-auto max-w-4xl px-4 py-6 sm:py-8 space-y-6">
+    <AppShellPeserta
+      namaSitus={pengaturan.nama_situs}
+      namaPengguna={profil.nama_lengkap}
+      peran={profil.peran}
+    >
+      <div className="space-y-6">
         <Link
           href="/ujian"
           className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Kembali ke Daftar Ujian</span>
+          <span>Kembali ke Katalog Ulangan</span>
         </Link>
 
         {/* Kartu Skor Utama */}
@@ -437,7 +438,7 @@ export default async function HasilUjianPage({
               : "Pembahasan untuk ujian ini dinonaktifkan."}
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </AppShellPeserta>
   );
 }
