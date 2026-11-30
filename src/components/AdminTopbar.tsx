@@ -45,7 +45,7 @@ export default function AdminTopbar({
   const remahRoti = dapatkanBreadcrumb();
 
   return (
-    <header className="sticky top-0 z-20 h-16 glass-topbar px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors duration-200">
+    <header className="sticky top-0 z-20 h-16 border-b border-slate-200/70 dark:border-white/[0.08] bg-white/60 dark:bg-slate-950/45 backdrop-blur-md backdrop-saturate-150 px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors duration-200">
       {/* Sisi Kiri: Tombol Hamburger Mobile & Breadcrumbs */}
       <div className="flex items-center gap-3 min-w-0">
         <button

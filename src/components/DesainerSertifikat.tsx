@@ -17,8 +17,9 @@ import {
   Maximize2,
   Users,
   Award,
-  Sparkles,
   RefreshCw,
+  Undo2,
+  Redo2,
 } from "lucide-react";
 import type {
   ElemenTemplateSertifikat,
@@ -79,10 +80,70 @@ export default function DesainerSertifikat({
   const [pesanSukses, setPesanSukses] = useState<string | null>(null);
   const [pesanError, setPesanError] = useState<string | null>(null);
 
-  // Dragging state
+  // Dragging & Undo/Redo state
   const canvasRef = useRef<HTMLDivElement>(null);
   const [sedangDrag, setSedangDrag] = useState(false);
   const dragIdRef = useRef<string | null>(null);
+  const dragSnapshotRef = useRef<ElemenTemplateSertifikat[] | null>(null);
+
+  const [riwayatUndo, setRiwayatUndo] = useState<ElemenTemplateSertifikat[][]>([]);
+  const [riwayatRedo, setRiwayatRedo] = useState<ElemenTemplateSertifikat[][]>([]);
+
+  const catatRiwayat = useCallback((elemenSebelum: ElemenTemplateSertifikat[]) => {
+    setRiwayatUndo((prev) => [...prev.slice(-39), elemenSebelum]);
+    setRiwayatRedo([]);
+  }, []);
+
+  const tanganiUndo = useCallback(() => {
+    setRiwayatUndo((prevUndo) => {
+      if (prevUndo.length === 0) return prevUndo;
+      const terakhir = prevUndo[prevUndo.length - 1];
+      setTemplate((curr) => {
+        setRiwayatRedo((prevRedo) => [...prevRedo, curr.elemen_json]);
+        return { ...curr, elemen_json: terakhir };
+      });
+      return prevUndo.slice(0, -1);
+    });
+  }, []);
+
+  const tanganiRedo = useCallback(() => {
+    setRiwayatRedo((prevRedo) => {
+      if (prevRedo.length === 0) return prevRedo;
+      const berikut = prevRedo[prevRedo.length - 1];
+      setTemplate((curr) => {
+        setRiwayatUndo((prevUndo) => [...prevUndo.slice(-39), curr.elemen_json]);
+        return { ...curr, elemen_json: berikut };
+      });
+      return prevRedo.slice(0, -1);
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT")
+      ) {
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          tanganiRedo();
+        } else {
+          tanganiUndo();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        tanganiRedo();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [tanganiUndo, tanganiRedo]);
 
   const dataPratinjau: ContohPeserta =
     sumberData === "dummy"
@@ -96,15 +157,24 @@ export default function DesainerSertifikat({
    *  UPDATE ELEMEN                                                           *
    * ======================================================================== */
   const perbaruiElemen = useCallback(
-    (id: string, parsial: Partial<ElemenTemplateSertifikat>) => {
-      setTemplate((prev) => ({
-        ...prev,
-        elemen_json: prev.elemen_json.map((el) =>
-          el.id === id ? { ...el, ...parsial } : el
-        ),
-      }));
+    (
+      id: string,
+      parsial: Partial<ElemenTemplateSertifikat>,
+      simpanRiwayat = true
+    ) => {
+      setTemplate((prev) => {
+        if (simpanRiwayat) {
+          catatRiwayat(prev.elemen_json);
+        }
+        return {
+          ...prev,
+          elemen_json: prev.elemen_json.map((el) =>
+            el.id === id ? { ...el, ...parsial } : el
+          ),
+        };
+      });
     },
-    []
+    [catatRiwayat]
   );
 
   const tambahElemenTeks = () => {
@@ -125,35 +195,13 @@ export default function DesainerSertifikat({
       word_wrap: true,
     };
 
-    setTemplate((prev) => ({
-      ...prev,
-      elemen_json: [...prev.elemen_json, elemenBaru],
-    }));
-    setElemenTerpilihId(idBaru);
-  };
-
-  const tambahElemenGrade = () => {
-    const idBaru = `el-${Date.now().toString(36)}`;
-    const elemenBaru: ElemenTemplateSertifikat = {
-      id: idBaru,
-      jenis: "teks",
-      placeholder: "Predikat: {{grade}}",
-      x_persen: 50,
-      y_persen: 68,
-      lebar_persen: 50,
-      font_family: "Poppins",
-      font_size_pt: 15,
-      font_weight: "bold",
-      font_style: "normal",
-      warna: "#15803d",
-      text_align: "center",
-      word_wrap: true,
-    };
-
-    setTemplate((prev) => ({
-      ...prev,
-      elemen_json: [...prev.elemen_json, elemenBaru],
-    }));
+    setTemplate((prev) => {
+      catatRiwayat(prev.elemen_json);
+      return {
+        ...prev,
+        elemen_json: [...prev.elemen_json, elemenBaru],
+      };
+    });
     setElemenTerpilihId(idBaru);
   };
 
@@ -166,18 +214,24 @@ export default function DesainerSertifikat({
       y_persen: Math.min(95, el.y_persen + 3),
     };
 
-    setTemplate((prev) => ({
-      ...prev,
-      elemen_json: [...prev.elemen_json, salinan],
-    }));
+    setTemplate((prev) => {
+      catatRiwayat(prev.elemen_json);
+      return {
+        ...prev,
+        elemen_json: [...prev.elemen_json, salinan],
+      };
+    });
     setElemenTerpilihId(idBaru);
   };
 
   const hapusElemen = (id: string) => {
-    setTemplate((prev) => ({
-      ...prev,
-      elemen_json: prev.elemen_json.filter((el) => el.id !== id),
-    }));
+    setTemplate((prev) => {
+      catatRiwayat(prev.elemen_json);
+      return {
+        ...prev,
+        elemen_json: prev.elemen_json.filter((el) => el.id !== id),
+      };
+    });
     if (elemenTerpilihId === id) {
       setElemenTerpilihId(null);
     }
@@ -190,6 +244,7 @@ export default function DesainerSertifikat({
     e.stopPropagation();
     setElemenTerpilihId(id);
     dragIdRef.current = id;
+    dragSnapshotRef.current = template.elemen_json;
     setSedangDrag(true);
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   };
@@ -207,11 +262,15 @@ export default function DesainerSertifikat({
     xPersen = Math.max(0, Math.min(100, xPersen));
     yPersen = Math.max(0, Math.min(100, yPersen));
 
-    perbaruiElemen(dragIdRef.current, { x_persen: xPersen, y_persen: yPersen });
+    perbaruiElemen(dragIdRef.current, { x_persen: xPersen, y_persen: yPersen }, false);
   };
 
-  const onPointerUpCanvas = (e: React.PointerEvent) => {
+  const onPointerUpCanvas = () => {
     if (sedangDrag) {
+      if (dragSnapshotRef.current) {
+        catatRiwayat(dragSnapshotRef.current);
+        dragSnapshotRef.current = null;
+      }
       setSedangDrag(false);
       dragIdRef.current = null;
     }
@@ -236,9 +295,26 @@ export default function DesainerSertifikat({
         }),
       });
 
-      const json = await res.json();
+      const rawText = await res.text();
+      let json: { error?: string; template?: TemplateSertifikat } = {};
+      if (rawText) {
+        try {
+          json = JSON.parse(rawText);
+        } catch {
+          throw new Error(
+            `Respons server tidak valid (${res.status} ${res.statusText}).`
+          );
+        }
+      }
+
       if (!res.ok) {
-        throw new Error(json.error || "Gagal menyimpan desain template.");
+        throw new Error(
+          json.error || `Gagal menyimpan desain template (HTTP ${res.status}).`
+        );
+      }
+
+      if (json.template) {
+        setTemplate(json.template);
       }
 
       setPesanSukses("Tata letak template sertifikat berhasil disimpan.");
@@ -276,31 +352,31 @@ export default function DesainerSertifikat({
     <div className="space-y-6">
       {/* Toast Notifikasi */}
       {pesanSukses && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-xs">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/60 px-4 py-3 text-sm font-semibold text-emerald-800 dark:text-emerald-300 shadow-xs">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span>{pesanSukses}</span>
         </div>
       )}
       {pesanError && (
-        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 shadow-xs">
-          <AlertCircle className="h-5 w-5 shrink-0 text-rose-600" />
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/60 px-4 py-3 text-sm font-semibold text-rose-800 dark:text-rose-300 shadow-xs">
+          <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
           <span>{pesanError}</span>
         </div>
       )}
 
       {/* Bar Aksi Toolbar Desainer SaaS 2026 */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between shadow-xs">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Pilih Sumber Data Contoh */}
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#2563eb]" />
+            <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Pratinjau:
             </span>
             <select
               value={sumberData}
               onChange={(e) => setSumberData(e.target.value)}
-              className="min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
+              className="min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/90 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
             >
               <option value="dummy">Data Contoh (Fatih Al-Farisi)</option>
               {daftarContohLulus.map((p) => (
@@ -314,21 +390,38 @@ export default function DesainerSertifikat({
           <button
             type="button"
             onClick={tambahElemenTeks}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all cursor-pointer"
           >
-            <Plus className="h-4 w-4 text-[#2563eb] dark:text-blue-400" />
+            <Plus className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <span>Tambah Teks</span>
           </button>
 
-          <button
-            type="button"
-            onClick={tambahElemenGrade}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100/60 transition-all"
-            title="Tambah token khusus predikat grade bahasa Arab"
-          >
-            <Sparkles className="h-4 w-4 text-emerald-600" />
-            <span>Tambah Token Grade</span>
-          </button>
+          {/* Tombol Undo & Redo */}
+          <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 p-0.5">
+            <button
+              type="button"
+              onClick={tanganiUndo}
+              disabled={riwayatUndo.length === 0}
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <Undo2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Undo</span>
+            </button>
+            <div className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+            <button
+              type="button"
+              onClick={tanganiRedo}
+              disabled={riwayatRedo.length === 0}
+              title="Redo (Ctrl+Y)"
+              aria-label="Redo"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <Redo2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Redo</span>
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -337,7 +430,7 @@ export default function DesainerSertifikat({
               href={`/api/sertifikat/unduh?percobaan_id=${dataPratinjau.id}&format=pdf`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
             >
               <Download className="h-4 w-4" />
               <span>Uji PDF Real</span>
@@ -348,7 +441,7 @@ export default function DesainerSertifikat({
             type="button"
             onClick={tanganiSimpan}
             disabled={sedangSimpan}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#2563eb] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8] hover:shadow-md disabled:opacity-50"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/25 transition-all hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 cursor-pointer"
           >
             {sedangSimpan ? (
               <>

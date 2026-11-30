@@ -167,8 +167,8 @@ export default function AdminSidebar({
                   onClick={() => tutupSaatKlik && onTutupMobile()}
                   className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all duration-200 ${
                     aktif
-                      ? "bg-blue-600 text-white shadow-md shadow-blue-600/25 font-semibold"
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 font-semibold"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   <Ikon
@@ -240,7 +240,7 @@ export default function AdminSidebar({
       {/* 1. Permanent Desktop Sidebar */}
       <aside
         aria-label="Navigasi Utama Admin"
-        className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30 glass-sidebar shadow-xs"
+        className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30 border-r border-slate-200/75 dark:border-white/[0.08] bg-white/65 dark:bg-[#090e1c]/55 backdrop-blur-md backdrop-saturate-150 shadow-sm"
       >
         {renderKontenNav(false)}
       </aside>
@@ -250,13 +250,13 @@ export default function AdminSidebar({
         <div className="fixed inset-0 z-50 lg:hidden">
           {/* Backdrop Blur */}
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300"
+            className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs transition-opacity duration-300"
             onClick={onTutupMobile}
             aria-hidden="true"
           />
 
           {/* Drawer Slide-in Panel */}
-          <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-slate-900 shadow-2xl z-50 flex flex-col border-r border-slate-200 dark:border-slate-800 animate-in slide-in-from-left duration-300">
+          <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white/90 dark:bg-[#090e1c]/90 backdrop-blur-xl shadow-2xl z-50 flex flex-col border-r border-slate-200 dark:border-white/[0.1] animate-in slide-in-from-left duration-300">
             {renderKontenNav(true)}
           </div>
         </div>
