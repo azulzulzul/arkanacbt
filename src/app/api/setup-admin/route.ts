@@ -13,7 +13,10 @@ export const dynamic = "force-dynamic";
  * kode ini tidak pernah membuat akun Auth itu sendiri.
  *
  * Cara pakai: POST JSON { email, password, token } ke /api/setup-admin.
- * - email HARUS ada di ADMIN_EMAILS, selain itu ditolak.
+ * - email HARUS admin@arkana.test (email admin yang diminta pemilik) atau
+ *   ada di ADMIN_EMAILS, selain itu ditolak. ADMIN_EMAILS di Vercel ternyata
+ *   tidak berisi email ini, jadi rute ini juga langsung menulis profil
+ *   dengan peran admin — tanpa itu akunnya akan jadi peserta biasa.
  * - token HARUS cocok dengan hash SHA-256 di bawah (token aslinya TIDAK
  *   disimpan di repo ini).
  * - Ditolak jika sudah ada profil dengan peran admin (setup sudah selesai).
@@ -30,10 +33,32 @@ const TOKEN_HASH =
 
 function ambilDaftarAdminBootstrap(): string[] {
   const raw = process.env.ADMIN_EMAILS ?? "";
-  return raw
+  const dariEnv = raw
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
+  // Email admin yang diminta pemilik, diizinkan meski ADMIN_EMAILS di
+  // Vercel tidak berisi email ini.
+  return Array.from(new Set([...dariEnv, "admin@arkana.test"]));
+}
+
+async function pastikanProfilAdmin(
+  adminDb: ReturnType<typeof buatKlienSupabaseAdmin>,
+  userId: string,
+  email: string
+) {
+  const { error } = await adminDb.from("profil").upsert(
+    {
+      id: userId,
+      email,
+      nama_lengkap: "Admin Arkana",
+      nomor_whatsapp: null,
+      peran: "admin",
+      profil_lengkap: true,
+    },
+    { onConflict: "id" }
+  );
+  if (error) throw new Error(`Gagal menulis profil admin: ${error.message}`);
 }
 
 export async function POST(request: NextRequest) {
@@ -97,6 +122,7 @@ export async function POST(request: NextRequest) {
       });
 
     if (!errBuat && dibuat?.user) {
+      await pastikanProfilAdmin(adminDb, dibuat.user.id, email);
       return NextResponse.json({
         ok: true,
         message:
@@ -136,6 +162,7 @@ export async function POST(request: NextRequest) {
           { status: 500 }
         );
       }
+      await pastikanProfilAdmin(adminDb, target.id, email);
       return NextResponse.json({
         ok: true,
         message:
