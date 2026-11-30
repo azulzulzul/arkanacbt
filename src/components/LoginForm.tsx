@@ -164,17 +164,17 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
         className="pointer-events-none md:hidden absolute inset-0 z-0 overflow-hidden"
       >
         <div className="absolute -top-16 -right-16 h-60 w-60 rounded-full bg-indigo-400/25 blur-3xl" />
-        <div className="absolute top-[16dvh] left-1/2 -translate-x-1/2 h-56 w-56 rounded-full bg-blue-500/35 blur-3xl" />
-        {/* Elemen Kaca 3D Dekoratif yang mengintip di batas 25% atas & ter-blur di balik form */}
-        <div className="absolute top-[13dvh] left-1/2 -translate-x-1/2 h-48 w-64">
-          <div className="absolute left-6 top-6 h-36 w-24 -rotate-[24deg] rounded-2xl border border-white/30 bg-gradient-to-br from-blue-400/35 via-indigo-400/15 to-transparent backdrop-blur-md shadow-[0_0_28px_rgba(96,165,250,0.35)]" />
-          <div className="absolute left-20 top-2 h-40 w-24 -rotate-[4deg] rounded-2xl border border-white/45 bg-gradient-to-br from-sky-300/40 via-blue-500/20 to-transparent backdrop-blur-md shadow-[0_0_32px_rgba(59,130,246,0.45)]" />
-          <div className="absolute right-6 top-6 h-36 w-24 rotate-[18deg] rounded-2xl border border-white/30 bg-gradient-to-br from-indigo-300/35 via-blue-600/15 to-transparent backdrop-blur-md shadow-[0_0_24px_rgba(99,102,241,0.35)]" />
+        <div className="absolute top-[11dvh] left-1/2 -translate-x-1/2 h-52 w-52 rounded-full bg-sky-400/50 blur-2xl" />
+        {/* Elemen Kaca 3D Dekoratif: separuh atas tampak tajam, separuh bawah ter-blur di balik sheet */}
+        <div className="absolute top-[9dvh] left-1/2 -translate-x-1/2 h-52 w-64">
+          <div className="absolute left-6 top-6 h-40 w-24 -rotate-[24deg] rounded-2xl border border-white/45 bg-gradient-to-br from-blue-400/50 via-indigo-400/25 to-transparent backdrop-blur-sm shadow-[0_0_32px_rgba(96,165,250,0.45)]" />
+          <div className="absolute left-20 top-2 h-44 w-24 -rotate-[4deg] rounded-2xl border border-white/60 bg-gradient-to-br from-sky-300/60 via-blue-500/35 to-transparent backdrop-blur-sm shadow-[0_0_40px_rgba(59,130,246,0.6)]" />
+          <div className="absolute right-6 top-6 h-40 w-24 rotate-[18deg] rounded-2xl border border-white/45 bg-gradient-to-br from-indigo-300/50 via-blue-600/25 to-transparent backdrop-blur-sm shadow-[0_0_30px_rgba(99,102,241,0.45)]" />
         </div>
       </div>
 
-      {/* HEADER MOBILE (~25% bagian atas) */}
-      <div className="relative z-10 md:hidden min-h-[25dvh] flex flex-col justify-between pt-8 pb-6 px-6 text-white">
+      {/* HEADER MOBILE (~21% bagian atas agar muat 1 layar tanpa scroll) */}
+      <div className="relative z-10 md:hidden h-[21dvh] min-h-[126px] flex flex-col justify-start pt-5 pb-3 px-5 text-white">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700 shadow-lg shadow-black/20">
@@ -201,9 +201,9 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
       </div>
 
       {/* ============================================================ */}
-      {/* PANEL KIRI (DESKTOP) / FROSTED SHEET ~65-75% BAWAH (MOBILE)  */}
+      {/* PANEL KIRI (DESKTOP) / FROSTED GLASS SHEET (MOBILE)          */}
       {/* ============================================================ */}
-      <div className="relative z-10 flex-1 flex flex-col justify-between rounded-t-[2.25rem] md:rounded-none border-t border-white/50 dark:border-white/15 md:border-t-0 bg-white/75 dark:bg-slate-900/70 md:bg-white md:dark:bg-slate-900 backdrop-blur-2xl md:backdrop-blur-none shadow-[0_-16px_44px_-10px_rgba(15,23,42,0.35)] md:shadow-none px-6 pt-7 pb-7 sm:p-8 lg:p-10">
+      <div className="relative z-10 flex-1 flex flex-col justify-between rounded-t-[2.25rem] md:rounded-none border-t border-white/45 dark:border-white/20 md:border-t-0 bg-gradient-to-b from-white/35 via-white/80 to-white/95 dark:from-slate-900/30 dark:via-slate-900/75 dark:to-slate-950/95 md:bg-none md:bg-white md:dark:bg-slate-900 backdrop-blur-md md:backdrop-blur-none shadow-[0_-16px_44px_-10px_rgba(15,23,42,0.35)] md:shadow-none px-5 pt-5 pb-4 sm:p-8 lg:p-10 overflow-y-auto md:overflow-visible">
         {/* Bar Atas (Desktop saja): Logo Titik & Tombol Ganti Mode */}
         <div className="hidden md:flex items-center justify-between gap-3">
           <Link
@@ -233,13 +233,13 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
         </div>
 
         {/* Konten Tengah Form */}
-        <div className="my-auto py-2 md:py-8 w-full max-w-[340px] mx-auto">
-          {/* Ikon Profil Lingkaran (Desktop saja; di Mobile sudah ada Orb Frosted) */}
+        <div className="my-auto py-1 md:py-8 w-full max-w-[340px] mx-auto">
+          {/* Ikon Profil Lingkaran (Desktop saja; di Mobile sudah ada Frosted Visual) */}
           <div className="hidden md:flex mx-auto mb-4 h-14 w-14 items-center justify-center rounded-full bg-gradient-to-b from-slate-100 to-white dark:from-slate-800 dark:to-slate-900 border border-slate-200/80 dark:border-slate-700 shadow-xs">
             <User className="h-5 w-5 text-slate-600 dark:text-slate-300" />
           </div>
 
-          <div className="text-left md:text-center mb-6">
+          <div className="text-left md:text-center mb-3.5 md:mb-6">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               {mode === "masuk" && "Masuk"}
               {mode === "daftar" && "Daftar Akun"}
@@ -278,7 +278,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
                 type="button"
                 onClick={tanganiGoogle}
                 disabled={memuat}
-                className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                className="flex h-10 md:h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
               >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -301,7 +301,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
                 <span>Lanjutkan dengan Google</span>
               </button>
 
-              <div className="my-5 flex items-center gap-3">
+              <div className="my-3 md:my-5 flex items-center gap-3">
                 <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   ATAU
@@ -311,11 +311,11 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
             </>
           )}
 
-          <form onSubmit={tanganiSubmit} className="space-y-4">
+          <form onSubmit={tanganiSubmit} className="space-y-2.5 md:space-y-4">
             <div>
               <label
                 htmlFor="email"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 Alamat Email <span className="text-indigo-600 dark:text-indigo-400">*</span>
               </label>
@@ -329,7 +329,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@contoh.com"
-                  className="h-11 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 py-2 pr-4 pl-10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="h-10 md:h-11 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 py-2 pr-4 pl-10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 />
               </div>
             </div>
@@ -338,7 +338,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
               <div>
                 <label
                   htmlFor="kata-sandi"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Kata Sandi <span className="text-indigo-600 dark:text-indigo-400">*</span>
                 </label>
@@ -354,7 +354,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
                     value={kataSandi}
                     onChange={(e) => setKataSandi(e.target.value)}
                     placeholder="••••••••••"
-                    className="h-11 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 py-2 pr-10 pl-10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="h-10 md:h-11 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 py-2 pr-10 pl-10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                   />
                   <button
                     type="button"
@@ -426,7 +426,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
             <button
               type="submit"
               disabled={memuat}
-              className="mt-1 flex h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#3b82f6] px-4 text-sm font-bold text-white shadow-md shadow-indigo-600/25 transition-all hover:from-[#4338ca] hover:to-[#2563eb] disabled:opacity-60 cursor-pointer"
+              className="mt-1 flex h-10 md:h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#3b82f6] px-4 text-sm font-bold text-white shadow-md shadow-indigo-600/25 transition-all hover:from-[#4338ca] hover:to-[#2563eb] disabled:opacity-60 cursor-pointer"
             >
               {memuat
                 ? "Memproses..."
@@ -440,7 +440,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
         </div>
 
         {/* Bar Bawah Mobile: Ganti Mode Masuk / Daftar (seperti gambar referensi) */}
-        <div className="md:hidden text-center pt-5 text-xs text-slate-500 dark:text-slate-400">
+        <div className="md:hidden text-center pt-2.5 text-xs text-slate-500 dark:text-slate-400">
           {mode === "masuk" ? "Belum punya akun?" : "Sudah punya akun?"}{" "}
           <button
             type="button"
