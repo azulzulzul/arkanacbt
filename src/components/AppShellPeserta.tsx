@@ -227,7 +227,7 @@ export default function AppShellPeserta({
                 className="absolute -top-9 left-4 z-50 animate-bounce rounded-xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 px-3 py-1.5 text-[11px] font-black shadow-xl border border-slate-700/80 dark:border-slate-300/80 whitespace-nowrap pointer-events-none transition-all flex items-center gap-1.5"
               >
                 <Sparkles className="h-3 w-3 text-blue-400 dark:text-blue-600 shrink-0" />
-                <span>Materi & Rekaman Segera Hadir!</span>
+                <span>Fitur Segera Hadir!</span>
                 <div className="absolute -bottom-1 left-4 w-2 h-2 bg-slate-900/95 dark:bg-white/95 rotate-45" />
               </div>
             )}
@@ -365,11 +365,11 @@ export default function AppShellPeserta({
             {tampilTooltipMateri && (
               <div
                 role="status"
-                className="absolute -top-11 left-1/2 -translate-x-1/2 z-50 animate-bounce rounded-xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 px-3 py-1.5 text-[11px] font-black shadow-xl border border-slate-700/80 dark:border-slate-300/80 whitespace-nowrap pointer-events-none transition-all flex items-center gap-1.5"
+                className="absolute -top-11 left-1 z-50 animate-bounce rounded-xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 px-3 py-1.5 text-[11px] font-black shadow-xl border border-slate-700/80 dark:border-slate-300/80 whitespace-nowrap pointer-events-none transition-all flex items-center gap-1.5"
               >
                 <Sparkles className="h-3 w-3 text-blue-400 dark:text-blue-600 shrink-0" />
-                <span>Materi Segera Hadir!</span>
-                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-900/95 dark:bg-white/95 rotate-45" />
+                <span>Fitur Segera Hadir!</span>
+                <div className="absolute -bottom-1 left-7 w-2 h-2 bg-slate-900/95 dark:bg-white/95 rotate-45" />
               </div>
             )}
             <button
