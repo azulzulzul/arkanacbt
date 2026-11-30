@@ -69,6 +69,7 @@ export async function GET(request: NextRequest) {
         total_soal,
         nilai,
         lulus,
+        grade,
         jumlah_pelanggaran,
         alasan_anulir,
         dianulir_oleh,

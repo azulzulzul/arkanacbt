@@ -88,6 +88,7 @@ export async function GET(request: NextRequest) {
         total_soal,
         nilai,
         lulus,
+        grade,
         jumlah_pelanggaran,
         alasan_anulir,
         dianulir_oleh,
@@ -153,6 +154,7 @@ export async function GET(request: NextRequest) {
       "Nomor WhatsApp",
       "Judul Ujian",
       "Nilai",
+      "Grade Arab",
       "Status Lulus",
       "Durasi (Menit:Detik)",
       "Jumlah Pelanggaran",
@@ -185,6 +187,15 @@ export async function GET(request: NextRequest) {
       const statusAnulir = item.status === "dianulir" ? "Ya (Dianulir)" : "Tidak";
       const alasanAnulir = item.alasan_anulir || "-";
 
+      const gradeLabel =
+        item.grade === "mumtaz"
+          ? "Mumtaz (ممتاز)"
+          : item.grade === "jayyid_jiddan"
+          ? "Jayyid Jiddan (جيد جداً)"
+          : item.grade === "jayyid"
+          ? "Jayyid (جيد)"
+          : "-";
+
       const baris = [
         index + 1,
         namaPeserta,
@@ -192,6 +203,7 @@ export async function GET(request: NextRequest) {
         noWhatsapp,
         judulUjian,
         nilai,
+        gradeLabel,
         statusLulus,
         durasi,
         pelanggaran,

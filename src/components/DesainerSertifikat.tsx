@@ -16,6 +16,9 @@ import {
   Settings2,
   Maximize2,
   Users,
+  Award,
+  Sparkles,
+  RefreshCw,
 } from "lucide-react";
 import type {
   ElemenTemplateSertifikat,
@@ -129,6 +132,31 @@ export default function DesainerSertifikat({
     setElemenTerpilihId(idBaru);
   };
 
+  const tambahElemenGrade = () => {
+    const idBaru = `el-${Date.now().toString(36)}`;
+    const elemenBaru: ElemenTemplateSertifikat = {
+      id: idBaru,
+      jenis: "teks",
+      placeholder: "Predikat: {{grade}}",
+      x_persen: 50,
+      y_persen: 68,
+      lebar_persen: 50,
+      font_family: "Poppins",
+      font_size_pt: 15,
+      font_weight: "bold",
+      font_style: "normal",
+      warna: "#15803d",
+      text_align: "center",
+      word_wrap: true,
+    };
+
+    setTemplate((prev) => ({
+      ...prev,
+      elemen_json: [...prev.elemen_json, elemenBaru],
+    }));
+    setElemenTerpilihId(idBaru);
+  };
+
   const duplikasiElemen = (el: ElemenTemplateSertifikat) => {
     const idBaru = `el-${Date.now().toString(36)}`;
     const salinan: ElemenTemplateSertifikat = {
@@ -199,18 +227,22 @@ export default function DesainerSertifikat({
 
     try {
       const res = await fetch("/api/admin/template-sertifikat", {
-        method: "POST",
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(template),
+        body: JSON.stringify({
+          id: template.id,
+          nama: template.nama,
+          elemen_json: template.elemen_json,
+        }),
       });
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.error || "Gagal menyimpan template sertifikat.");
+        throw new Error(json.error || "Gagal menyimpan desain template.");
       }
 
-      setPesanSukses("Template sertifikat berhasil disimpan!");
-      setTimeout(() => setPesanSukses(null), 3500);
+      setPesanSukses("Tata letak template sertifikat berhasil disimpan.");
+      setTimeout(() => setPesanSukses(null), 4000);
     } catch (err: unknown) {
       setPesanError(
         err instanceof Error ? err.message : "Terjadi kesalahan saat menyimpan."
@@ -242,35 +274,35 @@ export default function DesainerSertifikat({
 
   return (
     <div className="space-y-6">
-      {/* Notifikasi */}
+      {/* Toast Notifikasi */}
       {pesanSukses && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm font-semibold text-[#16a34a]">
-          <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-xs">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
           <span>{pesanSukses}</span>
         </div>
       )}
       {pesanError && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-semibold text-[#dc2626]">
-          <AlertCircle className="h-5 w-5 flex-shrink-0" />
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 shadow-xs">
+          <AlertCircle className="h-5 w-5 shrink-0 text-rose-600" />
           <span>{pesanError}</span>
         </div>
       )}
 
-      {/* Bar Aksi Utama & Pilihan Data Contoh */}
-      <div className="kartu-putih p-4 sm:p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
+      {/* Bar Aksi Toolbar Desainer SaaS 2026 */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between shadow-xs ring-1 ring-slate-900/5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Pilih Sumber Data Contoh */}
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-[#2563eb]" />
-            <span className="text-xs font-semibold text-[#475569]">
-              Pratinjau Data:
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Pratinjau:
             </span>
             <select
               value={sumberData}
               onChange={(e) => setSumberData(e.target.value)}
-              className="min-h-[44px] rounded-xl border border-[#cbd5e1] bg-white px-3 py-2 text-xs font-semibold text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+              className="min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-[#2563eb] focus:bg-white focus:outline-none"
             >
-              <option value="dummy">Data Contoh (Dummy)</option>
+              <option value="dummy">Data Contoh (Fatih Al-Farisi)</option>
               {daftarContohLulus.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.nama_peserta} ({p.nilai})
@@ -282,20 +314,30 @@ export default function DesainerSertifikat({
           <button
             type="button"
             onClick={tambahElemenTeks}
-            className="tombol-sekunder !min-h-[44px] !text-xs"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all"
           >
             <Plus className="h-4 w-4 text-[#2563eb]" />
-            <span>Tambah Elemen Teks</span>
+            <span>Tambah Teks</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={tambahElemenGrade}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100/60 transition-all"
+            title="Tambah token khusus predikat grade bahasa Arab"
+          >
+            <Sparkles className="h-4 w-4 text-emerald-600" />
+            <span>Tambah Token Grade</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {dataPratinjau.id !== "dummy" && (
             <a
               href={`/api/sertifikat/unduh?percobaan_id=${dataPratinjau.id}&format=pdf`}
               target="_blank"
               rel="noreferrer"
-              className="tombol-sekunder !min-h-[44px] !text-xs !text-[#16a34a] !border-[#bbf7d0]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
             >
               <Download className="h-4 w-4" />
               <span>Uji PDF Real</span>
@@ -306,10 +348,19 @@ export default function DesainerSertifikat({
             type="button"
             onClick={tanganiSimpan}
             disabled={sedangSimpan}
-            className="tombol-utama !min-h-[44px] !text-sm !px-6"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#2563eb] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8] hover:shadow-md disabled:opacity-50"
           >
-            <Save className="h-4 w-4" />
-            <span>{sedangSimpan ? "Menyimpan..." : "Simpan Desain"}</span>
+            {sedangSimpan ? (
+              <>
+                <RefreshCw className="h-4 w-4 animate-spin" />
+                <span>Menyimpan...</span>
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4" />
+                <span>Simpan Desain</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -321,21 +372,21 @@ export default function DesainerSertifikat({
         {/* KOLOM KIRI: CANVAS PRATINJAU INTERAKTIF (8 Kolom) */}
         <div className="lg:col-span-8 space-y-3">
           <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">
-              Canvas Sertifikat (A4 Landscape 1754 x 1240) • Tarik elemen untuk memindahkan
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Workspace Canvas (A4 Landscape 1754 x 1240) • Tarik elemen untuk memindahkan
             </span>
-            <span className="text-xs text-[#2563eb] font-semibold">
+            <span className="text-xs text-[#2563eb] font-bold">
               {template.elemen_json.length} Elemen Aktif
             </span>
           </div>
 
-          {/* Wrapper Rasio Canvas (1754 / 1240 = ~1.414 aspect-ratio) */}
-          <div className="kartu-putih overflow-hidden p-2 sm:p-4 bg-[#64748b]/10 shadow-inner">
+          {/* Wrapper Rasio Canvas */}
+          <div className="rounded-3xl border border-slate-200/80 p-3 sm:p-5 bg-slate-900/5 shadow-inner">
             <div
               ref={canvasRef}
               onPointerMove={onPointerMoveCanvas}
               onPointerUp={onPointerUpCanvas}
-              className="relative w-full aspect-[1754/1240] rounded-xl bg-white shadow-xl overflow-hidden touch-none select-none border border-[#cbd5e1]"
+              className="relative w-full aspect-[1754/1240] rounded-2xl bg-white shadow-2xl overflow-hidden touch-none select-none border border-slate-200"
               style={{
                 backgroundImage: template.latar_path
                   ? `url('${template.latar_path}')`
@@ -357,8 +408,8 @@ export default function DesainerSertifikat({
                       absolute cursor-move transition-shadow
                       ${
                         terpilih
-                          ? "ring-2 ring-[#2563eb] ring-offset-1 bg-[#2563eb]/10 rounded-lg shadow-lg z-20"
-                          : "hover:ring-1 hover:ring-[#93c5fd] z-10"
+                          ? "ring-2 ring-[#2563eb] ring-offset-2 bg-[#2563eb]/10 rounded-xl shadow-lg z-20"
+                          : "hover:ring-1 hover:ring-blue-300 z-10"
                       }
                     `}
                     style={{
@@ -375,8 +426,8 @@ export default function DesainerSertifikat({
                     }}
                   >
                     {el.jenis === "qr_code" ? (
-                      <div className="flex items-center justify-center p-1 bg-white/90 rounded border border-[#cbd5e1] shadow-sm">
-                        <QrCode className="h-12 w-12 sm:h-16 sm:w-16 text-[#0f172a]" />
+                      <div className="flex items-center justify-center p-2 bg-white/95 rounded-xl border border-slate-200 shadow-sm">
+                        <QrCode className="h-12 w-12 sm:h-16 sm:w-16 text-slate-900" />
                       </div>
                     ) : (
                       <div
@@ -404,11 +455,11 @@ export default function DesainerSertifikat({
 
         {/* KOLOM KANAN: INSPEKTOR PENGATURAN ELEMEN (4 Kolom) */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="kartu-putih p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-3">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs ring-1 ring-slate-900/5 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
               <div className="flex items-center gap-2">
                 <Settings2 className="h-4 w-4 text-[#2563eb]" />
-                <h3 className="text-sm font-bold text-[#0f172a]">
+                <h3 className="text-sm font-bold text-slate-900">
                   Inspektor Elemen
                 </h3>
               </div>
@@ -418,7 +469,7 @@ export default function DesainerSertifikat({
                   <button
                     type="button"
                     onClick={() => duplikasiElemen(elemenTerpilih)}
-                    className="rounded-lg p-1.5 text-[#475569] hover:bg-[#eff6ff] hover:text-[#2563eb]"
+                    className="rounded-lg p-1.5 text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                     title="Duplikasi Elemen"
                   >
                     <Copy className="h-4 w-4" />
@@ -426,7 +477,7 @@ export default function DesainerSertifikat({
                   <button
                     type="button"
                     onClick={() => hapusElemen(elemenTerpilih.id)}
-                    className="rounded-lg p-1.5 text-[#dc2626] hover:bg-[#fef2f2]"
+                    className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 transition-colors"
                     title="Hapus Elemen"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -437,9 +488,9 @@ export default function DesainerSertifikat({
 
             {elemenTerpilih ? (
               <div className="space-y-4 text-xs">
-                {/* Tipe Elemen */}
+                {/* Tipe Elemen / Teks Placeholder */}
                 <div>
-                  <span className="font-semibold text-[#334155] uppercase tracking-wider block mb-1">
+                  <span className="font-bold text-slate-700 uppercase tracking-wider block mb-1.5">
                     Placeholder / Teks
                   </span>
                   <input
@@ -450,10 +501,10 @@ export default function DesainerSertifikat({
                         teks_kustom: e.target.value,
                       })
                     }
-                    placeholder="Contoh: {{nama}}, {{nilai}}, dsb."
-                    className="w-full rounded-xl border border-[#cbd5e1] p-2.5 text-xs font-medium focus:border-[#2563eb] focus:outline-none"
+                    placeholder="Contoh: {{nama}}, {{nilai}}, {{grade}}..."
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium focus:border-[#2563eb] focus:outline-none"
                   />
-                  <div className="flex flex-wrap gap-1 mt-1.5">
+                  <div className="flex flex-wrap gap-1 mt-2">
                     {[
                       "{{nama}}",
                       "{{judul_ujian}}",
@@ -471,7 +522,11 @@ export default function DesainerSertifikat({
                             teks_kustom: tag,
                           })
                         }
-                        className="rounded bg-[#eff6ff] px-2 py-0.5 text-[10px] font-bold text-[#2563eb] hover:bg-[#dbeafe]"
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold transition-colors ${
+                          tag === "{{grade}}"
+                            ? "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+                            : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                        }`}
                       >
                         {tag}
                       </button>
@@ -481,7 +536,7 @@ export default function DesainerSertifikat({
 
                 {/* Font Family (15 Curated Google Fonts) */}
                 <div>
-                  <label className="font-semibold text-[#334155] uppercase tracking-wider block mb-1">
+                  <label className="font-bold text-slate-700 uppercase tracking-wider block mb-1.5">
                     Font Family (15 Google Fonts)
                   </label>
                   <select
@@ -491,7 +546,7 @@ export default function DesainerSertifikat({
                         font_family: e.target.value,
                       })
                     }
-                    className="w-full rounded-xl border border-[#cbd5e1] bg-white p-2 text-xs font-semibold focus:border-[#2563eb] focus:outline-none"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold focus:border-[#2563eb] focus:outline-none"
                   >
                     {DAFTAR_GOOGLE_FONTS.map((font) => (
                       <option key={font} value={font} style={{ fontFamily: font }}>
@@ -504,7 +559,7 @@ export default function DesainerSertifikat({
                 {/* Ukuran Font & Warna */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="font-semibold text-[#334155] uppercase tracking-wider block mb-1">
+                    <label className="font-bold text-slate-700 uppercase tracking-wider block mb-1.5">
                       Ukuran (pt)
                     </label>
                     <input
@@ -517,12 +572,12 @@ export default function DesainerSertifikat({
                           font_size_pt: Number(e.target.value),
                         })
                       }
-                      className="w-full rounded-xl border border-[#cbd5e1] p-2 text-xs font-semibold focus:border-[#2563eb] focus:outline-none"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="font-semibold text-[#334155] uppercase tracking-wider block mb-1">
+                    <label className="font-bold text-slate-700 uppercase tracking-wider block mb-1.5">
                       Warna Teks
                     </label>
                     <div className="flex items-center gap-2">
@@ -534,7 +589,7 @@ export default function DesainerSertifikat({
                             warna: e.target.value,
                           })
                         }
-                        className="h-8 w-8 rounded-lg cursor-pointer border border-[#cbd5e1]"
+                        className="h-10 w-10 rounded-xl cursor-pointer border border-slate-200"
                       />
                       <input
                         type="text"
@@ -544,7 +599,7 @@ export default function DesainerSertifikat({
                             warna: e.target.value,
                           })
                         }
-                        className="flex-1 rounded-xl border border-[#cbd5e1] p-1.5 text-xs font-mono uppercase"
+                        className="flex-1 min-h-[42px] rounded-xl border border-slate-200 px-2 py-1 text-xs font-mono uppercase"
                       />
                     </div>
                   </div>
@@ -553,7 +608,7 @@ export default function DesainerSertifikat({
                 {/* Gaya & Ketebalan Font */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="font-semibold text-[#334155] uppercase tracking-wider block mb-1">
+                    <label className="font-bold text-slate-700 uppercase tracking-wider block mb-1.5">
                       Ketebalan
                     </label>
                     <select
@@ -563,7 +618,7 @@ export default function DesainerSertifikat({
                           font_weight: e.target.value as any,
                         })
                       }
-                      className="w-full rounded-xl border border-[#cbd5e1] bg-white p-2 text-xs font-semibold"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"
                     >
                       <option value="normal">Normal (400)</option>
                       <option value="600">Semi Bold (600)</option>
@@ -573,7 +628,7 @@ export default function DesainerSertifikat({
                   </div>
 
                   <div>
-                    <label className="font-semibold text-[#334155] uppercase tracking-wider block mb-1">
+                    <label className="font-bold text-slate-700 uppercase tracking-wider block mb-1.5">
                       Gaya Font
                     </label>
                     <select
@@ -583,7 +638,7 @@ export default function DesainerSertifikat({
                           font_style: e.target.value as any,
                         })
                       }
-                      className="w-full rounded-xl border border-[#cbd5e1] bg-white p-2 text-xs font-semibold"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"
                     >
                       <option value="normal">Normal</option>
                       <option value="italic">Italic (Miring)</option>
@@ -594,7 +649,7 @@ export default function DesainerSertifikat({
                 {/* Perataan Teks & Word Wrap */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="font-semibold text-[#334155] uppercase tracking-wider block mb-1">
+                    <label className="font-bold text-slate-700 uppercase tracking-wider block mb-1.5">
                       Rata Teks
                     </label>
                     <select
@@ -604,7 +659,7 @@ export default function DesainerSertifikat({
                           text_align: e.target.value as any,
                         })
                       }
-                      className="w-full rounded-xl border border-[#cbd5e1] bg-white p-2 text-xs font-semibold"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"
                     >
                       <option value="center">Tengah (Center)</option>
                       <option value="left">Kiri (Left)</option>
@@ -613,7 +668,7 @@ export default function DesainerSertifikat({
                   </div>
 
                   <div className="flex flex-col justify-end">
-                    <label className="flex items-center gap-2 cursor-pointer pb-2">
+                    <label className="flex items-center gap-2 cursor-pointer pb-2.5">
                       <input
                         type="checkbox"
                         checked={elemenTerpilih.word_wrap}
@@ -622,9 +677,9 @@ export default function DesainerSertifikat({
                             word_wrap: e.target.checked,
                           })
                         }
-                        className="h-4 w-4 accent-[#2563eb]"
+                        className="h-4 w-4 rounded accent-[#2563eb]"
                       />
-                      <span className="font-semibold text-[#0f172a]">
+                      <span className="font-bold text-slate-800">
                         Word Wrap
                       </span>
                     </label>
@@ -632,13 +687,13 @@ export default function DesainerSertifikat({
                 </div>
 
                 {/* Posisi Koordinat Persen & Lebar */}
-                <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-3 space-y-2">
-                  <span className="font-semibold text-[#334155] uppercase tracking-wider block">
+                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3.5 space-y-2">
+                  <span className="font-bold text-slate-700 uppercase tracking-wider block">
                     Koordinat & Ukuran (% Canvas)
                   </span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <span className="text-[#64748b]">X:</span>
+                      <span className="text-slate-400 font-bold">X:</span>
                       <input
                         type="number"
                         min={0}
@@ -649,11 +704,11 @@ export default function DesainerSertifikat({
                             x_persen: Number(e.target.value),
                           })
                         }
-                        className="w-full rounded-lg border border-[#cbd5e1] bg-white p-1.5 text-center font-bold"
+                        className="w-full rounded-lg border border-slate-200 bg-white p-1.5 text-center font-bold"
                       />
                     </div>
                     <div>
-                      <span className="text-[#64748b]">Y:</span>
+                      <span className="text-slate-400 font-bold">Y:</span>
                       <input
                         type="number"
                         min={0}
@@ -664,11 +719,11 @@ export default function DesainerSertifikat({
                             y_persen: Number(e.target.value),
                           })
                         }
-                        className="w-full rounded-lg border border-[#cbd5e1] bg-white p-1.5 text-center font-bold"
+                        className="w-full rounded-lg border border-slate-200 bg-white p-1.5 text-center font-bold"
                       />
                     </div>
                     <div>
-                      <span className="text-[#64748b]">Lebar:</span>
+                      <span className="text-slate-400 font-bold">Lebar:</span>
                       <input
                         type="number"
                         min={5}
@@ -679,14 +734,14 @@ export default function DesainerSertifikat({
                             lebar_persen: Number(e.target.value),
                           })
                         }
-                        className="w-full rounded-lg border border-[#cbd5e1] bg-white p-1.5 text-center font-bold"
+                        className="w-full rounded-lg border border-slate-200 bg-white p-1.5 text-center font-bold"
                       />
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center text-xs text-[#64748b]">
+              <div className="p-8 text-center text-xs text-slate-400">
                 Pilih atau klik salah satu elemen di canvas untuk mengatur properti teks dan posisinya.
               </div>
             )}

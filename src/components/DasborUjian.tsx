@@ -17,6 +17,11 @@ import {
   FileText,
   ShieldAlert,
   RefreshCw,
+  Repeat,
+  Zap,
+  Infinity as InfinityIcon,
+  Layers,
+  HelpCircle,
 } from "lucide-react";
 import type {
   ModeJadwal,
@@ -56,7 +61,7 @@ const FORM_AWAL: FormUjianState = {
   acak_soal: true,
   acak_pilihan: true,
   batas_pelanggaran: 3,
-  maks_percobaan: "",
+  maks_percobaan: "1",
   mode_jadwal: "dadakan",
   jadwal_mulai: "",
   jadwal_selesai: "",
@@ -64,29 +69,36 @@ const FORM_AWAL: FormUjianState = {
   status: "draf",
 };
 
-const LABEL_STATUS: Record<StatusUjian, { teks: string; kelas: string }> = {
+const LABEL_STATUS: Record<
+  StatusUjian,
+  { teks: string; kelas: string; titik: string }
+> = {
   draf: {
     teks: "Draf",
-    kelas: "bg-[#fff7ed] text-[#ea580c] border border-[#fdba74]",
+    kelas: "bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]",
+    titik: "bg-[#ea580c]",
   },
   terbit: {
     teks: "Terbit",
-    kelas: "bg-[#f0fdf4] text-[#16a34a] border border-[#bbf7d0]",
+    kelas: "bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0]",
+    titik: "bg-[#16a34a]",
   },
   ditutup: {
     teks: "Ditutup",
-    kelas: "bg-[#fef2f2] text-[#dc2626] border border-[#fecaca]",
+    kelas: "bg-[#fef2f2] text-[#991b1b] border border-[#fecaca]",
+    titik: "bg-[#dc2626]",
   },
   arsip: {
     teks: "Arsip",
-    kelas: "bg-[#f1f5f9] text-[#475569] border border-[#cbd5e1]",
+    kelas: "bg-[#f8fafc] text-[#475569] border border-[#cbd5e1]",
+    titik: "bg-[#64748b]",
   },
 };
 
-const LABEL_JADWAL: Record<ModeJadwal, string> = {
-  dadakan: "Dadakan",
-  terjadwal: "Terjadwal",
-  berulang: "Berulang",
+const LABEL_JADWAL: Record<ModeJadwal, { label: string; icon: typeof Zap }> = {
+  dadakan: { label: "Dadakan", icon: Zap },
+  terjadwal: { label: "Terjadwal", icon: Calendar },
+  berulang: { label: "Berulang", icon: Repeat },
 };
 
 function keInputDateTimeLocal(isoString: string | null): string {
@@ -104,6 +116,7 @@ function formatTanggalIndo(isoString: string | null): string {
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleString("id-ID", {
+    timeZone: "Asia/Jakarta",
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -123,7 +136,9 @@ export default function DasborUjian() {
 
   const [bukaModal, setBukaModal] = useState(false);
   const [modeEdit, setModeEdit] = useState(false);
-  const [tipePercobaan, setTipePercobaan] = useState<"sekali" | "berkali_kali" | "tak_terbatas">("sekali");
+  const [tipePercobaan, setTipePercobaan] = useState<
+    "sekali" | "berkali_kali" | "tak_terbatas"
+  >("sekali");
   const [form, setForm] = useState<FormUjianState>(FORM_AWAL);
   const [sedangSimpan, setSedangSimpan] = useState(false);
   const [errorForm, setErrorForm] = useState<string | null>(null);
@@ -142,7 +157,9 @@ export default function DasborUjian() {
       }
       setDaftarUjian(json.ujian || []);
     } catch (err: unknown) {
-      setPesanError(err instanceof Error ? err.message : "Gagal memuat daftar ujian.");
+      setPesanError(
+        err instanceof Error ? err.message : "Gagal memuat daftar ujian."
+      );
     } finally {
       setSedangMuat(false);
     }
@@ -183,7 +200,8 @@ export default function DasborUjian() {
       acak_soal: ujian.acak_soal,
       acak_pilihan: ujian.acak_pilihan,
       batas_pelanggaran: ujian.batas_pelanggaran,
-      maks_percobaan: ujian.maks_percobaan !== null ? String(ujian.maks_percobaan) : "",
+      maks_percobaan:
+        ujian.maks_percobaan !== null ? String(ujian.maks_percobaan) : "",
       mode_jadwal: ujian.mode_jadwal,
       jadwal_mulai: keInputDateTimeLocal(ujian.jadwal_mulai),
       jadwal_selesai: keInputDateTimeLocal(ujian.jadwal_selesai),
@@ -198,62 +216,72 @@ export default function DasborUjian() {
     e.preventDefault();
     setSedangSimpan(true);
     setErrorForm(null);
-    setPesanSukses(null);
 
     try {
-      let maksPercobaanFinal: number | null = 1;
+      if (!form.judul.trim()) {
+        throw new Error("Judul ujian wajib diisi.");
+      }
+
+      let payloadMaksPercobaan: number | null = null;
       if (tipePercobaan === "sekali") {
-        maksPercobaanFinal = 1;
+        payloadMaksPercobaan = 1;
       } else if (tipePercobaan === "berkali_kali") {
-        maksPercobaanFinal = Math.max(2, Number(form.maks_percobaan) || 2);
+        const parsed = Number(form.maks_percobaan);
+        if (!parsed || parsed < 2) {
+          throw new Error(
+            "Untuk opsi berkali-kali, masukkan batas pengulangan minimal 2 kali."
+          );
+        }
+        payloadMaksPercobaan = parsed;
       } else {
-        maksPercobaanFinal = null;
+        payloadMaksPercobaan = null;
       }
 
       const payload = {
-        ...(modeEdit && form.id ? { id: form.id } : {}),
         judul: form.judul.trim(),
         deskripsi: form.deskripsi.trim() || null,
         petunjuk: form.petunjuk.trim() || null,
         jumlah_soal_tampil: Number(form.jumlah_soal_tampil),
-        timer_aktif: form.timer_aktif,
+        timer_aktif: Boolean(form.timer_aktif),
         durasi_menit: Number(form.durasi_menit),
         nilai_kelulusan: Number(form.nilai_kelulusan),
-        acak_soal: form.acak_soal,
-        acak_pilihan: form.acak_pilihan,
+        acak_soal: Boolean(form.acak_soal),
+        acak_pilihan: Boolean(form.acak_pilihan),
         batas_pelanggaran: Number(form.batas_pelanggaran),
-        maks_percobaan: maksPercobaanFinal,
+        maks_percobaan: payloadMaksPercobaan,
         mode_jadwal: form.mode_jadwal,
-        jadwal_mulai:
-          form.mode_jadwal === "terjadwal" && form.jadwal_mulai
-            ? new Date(form.jadwal_mulai).toISOString()
-            : null,
-        jadwal_selesai:
-          form.mode_jadwal === "terjadwal" && form.jadwal_selesai
-            ? new Date(form.jadwal_selesai).toISOString()
-            : null,
+        jadwal_mulai: form.jadwal_mulai ? new Date(form.jadwal_mulai).toISOString() : null,
+        jadwal_selesai: form.jadwal_selesai ? new Date(form.jadwal_selesai).toISOString() : null,
         tampilkan_pembahasan: form.tampilkan_pembahasan,
         status: form.status,
       };
 
-      const res = await fetch("/api/admin/ujian", {
-        method: modeEdit ? "PATCH" : "POST",
+      const url = modeEdit ? `/api/admin/ujian/${form.id}` : "/api/admin/ujian";
+      const method = modeEdit ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.error || "Gagal menyimpan ujian.");
+        throw new Error(json.error || "Gagal menyimpan data ujian.");
       }
 
-      setBukaModal(false);
       setPesanSukses(
-        modeEdit ? "Pengaturan ujian berhasil diperbarui." : "Ujian baru berhasil dibuat."
+        modeEdit
+          ? "Pengaturan ujian berhasil diperbarui."
+          : "Ujian baru berhasil dibuat."
       );
-      await muatDaftarUjian();
+      setBukaModal(false);
+      muatDaftarUjian();
       setTimeout(() => setPesanSukses(null), 4000);
     } catch (err: unknown) {
-      setErrorForm(err instanceof Error ? err.message : "Gagal menyimpan ujian.");
+      setErrorForm(
+        err instanceof Error ? err.message : "Terjadi kesalahan saat menyimpan."
+      );
     } finally {
       setSedangSimpan(false);
     }
@@ -263,69 +291,77 @@ export default function DasborUjian() {
     if (!ujianAkanDihapus) return;
     setSedangHapus(true);
     setPesanError(null);
-    setPesanSukses(null);
+
     try {
-      const res = await fetch(
-        `/api/admin/ujian?id=${encodeURIComponent(ujianAkanDihapus.id)}`,
-        { method: "DELETE" }
-      );
+      const res = await fetch(`/api/admin/ujian/${ujianAkanDihapus.id}`, {
+        method: "DELETE",
+      });
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json.error || "Gagal menghapus ujian.");
       }
+
+      setPesanSukses(`Ujian "${ujianAkanDihapus.judul}" berhasil dihapus.`);
       setUjianAkanDihapus(null);
-      setPesanSukses("Ujian berhasil dihapus.");
-      await muatDaftarUjian();
+      muatDaftarUjian();
       setTimeout(() => setPesanSukses(null), 4000);
     } catch (err: unknown) {
-      setPesanError(err instanceof Error ? err.message : "Gagal menghapus ujian.");
+      setPesanError(
+        err instanceof Error ? err.message : "Gagal menghapus ujian."
+      );
     } finally {
       setSedangHapus(false);
     }
   };
 
   const ujianTersaring = daftarUjian.filter((u) => {
-    const cocokStatus = filterStatus === "semua" || u.status === filterStatus;
-    const cocokCari =
-      !kataKunci.trim() ||
-      u.judul.toLowerCase().includes(kataKunci.trim().toLowerCase()) ||
-      (u.deskripsi || "").toLowerCase().includes(kataKunci.trim().toLowerCase());
-    return cocokStatus && cocokCari;
+    const cocokStatus =
+      filterStatus === "semua" ? true : u.status === filterStatus;
+    const cocokKataKunci = kataKunci.trim()
+      ? u.judul.toLowerCase().includes(kataKunci.toLowerCase()) ||
+        (u.deskripsi &&
+          u.deskripsi.toLowerCase().includes(kataKunci.toLowerCase()))
+      : true;
+    return cocokStatus && cocokKataKunci;
   });
 
   return (
     <div className="space-y-6">
+      {/* Toast Notifikasi */}
       {pesanSukses && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#16a34a]">
-          <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
-          <span>{pesanSukses}</span>
+        <div className="flex items-center gap-3 rounded-2xl border border-[#bbf7d0] bg-[#f0fdf4] p-4 text-[#166534] shadow-xs">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16a34a]" />
+          <span className="text-sm font-semibold">{pesanSukses}</span>
         </div>
       )}
       {pesanError && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[#dc2626]">
-          <AlertCircle className="h-5 w-5 flex-shrink-0" />
-          <span>{pesanError}</span>
+        <div className="flex items-center gap-3 rounded-2xl border border-[#fecaca] bg-[#fef2f2] p-4 text-[#991b1b] shadow-xs">
+          <AlertCircle className="h-5 w-5 shrink-0 text-[#dc2626]" />
+          <span className="text-sm font-semibold">{pesanError}</span>
         </div>
       )}
 
-      <div className="kartu-putih p-4 sm:p-5">
+      {/* Bar Pencarian & Filter Elegan */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs ring-1 ring-slate-900/5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
+            {/* Input Pencarian */}
             <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={kataKunci}
                 onChange={(e) => setKataKunci(e.target.value)}
-                placeholder="Cari judul atau deskripsi ujian..."
-                className="w-full rounded-xl border border-[#cbd5e1] bg-white py-2.5 pl-9 pr-3 text-sm text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                placeholder="Cari judul atau materi ujian..."
+                className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3 text-sm text-slate-900 transition-colors focus:border-[#2563eb] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
               />
             </div>
 
+            {/* Dropdown Filter Status */}
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="rounded-xl border border-[#cbd5e1] bg-white px-3 py-2.5 text-sm font-medium text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+              className="min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 transition-colors focus:border-[#2563eb] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
             >
               <option value="semua">Semua Status</option>
               <option value="draf">Draf</option>
@@ -335,22 +371,26 @@ export default function DasborUjian() {
             </select>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={muatDaftarUjian}
               disabled={sedangMuat}
-              className="tombol-sekunder !min-h-[44px] !px-3 !text-sm"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-all hover:bg-slate-50 hover:border-slate-300 disabled:opacity-50"
               title="Muat Ulang"
             >
-              <RefreshCw className={`h-4 w-4 ${sedangMuat ? "animate-spin" : ""}`} />
-              <span className="hidden sm:inline">Muat Ulang</span>
+              <RefreshCw
+                className={`h-4 w-4 text-slate-500 ${
+                  sedangMuat ? "animate-spin" : ""
+                }`}
+              />
+              <span className="hidden sm:inline">Segarkan</span>
             </button>
 
             <button
               type="button"
               onClick={bukaModalTambah}
-              className="tombol-utama !min-h-[44px] !text-sm"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8] hover:shadow-md"
             >
               <Plus className="h-4 w-4" />
               <span>Buat Ujian Baru</span>
@@ -359,82 +399,120 @@ export default function DasborUjian() {
         </div>
       </div>
 
+      {/* Daftar Kartu Ujian Modern */}
       {sedangMuat ? (
-        <div className="kartu-putih p-10 text-center text-sm text-[#475569]">
-          Memuat daftar ujian...
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-12 text-center text-sm font-semibold text-slate-500 shadow-xs ring-1 ring-slate-900/5">
+          <RefreshCw className="mx-auto h-6 w-6 animate-spin text-[#2563eb]" />
+          <p className="mt-2">Memuat daftar ujian...</p>
         </div>
       ) : ujianTersaring.length === 0 ? (
-        <div className="kartu-putih p-10 text-center space-y-3">
-          <FileText className="mx-auto h-10 w-10 text-[#94a3b8]" />
-          <p className="text-base font-semibold text-[#0f172a]">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-12 text-center space-y-3 shadow-xs ring-1 ring-slate-900/5">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <FileText className="h-6 w-6" />
+          </div>
+          <p className="text-base font-bold text-slate-900">
             {daftarUjian.length === 0
               ? "Belum ada ujian yang dibuat"
               : "Tidak ada ujian yang cocok dengan filter"}
           </p>
-          <p className="text-sm text-[#475569]">
+          <p className="text-sm text-slate-500 max-w-md mx-auto">
             {daftarUjian.length === 0
-              ? "Klik tombol \"Buat Ujian Baru\" untuk mulai membuat ujian dan bank soal."
-              : "Coba ubah kata kunci pencarian atau filter status."}
+              ? 'Klik tombol "Buat Ujian Baru" untuk mulai merancang ujian, kuis, dan bank soal.'
+              : "Coba sesuaikan kata kunci pencarian atau bersihkan filter status."}
           </p>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-4 sm:gap-5">
           {ujianTersaring.map((ujian) => {
             const infoStatus = LABEL_STATUS[ujian.status] || LABEL_STATUS.draf;
+            const JadwalIcon =
+              LABEL_JADWAL[ujian.mode_jadwal]?.icon || Calendar;
+
             return (
               <div
                 key={ujian.id}
-                className="kartu-putih p-5 transition-colors hover:border-[#93c5fd]"
+                className="group rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs transition-all duration-200 hover:border-blue-200 hover:shadow-md ring-1 ring-slate-900/5"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="space-y-2 flex-1 min-w-0">
+                  <div className="space-y-3 flex-1 min-w-0">
+                    {/* Header Judul & Badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-bold text-[#0f172a]">
+                      <h2 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                         {ujian.judul}
                       </h2>
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${infoStatus.kelas}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${infoStatus.kelas}`}
                       >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${infoStatus.titik}`}
+                        />
                         {infoStatus.teks}
                       </span>
-                      <span className="inline-flex items-center rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-xs font-semibold text-[#2563eb]">
-                        {LABEL_JADWAL[ujian.mode_jadwal]}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-xs font-semibold text-[#1d4ed8] border border-[#dbeafe]">
+                        <JadwalIcon className="h-3 w-3" />
+                        {LABEL_JADWAL[ujian.mode_jadwal]?.label ||
+                          ujian.mode_jadwal}
                       </span>
                     </div>
 
+                    {/* Deskripsi */}
                     {ujian.deskripsi && (
-                      <p className="text-sm text-[#475569] line-clamp-2">
+                      <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
                         {ujian.deskripsi}
                       </p>
                     )}
 
-                    <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-xs font-medium text-[#334155]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <BookOpen className="h-4 w-4 text-[#2563eb]" />
-                        Bank Soal: <strong>{ujian.jumlah_soal ?? 0}</strong> soal
-                        (Tampil: <strong>{ujian.jumlah_soal_tampil}</strong>)
+                    {/* Metrik & Parameter Ujian */}
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium text-slate-600">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 border border-slate-100">
+                        <BookOpen className="h-3.5 w-3.5 text-[#2563eb]" />
+                        <span>
+                          Bank Soal: <strong>{ujian.jumlah_soal ?? 0}</strong>{" "}
+                          soal (Tampil:{" "}
+                          <strong>{ujian.jumlah_soal_tampil}</strong>)
+                        </span>
                       </span>
 
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-4 w-4 text-[#2563eb]" />
-                        {ujian.timer_aktif
-                          ? `${ujian.durasi_menit} menit`
-                          : "Tanpa Timer"}
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 border border-slate-100">
+                        <Clock className="h-3.5 w-3.5 text-[#2563eb]" />
+                        <span>
+                          {ujian.timer_aktif
+                            ? `${ujian.durasi_menit} Menit`
+                            : "Tanpa Batas Waktu"}
+                        </span>
                       </span>
 
-                      <span className="inline-flex items-center gap-1.5">
-                        <Award className="h-4 w-4 text-[#16a34a]" />
-                        Nilai Kelulusan: <strong>{ujian.nilai_kelulusan}</strong>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50/50 px-2.5 py-1 border border-emerald-100 text-emerald-800">
+                        <Award className="h-3.5 w-3.5 text-[#16a34a]" />
+                        <span>
+                          KKM: <strong>{ujian.nilai_kelulusan}</strong>
+                        </span>
                       </span>
 
-                      <span className="inline-flex items-center gap-1.5">
-                        <ShieldAlert className="h-4 w-4 text-[#ea580c]" />
-                        Batas Pelanggaran: <strong>{ujian.batas_pelanggaran}</strong>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-orange-50/50 px-2.5 py-1 border border-orange-100 text-orange-800">
+                        <ShieldAlert className="h-3.5 w-3.5 text-[#ea580c]" />
+                        <span>
+                          Toleransi Pelanggaran:{" "}
+                          <strong>{ujian.batas_pelanggaran}x</strong>
+                        </span>
+                      </span>
+
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 border border-slate-100">
+                        <Repeat className="h-3.5 w-3.5 text-slate-500" />
+                        <span>
+                          {ujian.maks_percobaan === 1
+                            ? "Percobaan: 1x"
+                            : ujian.maks_percobaan !== null &&
+                              ujian.maks_percobaan >= 2
+                            ? `Percobaan: Maks ${ujian.maks_percobaan}x`
+                            : "Percobaan: Tak Terbatas"}
+                        </span>
                       </span>
                     </div>
 
+                    {/* Informasi Jadwal jika Terjadwal */}
                     {ujian.mode_jadwal === "terjadwal" && (
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-[#475569]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-slate-500">
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5 text-[#2563eb]" />
                           Mulai: {formatTanggalIndo(ujian.jadwal_mulai)}
@@ -446,31 +524,33 @@ export default function DasborUjian() {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 lg:flex-shrink-0">
+                  {/* Tombol Aksi Lengkap */}
+                  <div className="flex flex-wrap items-center gap-2 lg:flex-shrink-0 pt-2 lg:pt-0">
                     <Link
                       href={`/admin/ujian/${ujian.id}/soal`}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#2563eb] px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8] hover:shadow-md"
                     >
                       <BookOpen className="h-4 w-4" />
-                      <span>Kelola Bank Soal</span>
+                      <span>Bank Soal</span>
                     </Link>
 
                     <button
                       type="button"
                       onClick={() => bukaModalUbah(ujian)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0f172a] transition-colors hover:border-[#93c5fd] hover:bg-[#eff6ff]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all hover:border-blue-200 hover:bg-blue-50/50 hover:text-blue-700"
                     >
                       <Settings2 className="h-4 w-4 text-[#2563eb]" />
-                      <span>Ubah Pengaturan</span>
+                      <span>Atur</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setUjianAkanDihapus(ujian)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2 text-sm font-semibold text-[#dc2626] transition-colors hover:bg-[#fee2e2]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/40 px-3.5 py-2 text-sm font-semibold text-red-600 transition-all hover:bg-red-50 hover:border-red-300"
+                      title="Hapus Ujian"
                     >
                       <Trash2 className="h-4 w-4" />
-                      <span>Hapus Ujian</span>
+                      <span className="sr-only sm:not-sr-only">Hapus</span>
                     </button>
                   </div>
                 </div>
@@ -480,76 +560,97 @@ export default function DasborUjian() {
         </div>
       )}
 
+      {/* ==================================================================== *
+       *  MODAL BUAT / UBAH PENGATURAN UJIAN (MODERN SAAS 2026)                *
+       * ==================================================================== */}
       {bukaModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="my-8 w-full max-w-2xl rounded-2xl bg-white shadow-xl border border-[#e2e8f0]">
-            <div className="flex items-center justify-between border-b border-[#e2e8f0] px-6 py-4">
-              <h2 className="text-lg font-bold text-[#0f172a]">
-                {modeEdit ? "Ubah Pengaturan Ujian" : "Buat Ujian Baru"}
-              </h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs overflow-y-auto">
+          <div className="my-8 w-full max-w-2xl rounded-3xl bg-white shadow-2xl border border-slate-200/80 overflow-hidden ring-1 ring-slate-900/10">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  {modeEdit ? "Ubah Pengaturan Ujian" : "Buat Ujian Baru"}
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Konfigurasikan judul, aturan pengerjaan, KKM, jadwal, dan batas
+                  percobaan.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setBukaModal(false)}
-                className="rounded-lg p-1.5 text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a]"
+                className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={tanganiSimpanUjian} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+            <form
+              onSubmit={tanganiSimpanUjian}
+              className="p-6 space-y-6 max-h-[80vh] overflow-y-auto"
+            >
               {errorForm && (
-                <div className="flex items-center gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[#dc2626]">
-                  <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                <div className="flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+                  <AlertCircle className="h-5 w-5 shrink-0" />
                   <span>{errorForm}</span>
                 </div>
               )}
 
+              {/* Data Umum */}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
-                    Judul Ujian <span className="text-[#dc2626]">*</span>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    Judul Ujian <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={form.judul}
-                    onChange={(e) => setForm({ ...form, judul: e.target.value })}
-                    placeholder="Contoh: Ujian Tengah Semester Bahasa Arab"
-                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    onChange={(e) =>
+                      setForm({ ...form, judul: e.target.value })
+                    }
+                    placeholder="Contoh: Evaluasi Akhir Semester Pendidikan Agama Islam"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                     Deskripsi Singkat
                   </label>
                   <textarea
                     rows={2}
                     value={form.deskripsi}
-                    onChange={(e) => setForm({ ...form, deskripsi: e.target.value })}
-                    placeholder="Ringkasan materi atau tujuan ujian..."
-                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    onChange={(e) =>
+                      setForm({ ...form, deskripsi: e.target.value })
+                    }
+                    placeholder="Materi pokok, kelas/jurusan, atau tujuan evaluasi..."
+                    className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                     Petunjuk Pengerjaan
                   </label>
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={form.petunjuk}
-                    onChange={(e) => setForm({ ...form, petunjuk: e.target.value })}
-                    placeholder="Tuliskan tata tertib atau petunjuk sebelum peserta memulai..."
-                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    onChange={(e) =>
+                      setForm({ ...form, petunjuk: e.target.value })
+                    }
+                    placeholder="Tata tertib bagi peserta sebelum menekan tombol mulai..."
+                    className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
                   />
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              {/* Parameter Penilaian & Soal */}
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
-                    Jumlah Soal Tampil (1 – 200)
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    Soal Tampil (1-200)
                   </label>
                   <input
                     type="number"
@@ -558,15 +659,18 @@ export default function DasborUjian() {
                     required
                     value={form.jumlah_soal_tampil}
                     onChange={(e) =>
-                      setForm({ ...form, jumlah_soal_tampil: Number(e.target.value) })
+                      setForm({
+                        ...form,
+                        jumlah_soal_tampil: Number(e.target.value),
+                      })
                     }
-                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
-                    Nilai Kelulusan (0 – 100)
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    KKM Kelulusan (0-100)
                   </label>
                   <input
                     type="number"
@@ -575,15 +679,18 @@ export default function DasborUjian() {
                     required
                     value={form.nilai_kelulusan}
                     onChange={(e) =>
-                      setForm({ ...form, nilai_kelulusan: Number(e.target.value) })
+                      setForm({
+                        ...form,
+                        nilai_kelulusan: Number(e.target.value),
+                      })
                     }
-                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
-                    Batas Pelanggaran Anti-Curang
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    Batas Anti-Curang
                   </label>
                   <input
                     type="number"
@@ -591,107 +698,129 @@ export default function DasborUjian() {
                     required
                     value={form.batas_pelanggaran}
                     onChange={(e) =>
-                      setForm({ ...form, batas_pelanggaran: Number(e.target.value) })
+                      setForm({
+                        ...form,
+                        batas_pelanggaran: Number(e.target.value),
+                      })
                     }
-                    className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1.5">
-                    Aturan Jumlah Percobaan Ujian
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTipePercobaan("sekali");
-                        setForm({ ...form, maks_percobaan: "1" });
-                      }}
-                      className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all ${
-                        tipePercobaan === "sekali"
-                          ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]"
-                          : "border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]"
-                      }`}
-                    >
-                      Sekali saja (1x)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTipePercobaan("berkali_kali");
-                        setForm({
-                          ...form,
-                          maks_percobaan:
-                            form.maks_percobaan && Number(form.maks_percobaan) >= 2
-                              ? form.maks_percobaan
-                              : "2",
-                        });
-                      }}
-                      className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all ${
-                        tipePercobaan === "berkali_kali"
-                          ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]"
-                          : "border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]"
-                      }`}
-                    >
-                      Berkali-kali
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTipePercobaan("tak_terbatas");
-                        setForm({ ...form, maks_percobaan: "" });
-                      }}
-                      className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all ${
-                        tipePercobaan === "tak_terbatas"
-                          ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]"
-                          : "border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]"
-                      }`}
-                    >
-                      Tak terbatas
-                    </button>
-                  </div>
-
-                  {tipePercobaan === "berkali_kali" && (
-                    <div className="mt-2.5">
-                      <label className="block text-xs font-medium text-[#475569] mb-1">
-                        Batas Maksimal Pengulangan (minimal 2)
-                      </label>
-                      <input
-                        type="number"
-                        min={2}
-                        required
-                        value={form.maks_percobaan}
-                        onChange={(e) =>
-                          setForm({ ...form, maks_percobaan: e.target.value })
-                        }
-                        placeholder="Contoh: 3"
-                        className="w-full rounded-xl border border-[#cbd5e1] px-3.5 py-2 text-sm text-[#0f172a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
-                      />
-                    </div>
-                  )}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 space-y-3">
+              {/* SEGMENTED CARD: ATURAN JUMLAH PERCOBAAN UJIAN */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Aturan Jumlah Percobaan Ujian
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTipePercobaan("sekali");
+                      setForm({ ...form, maks_percobaan: "1" });
+                    }}
+                    className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
+                      tipePercobaan === "sekali"
+                        ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8] shadow-xs ring-2 ring-[#2563eb]/20"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span className="text-sm font-bold">Sekali Saja (1x)</span>
+                    <span className="text-xs text-slate-500 mt-0.5">
+                      Ujian resmi standar / UTS / UAS
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTipePercobaan("berkali_kali");
+                      setForm({
+                        ...form,
+                        maks_percobaan:
+                          form.maks_percobaan &&
+                          Number(form.maks_percobaan) >= 2
+                            ? form.maks_percobaan
+                            : "2",
+                      });
+                    }}
+                    className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
+                      tipePercobaan === "berkali_kali"
+                        ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8] shadow-xs ring-2 ring-[#2563eb]/20"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span className="text-sm font-bold">Berkali-kali</span>
+                    <span className="text-xs text-slate-500 mt-0.5">
+                      Bisa diulang hingga batas tertentu
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTipePercobaan("tak_terbatas");
+                      setForm({ ...form, maks_percobaan: "" });
+                    }}
+                    className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
+                      tipePercobaan === "tak_terbatas"
+                        ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8] shadow-xs ring-2 ring-[#2563eb]/20"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span className="text-sm font-bold">Tak Terbatas</span>
+                    <span className="text-xs text-slate-500 mt-0.5">
+                      Latihan mandiri bebas
+                    </span>
+                  </button>
+                </div>
+
+                {tipePercobaan === "berkali_kali" && (
+                  <div className="mt-2.5 rounded-2xl border border-blue-100 bg-blue-50/40 p-3.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Batas Maksimal Pengulangan (minimal 2 kali)
+                    </label>
+                    <input
+                      type="number"
+                      min={2}
+                      required
+                      value={form.maks_percobaan}
+                      onChange={(e) =>
+                        setForm({ ...form, maks_percobaan: e.target.value })
+                      }
+                      placeholder="Contoh: 3"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Timer Pengerjaan */}
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-3">
                 <label className="flex items-center justify-between cursor-pointer">
-                  <span className="text-sm font-semibold text-[#0f172a]">
-                    Aktifkan Timer Ujian
-                  </span>
+                  <div>
+                    <span className="text-sm font-bold text-slate-900">
+                      Aktifkan Timer Ujian
+                    </span>
+                    <p className="text-xs text-slate-500">
+                      Hitung mundur waktu otomatis saat peserta mulai mengerjakan
+                    </p>
+                  </div>
                   <input
                     type="checkbox"
                     checked={form.timer_aktif}
                     onChange={(e) =>
                       setForm({ ...form, timer_aktif: e.target.checked })
                     }
-                    className="h-5 w-5 accent-[#2563eb]"
+                    className="h-5 w-5 rounded accent-[#2563eb]"
                   />
                 </label>
 
                 {form.timer_aktif && (
-                  <div>
-                    <label className="block text-sm font-medium text-[#334155] mb-1">
-                      Durasi Ujian (menit, minimal 1)
+                  <div className="pt-2 border-t border-slate-200/60">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                      Durasi Ujian (Menit, minimal 1)
                     </label>
                     <input
                       type="number"
@@ -699,64 +828,82 @@ export default function DasborUjian() {
                       required
                       value={form.durasi_menit}
                       onChange={(e) =>
-                        setForm({ ...form, durasi_menit: Number(e.target.value) })
+                        setForm({
+                          ...form,
+                          durasi_menit: Number(e.target.value),
+                        })
                       }
-                      className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
                 )}
               </div>
 
+              {/* Opsi Pengacakan Soal & Jawaban */}
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="flex items-center justify-between rounded-xl border border-[#e2e8f0] p-3.5 cursor-pointer">
-                  <span className="text-sm font-medium text-[#0f172a]">
-                    Acak Urutan Soal
-                  </span>
+                <label className="flex items-center justify-between rounded-2xl border border-slate-200/80 p-4 cursor-pointer hover:bg-slate-50/50 transition-colors">
+                  <div>
+                    <span className="text-sm font-bold text-slate-900 block">
+                      Acak Urutan Soal
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      Urutan nomor berbeda bagi tiap peserta
+                    </span>
+                  </div>
                   <input
                     type="checkbox"
                     checked={form.acak_soal}
                     onChange={(e) =>
                       setForm({ ...form, acak_soal: e.target.checked })
                     }
-                    className="h-5 w-5 accent-[#2563eb]"
+                    className="h-5 w-5 rounded accent-[#2563eb]"
                   />
                 </label>
 
-                <label className="flex items-center justify-between rounded-xl border border-[#e2e8f0] p-3.5 cursor-pointer">
-                  <span className="text-sm font-medium text-[#0f172a]">
-                    Acak Pilihan Jawaban
-                  </span>
+                <label className="flex items-center justify-between rounded-2xl border border-slate-200/80 p-4 cursor-pointer hover:bg-slate-50/50 transition-colors">
+                  <div>
+                    <span className="text-sm font-bold text-slate-900 block">
+                      Acak Pilihan Jawaban
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      Opsi A, B, C, D diacak posisinya
+                    </span>
+                  </div>
                   <input
                     type="checkbox"
                     checked={form.acak_pilihan}
                     onChange={(e) =>
                       setForm({ ...form, acak_pilihan: e.target.checked })
                     }
-                    className="h-5 w-5 accent-[#2563eb]"
+                    className="h-5 w-5 rounded accent-[#2563eb]"
                   />
                 </label>
               </div>
 
+              {/* Mode Jadwal & Pembahasan */}
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                     Mode Jadwal
                   </label>
                   <select
                     value={form.mode_jadwal}
                     onChange={(e) =>
-                      setForm({ ...form, mode_jadwal: e.target.value as ModeJadwal })
+                      setForm({
+                        ...form,
+                        mode_jadwal: e.target.value as ModeJadwal,
+                      })
                     }
-                    className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
                   >
-                    <option value="dadakan">Dadakan</option>
-                    <option value="terjadwal">Terjadwal</option>
+                    <option value="dadakan">Dadakan (Kapan Saja)</option>
+                    <option value="terjadwal">Terjadwal (Rentang Waktu)</option>
                     <option value="berulang">Berulang</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                     Tampilkan Pembahasan
                   </label>
                   <select
@@ -764,41 +911,43 @@ export default function DasborUjian() {
                     onChange={(e) =>
                       setForm({
                         ...form,
-                        tampilkan_pembahasan: e.target.value as TampilkanPembahasan,
+                        tampilkan_pembahasan: e.target
+                          .value as TampilkanPembahasan,
                       })
                     }
-                    className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
                   >
+                    <option value="setelah_ditutup">Setelah Ujian Ditutup</option>
+                    <option value="langsung">Langsung Setelah Selesai</option>
                     <option value="tidak_pernah">Tidak Pernah</option>
-                    <option value="setelah_ditutup">Setelah Ditutup</option>
-                    <option value="langsung">Langsung</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#0f172a] mb-1">
-                    Status Ujian
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    Status Publikasi
                   </label>
                   <select
                     value={form.status}
                     onChange={(e) =>
                       setForm({ ...form, status: e.target.value as StatusUjian })
                     }
-                    className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3 py-2.5 text-sm focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#dbeafe]"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#2563eb] focus:outline-none"
                   >
-                    <option value="draf">Draf</option>
-                    <option value="terbit">Terbit</option>
+                    <option value="draf">Draf (Disimpan Sementara)</option>
+                    <option value="terbit">Terbit (Dapat Diakses Peserta)</option>
                     <option value="ditutup">Ditutup</option>
                     <option value="arsip">Arsip</option>
                   </select>
                 </div>
               </div>
 
+              {/* Form Input Rentang Jadwal */}
               {form.mode_jadwal === "terjadwal" && (
-                <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-[#dbeafe] bg-[#eff6ff] p-4">
+                <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-blue-100 bg-blue-50/30 p-4">
                   <div>
-                    <label className="block text-sm font-semibold text-[#0f172a] mb-1">
-                      Tanggal & Waktu Mulai
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Waktu Mulai Ujian
                     </label>
                     <input
                       type="datetime-local"
@@ -807,12 +956,12 @@ export default function DasborUjian() {
                       onChange={(e) =>
                         setForm({ ...form, jadwal_mulai: e.target.value })
                       }
-                      className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3 py-2 text-sm focus:border-[#2563eb] focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-[#0f172a] mb-1">
-                      Tanggal & Waktu Selesai
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Waktu Selesai Ujian
                     </label>
                     <input
                       type="datetime-local"
@@ -821,30 +970,35 @@ export default function DasborUjian() {
                       onChange={(e) =>
                         setForm({ ...form, jadwal_selesai: e.target.value })
                       }
-                      className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3 py-2 text-sm focus:border-[#2563eb] focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 border-t border-[#e2e8f0] pt-4">
+              {/* Footer Modal */}
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setBukaModal(false)}
-                  className="tombol-sekunder !min-h-[44px] !text-sm"
+                  disabled={sedangSimpan}
+                  className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={sedangSimpan}
-                  className="tombol-utama !min-h-[44px] !text-sm"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#2563eb] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8] hover:shadow-md disabled:opacity-50"
                 >
-                  {sedangSimpan
-                    ? "Menyimpan..."
-                    : modeEdit
-                    ? "Simpan Perubahan"
-                    : "Simpan Ujian"}
+                  {sedangSimpan ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <span>{modeEdit ? "Simpan Perubahan" : "Buat Ujian"}</span>
+                  )}
                 </button>
               </div>
             </form>
@@ -852,31 +1006,36 @@ export default function DasborUjian() {
         </div>
       )}
 
+      {/* ==================================================================== *
+       *  MODAL KONFIRMASI HAPUS UJIAN                                         *
+       * ==================================================================== */}
       {ujianAkanDihapus && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#e2e8f0] space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#fef2f2] text-[#dc2626]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
+            <div className="flex items-center gap-3 text-red-600 mb-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-100">
                 <Trash2 className="h-5 w-5" />
               </div>
-              <div>
-                <h3 className="text-base font-bold text-[#0f172a]">
-                  Hapus Ujian?
-                </h3>
-                <p className="mt-1 text-sm text-[#475569]">
-                  Ujian <strong>{ujianAkanDihapus.judul}</strong> beserta seluruh
-                  soal di dalamnya akan dihapus permanen. Tindakan ini tidak dapat
-                  dibatalkan.
-                </p>
-              </div>
+              <h3 className="text-lg font-bold text-slate-900">
+                Hapus Ujian Permanen?
+              </h3>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Apakah Anda yakin ingin menghapus ujian{" "}
+              <strong className="text-slate-900">
+                &quot;{ujianAkanDihapus.judul}&quot;
+              </strong>
+              ? Seluruh bank soal dan riwayat percobaan terkait akan dihapus
+              secara permanen.
+            </p>
+
+            <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setUjianAkanDihapus(null)}
                 disabled={sedangHapus}
-                className="tombol-sekunder !min-h-[42px] !text-sm"
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -884,9 +1043,16 @@ export default function DasborUjian() {
                 type="button"
                 onClick={tanganiHapusUjian}
                 disabled={sedangHapus}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[#dc2626] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b91c1c] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
               >
-                {sedangHapus ? "Menghapus..." : "Ya, Hapus Ujian"}
+                {sedangHapus ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <span>Menghapus...</span>
+                  </>
+                ) : (
+                  <span>Ya, Hapus Ujian</span>
+                )}
               </button>
             </div>
           </div>

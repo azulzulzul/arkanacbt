@@ -8,19 +8,20 @@ import {
   ShieldAlert,
   Ban,
   CheckCircle2,
-  XCircle,
   Clock,
   RotateCcw,
   AlertTriangle,
   FileSpreadsheet,
-  Calendar,
   X,
   ChevronLeft,
   ChevronRight,
-  User,
-  BookOpen,
   Award,
+  Sparkles,
+  Info,
+  Calendar,
+  Layers,
 } from "lucide-react";
+import { dapatkanInfoGrade, hitungGrade, type GradeArab } from "@/lib/grade";
 
 export interface ItemPercobaanAdmin {
   id: string;
@@ -40,6 +41,7 @@ export interface ItemPercobaanAdmin {
   total_soal: number;
   nilai: number;
   lulus: boolean;
+  grade?: GradeArab | null;
   jumlah_pelanggaran: number;
   alasan_anulir: string | null;
   dianulir_oleh: string | null;
@@ -114,7 +116,7 @@ function terjemahkanJenisPelanggaran(jenis: string): string {
     window_blur: "Layar Kehilangan Fokus",
     fullscreen_exit: "Keluar dari Mode Layar Penuh",
     inspect_or_devtools: "Membuka Alat Pengembang (DevTools)",
-    right_click: "Klik Kanan / Konteks Terlarang",
+    right_click: "Klik Kanan / Menu Konteks",
     copy_paste: "Penyalinan Teks Soal",
     auto_submit: "Diskualifikasi Otomatis Terlampaui",
   };
@@ -209,7 +211,6 @@ export default function DasborHasilAdmin() {
     muatData();
   }, [muatData]);
 
-  // Handle Reset Filter
   const handleResetFilter = () => {
     setFilterUjian("semua");
     setFilterStatus("semua");
@@ -219,7 +220,6 @@ export default function DasborHasilAdmin() {
     setHalaman(1);
   };
 
-  // Handle Ekspor CSV
   const handleEksporCsv = async () => {
     setSedangEkspor(true);
     setPesanError(null);
@@ -260,14 +260,12 @@ export default function DasborHasilAdmin() {
     }
   };
 
-  // Buka Modal Anulir
   const handleBukaModalAnulir = (item: ItemPercobaanAdmin) => {
     setPercobaanTargetAnulir(item);
     setAlasanAnulirInput("");
     setModalAnulirBuka(true);
   };
 
-  // Eksekusi Anulir
   const handleEksekusiAnulir = async () => {
     if (!percobaanTargetAnulir) return;
     if (!alasanAnulirInput.trim() || alasanAnulirInput.trim().length < 3) {
@@ -310,7 +308,6 @@ export default function DasborHasilAdmin() {
     }
   };
 
-  // Buka Modal Log Pelanggaran
   const handleBukaModalLog = async (item: ItemPercobaanAdmin) => {
     setSedangMuatLog(true);
     setModalLogBuka(true);
@@ -344,81 +341,102 @@ export default function DasborHasilAdmin() {
 
   return (
     <div className="space-y-6">
-      {/* Notifikasi Pesan Sukses / Error */}
+      {/* Toast Notifikasi */}
       {pesanSukses && (
-        <div className="flex items-center gap-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] p-4 text-[#166534]">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16a34a]" />
+        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 shadow-xs">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
           <p className="text-sm font-semibold">{pesanSukses}</p>
         </div>
       )}
 
       {pesanError && (
-        <div className="flex items-center gap-3 rounded-xl border border-[#fecaca] bg-[#fef2f2] p-4 text-[#991b1b]">
-          <AlertTriangle className="h-5 w-5 shrink-0 text-[#ea580c]" />
+        <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-xs">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600" />
           <p className="text-sm font-semibold">{pesanError}</p>
         </div>
       )}
 
       {/* Header & Statistik Utama */}
-      <div className="kartu-putih p-6">
+      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs ring-1 ring-slate-900/5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-xl font-bold text-[#0f172a] sm:text-2xl">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 border border-blue-200">
+                <Sparkles className="h-3.5 w-3.5 text-[#2563eb]" />
+                Monitoring & Evaluasi
+              </span>
+            </div>
+            <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
               Dasbor Hasil & Percobaan Ujian
             </h1>
-            <p className="mt-1 text-sm text-[#475569]">
-              Pantau nilai peserta, log pelanggaran anti-curang, status kelulusan,
-              anulir nilai, dan unduh rekap berkas CSV.
+            <p className="mt-1 text-sm text-slate-500 max-w-2xl">
+              Pantau rekapitulasi nilai peserta, grade predikat kelulusan, audit
+              log pelanggaran anti-curang, anulir nilai resmi, dan ekspor CSV.
             </p>
           </div>
+
           <button
             onClick={handleEksporCsv}
             disabled={sedangEkspor || totalRecords === 0}
-            className="flex items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:bg-[#94a3b8]"
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8] hover:shadow-md disabled:cursor-not-allowed disabled:bg-slate-300"
           >
             {sedangEkspor ? (
               <>
                 <RotateCcw className="h-4 w-4 animate-spin" />
-                Mengekspor CSV...
+                <span>Mengekspor CSV...</span>
               </>
             ) : (
               <>
                 <Download className="h-4 w-4" />
-                Ekspor CSV ({totalRecords})
+                <span>Ekspor CSV ({totalRecords})</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Kartu Ringkasan Metrik */}
+        {/* Kartu Ringkasan Metrik Modern */}
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4">
-            <span className="text-xs font-semibold text-[#64748b]">Total Percobaan</span>
-            <p className="mt-1 text-2xl font-black text-[#0f172a]">
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 transition-all hover:bg-slate-50">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Total Percobaan
+            </span>
+            <p className="mt-1.5 text-2xl font-black text-slate-900">
               {statistik.total_percobaan}
             </p>
           </div>
-          <div className="rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] p-4">
-            <span className="text-xs font-semibold text-[#166534]">Peserta Lulus</span>
-            <p className="mt-1 text-2xl font-black text-[#16a34a]">
+
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50/70">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+              Peserta Lulus
+            </span>
+            <p className="mt-1.5 text-2xl font-black text-emerald-700">
               {statistik.total_lulus}
             </p>
           </div>
-          <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4">
-            <span className="text-xs font-semibold text-[#64748b]">Rata-rata Nilai</span>
-            <p className="mt-1 text-2xl font-black text-[#2563eb]">
+
+          <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 transition-all hover:bg-blue-50/70">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-800">
+              Rata-rata Nilai
+            </span>
+            <p className="mt-1.5 text-2xl font-black text-[#2563eb]">
               {statistik.rata_rata_nilai}
             </p>
           </div>
-          <div className="rounded-xl border border-[#fed7aa] bg-[#fff7ed] p-4">
-            <span className="text-xs font-semibold text-[#9a3412]">Total Pelanggaran</span>
-            <p className="mt-1 text-2xl font-black text-[#ea580c]">
+
+          <div className="rounded-2xl border border-orange-200 bg-orange-50/40 p-4 transition-all hover:bg-orange-50/70">
+            <span className="text-xs font-bold uppercase tracking-wider text-orange-800">
+              Total Pelanggaran
+            </span>
+            <p className="mt-1.5 text-2xl font-black text-[#ea580c]">
               {statistik.total_pelanggaran}
             </p>
           </div>
-          <div className="col-span-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] p-4 sm:col-span-1">
-            <span className="text-xs font-semibold text-[#991b1b]">Dianulir / Batal</span>
-            <p className="mt-1 text-2xl font-black text-[#b91c1c]">
+
+          <div className="col-span-2 rounded-2xl border border-rose-200 bg-rose-50/40 p-4 transition-all hover:bg-rose-50/70 sm:col-span-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-rose-800">
+              Dianulir / Batal
+            </span>
+            <p className="mt-1.5 text-2xl font-black text-rose-700">
               {statistik.total_dianulir}
             </p>
           </div>
@@ -426,8 +444,8 @@ export default function DasborHasilAdmin() {
       </div>
 
       {/* Filter & Bar Pencarian */}
-      <div className="kartu-putih p-4 sm:p-6 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#0f172a]">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs ring-1 ring-slate-900/5 space-y-4">
+        <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
           <Filter className="h-4 w-4 text-[#2563eb]" />
           <span>Filter & Pencarian Hasil</span>
         </div>
@@ -435,28 +453,28 @@ export default function DasborHasilAdmin() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {/* Pencarian Nama / Email */}
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#475569]">
-              Cari Nama / Email / Judul
+            <label className="mb-1.5 block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Kata Kunci
             </label>
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#94a3b8]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="Ketik kata kunci..."
+                placeholder="Nama / email / judul..."
                 value={kataKunci}
                 onChange={(e) => {
                   setKataKunci(e.target.value);
                   setHalaman(1);
                 }}
-                className="w-full rounded-xl border border-[#cbd5e1] py-2 pl-9 pr-3 text-sm text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
+                className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3 text-sm text-slate-900 transition-colors focus:border-[#2563eb] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           {/* Filter Ujian */}
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#475569]">
-              Pilih Ujian
+            <label className="mb-1.5 block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Pilihan Ujian
             </label>
             <select
               value={filterUjian}
@@ -464,7 +482,7 @@ export default function DasborHasilAdmin() {
                 setFilterUjian(e.target.value);
                 setHalaman(1);
               }}
-              className="w-full rounded-xl border border-[#cbd5e1] px-3 py-2 text-sm text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
+              className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 transition-colors focus:border-[#2563eb] focus:bg-white focus:outline-none"
             >
               <option value="semua">Semua Ujian</option>
               {daftarUjian.map((u) => (
@@ -477,8 +495,8 @@ export default function DasborHasilAdmin() {
 
           {/* Filter Status Percobaan */}
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#475569]">
-              Status Percobaan
+            <label className="mb-1.5 block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Status Pengerjaan
             </label>
             <select
               value={filterStatus}
@@ -486,12 +504,12 @@ export default function DasborHasilAdmin() {
                 setFilterStatus(e.target.value);
                 setHalaman(1);
               }}
-              className="w-full rounded-xl border border-[#cbd5e1] px-3 py-2 text-sm text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
+              className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 transition-colors focus:border-[#2563eb] focus:bg-white focus:outline-none"
             >
               <option value="semua">Semua Status</option>
               <option value="selesai">Selesai Normal</option>
               <option value="auto_submit_pelanggaran">
-                Dibatalkan (Kecurangan)
+                Auto-Submit Curang
               </option>
               <option value="dianulir">Dianulir Admin</option>
               <option value="auto_submit_waktu">Waktu Habis</option>
@@ -502,8 +520,8 @@ export default function DasborHasilAdmin() {
           {/* Filter Tanggal */}
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#475569]">
-                Dari Tanggal
+              <label className="mb-1.5 block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Dari
               </label>
               <input
                 type="date"
@@ -512,11 +530,11 @@ export default function DasborHasilAdmin() {
                   setTanggalMulai(e.target.value);
                   setHalaman(1);
                 }}
-                className="w-full rounded-xl border border-[#cbd5e1] px-2 py-2 text-xs text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
+                className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-[#2563eb] focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#475569]">
+              <label className="mb-1.5 block text-xs font-bold text-slate-700 uppercase tracking-wider">
                 Sampai
               </label>
               <input
@@ -526,22 +544,22 @@ export default function DasborHasilAdmin() {
                   setTanggalSelesai(e.target.value);
                   setHalaman(1);
                 }}
-                className="w-full rounded-xl border border-[#cbd5e1] px-2 py-2 text-xs text-[#0f172a] focus:border-[#2563eb] focus:outline-none"
+                className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-[#2563eb] focus:outline-none"
               />
             </div>
           </div>
         </div>
 
-        {/* Tombol Reset */}
+        {/* Reset Filter Button */}
         {(filterUjian !== "semua" ||
           filterStatus !== "semua" ||
           tanggalMulai ||
           tanggalSelesai ||
           kataKunci) && (
-          <div className="flex justify-end pt-2">
+          <div className="flex justify-end pt-1">
             <button
               onClick={handleResetFilter}
-              className="flex items-center gap-1.5 text-xs font-bold text-[#ea580c] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ea580c] hover:underline"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset Semua Filter
@@ -550,44 +568,40 @@ export default function DasborHasilAdmin() {
         )}
       </div>
 
-      {/* Tabel Hasil & Percobaan Ujian */}
-      <div className="kartu-putih overflow-hidden">
+      {/* Tabel Hasil Percobaan dengan Grade Arab & Audit Modal */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-xs ring-1 ring-slate-900/5">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#e2e8f0] bg-[#f8fafc] text-xs font-bold uppercase tracking-wider text-[#475569]">
+            <thead className="border-b border-slate-100 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600">
               <tr>
-                <th className="px-4 py-3.5">Peserta</th>
-                <th className="px-4 py-3.5">Ujian</th>
-                <th className="px-4 py-3.5 text-center">Nilai & Status</th>
-                <th className="px-4 py-3.5 text-center">Durasi</th>
-                <th className="px-4 py-3.5 text-center">Pelanggaran</th>
-                <th className="px-4 py-3.5">Waktu Selesai</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-4 py-3.5 text-center">Aksi</th>
+                <th className="px-5 py-4">Peserta</th>
+                <th className="px-5 py-4">Ujian</th>
+                <th className="px-5 py-4 text-center">Nilai & Grade</th>
+                <th className="px-5 py-4 text-center">Durasi</th>
+                <th className="px-5 py-4 text-center">Audit Anti-Curang</th>
+                <th className="px-5 py-4">Waktu Selesai</th>
+                <th className="px-5 py-4">Status</th>
+                <th className="px-5 py-4 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1f5f9] text-[#1e293b]">
+            <tbody className="divide-y divide-slate-100 text-slate-800">
               {sedangMuat ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-[#64748b]">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <RotateCcw className="h-6 w-6 animate-spin text-[#2563eb]" />
-                      <span className="text-sm font-semibold">Memuat data hasil ujian...</span>
-                    </div>
+                  <td colSpan={8} className="py-16 text-center text-slate-500">
+                    <RotateCcw className="mx-auto h-7 w-7 animate-spin text-[#2563eb]" />
+                    <p className="mt-2 text-sm font-semibold">Memuat rekapitulasi hasil ujian...</p>
                   </td>
                 </tr>
               ) : daftarPercobaan.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-[#64748b]">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <FileSpreadsheet className="h-8 w-8 text-[#94a3b8]" />
-                      <p className="font-semibold text-[#334155]">
-                        Belum ada data percobaan ujian yang cocok.
-                      </p>
-                      <p className="text-xs text-[#64748b]">
-                        Coba sesuaikan kata kunci pencarian atau bersihkan filter di atas.
-                      </p>
-                    </div>
+                  <td colSpan={8} className="py-16 text-center text-slate-500">
+                    <FileSpreadsheet className="mx-auto h-10 w-10 text-slate-300" />
+                    <p className="mt-2 text-base font-bold text-slate-800">
+                      Belum ada data percobaan yang cocok
+                    </p>
+                    <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+                      Coba sesuaikan kata kunci pencarian atau bersihkan filter di atas.
+                    </p>
                   </td>
                 </tr>
               ) : (
@@ -596,139 +610,164 @@ export default function DasborHasilAdmin() {
                   const ujian = item.ujian;
                   const adalahDianulir = item.status === "dianulir";
                   const adalahBatalCurang = item.status === "auto_submit_pelanggaran";
-                  const adaSertifikat = Boolean(item.sertifikat);
+
+                  // Hitung Grade Arab jika belum ada di database
+                  const kkm = ujian?.nilai_kelulusan ?? 70;
+                  const calculatedGrade = item.grade || hitungGrade(item.nilai, kkm);
+                  const infoGrade = dapatkanInfoGrade(calculatedGrade);
 
                   return (
                     <tr
                       key={item.id}
-                      className={`transition-colors hover:bg-[#f8fafc] ${
-                        adalahDianulir ? "bg-[#fef2f2]/40" : ""
+                      className={`transition-colors hover:bg-slate-50/60 ${
+                        adalahDianulir ? "bg-red-50/20" : ""
                       }`}
                     >
                       {/* Peserta */}
-                      <td className="px-4 py-3.5">
-                        <div className="font-bold text-[#0f172a]">
+                      <td className="px-5 py-4">
+                        <div className="font-bold text-slate-900">
                           {peserta?.nama_lengkap || "Peserta Anonim"}
                         </div>
-                        <div className="text-xs text-[#64748b]">{peserta?.email || "—"}</div>
+                        <div className="text-xs text-slate-500">{peserta?.email || "—"}</div>
                         {peserta?.nomor_whatsapp && (
-                          <div className="text-xs text-[#94a3b8]">
+                          <div className="text-[11px] text-slate-400 font-mono mt-0.5">
                             WA: {peserta.nomor_whatsapp}
                           </div>
                         )}
                       </td>
 
                       {/* Ujian */}
-                      <td className="px-4 py-3.5">
-                        <div className="max-w-[200px] truncate font-semibold text-[#0f172a]" title={ujian?.judul}>
+                      <td className="px-5 py-4">
+                        <div
+                          className="max-w-[200px] truncate font-semibold text-slate-900"
+                          title={ujian?.judul}
+                        >
                           {ujian?.judul || "Ujian"}
                         </div>
-                        <div className="text-xs text-[#64748b]">
-                          KKM: {ujian?.nilai_kelulusan ?? 70}
+                        <div className="text-xs text-slate-500">
+                          KKM: <strong>{kkm}</strong>
                         </div>
                       </td>
 
-                      {/* Nilai & Status Kelulusan */}
-                      <td className="px-4 py-3.5 text-center">
-                        <div className="text-base font-black text-[#0f172a]">
+                      {/* Nilai & Badge Grade Arab */}
+                      <td className="px-5 py-4 text-center">
+                        <div className="text-lg font-black text-slate-900">
                           {item.nilai}
                         </div>
-                        <div className="text-[11px] text-[#64748b]">
+                        <div className="text-[11px] text-slate-500">
                           {item.jumlah_benar}/{item.total_soal} benar
                         </div>
-                        <div className="mt-1">
+
+                        {/* Grade Arab Badge */}
+                        <div className="mt-1 flex flex-col items-center gap-1">
                           {adalahDianulir ? (
-                            <span className="inline-block rounded-md bg-[#fee2e2] px-2 py-0.5 text-[11px] font-bold text-[#b91c1c]">
-                              DIANULIR
+                            <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
+                              <span className="font-serif">ملغى</span>
+                              <span>Dianulir</span>
                             </span>
-                          ) : item.lulus ? (
-                            <span className="inline-block rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-bold text-[#15803d]">
-                              LULUS
+                          ) : item.lulus && infoGrade.grade ? (
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                                infoGrade.grade === "mumtaz"
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                                  : infoGrade.grade === "jayyid_jiddan"
+                                  ? "border-blue-200 bg-blue-50 text-blue-800"
+                                  : "border-sky-200 bg-sky-50 text-sky-800"
+                              }`}
+                            >
+                              <span className="text-xs font-serif leading-none">
+                                {infoGrade.arab}
+                              </span>
+                              <span>{infoGrade.label}</span>
                             </span>
                           ) : (
-                            <span className="inline-block rounded-md bg-[#fee2e2] px-2 py-0.5 text-[11px] font-bold text-[#b91c1c]">
-                              TIDAK LULUS
+                            <span className="inline-block rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
+                              Tidak Lulus
                             </span>
                           )}
                         </div>
                       </td>
 
                       {/* Durasi */}
-                      <td className="px-4 py-3.5 text-center text-xs font-semibold text-[#475569]">
+                      <td className="px-5 py-4 text-center text-xs font-semibold text-slate-600 font-mono">
                         {formatDurasi(item.durasi_detik)}
                       </td>
 
-                      {/* Pelanggaran */}
-                      <td className="px-4 py-3.5 text-center">
+                      {/* Audit Anti-Curang */}
+                      <td className="px-5 py-4 text-center">
                         {item.jumlah_pelanggaran > 0 ? (
                           <button
                             onClick={() => handleBukaModalLog(item)}
-                            className="inline-flex items-center gap-1 rounded-full bg-[#ffedd5] px-2.5 py-1 text-xs font-bold text-[#c2410c] hover:bg-[#fed7aa] transition-colors"
-                            title="Klik untuk melihat detail log pelanggaran"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-bold text-orange-800 hover:bg-orange-100 transition-colors"
+                            title="Klik untuk membuka riwayat pelanggaran"
                           >
                             <ShieldAlert className="h-3.5 w-3.5 text-[#ea580c]" />
-                            {item.jumlah_pelanggaran} Log
+                            <span>{item.jumlah_pelanggaran} Log</span>
                           </button>
                         ) : (
-                          <span className="text-xs text-[#94a3b8]">0</span>
+                          <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                            <span>Bersih</span>
+                          </span>
                         )}
                       </td>
 
                       {/* Waktu Selesai */}
-                      <td className="px-4 py-3.5 text-xs text-[#475569]">
+                      <td className="px-5 py-4 text-xs text-slate-600">
                         {formatTanggalWIB(item.waktu_selesai || item.created_at)}
                       </td>
 
                       {/* Status */}
-                      <td className="px-4 py-3.5">
+                      <td className="px-5 py-4">
                         {adalahDianulir ? (
                           <div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#fecaca] px-2.5 py-0.5 text-xs font-bold text-[#991b1b]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-bold text-red-800">
                               <Ban className="h-3 w-3" /> Dianulir
                             </span>
                             {item.alasan_anulir && (
-                              <p className="mt-1 text-[11px] italic text-[#dc2626] max-w-[150px] truncate" title={item.alasan_anulir}>
+                              <p
+                                className="mt-1 text-[11px] italic text-red-600 max-w-[140px] truncate"
+                                title={item.alasan_anulir}
+                              >
                                 &quot;{item.alasan_anulir}&quot;
                               </p>
                             )}
                           </div>
                         ) : adalahBatalCurang ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#fee2e2] px-2.5 py-0.5 text-xs font-bold text-[#991b1b]">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-bold text-red-700">
                             <AlertTriangle className="h-3 w-3" /> Auto-Submit Curang
                           </span>
                         ) : item.status === "auto_submit_waktu" ? (
-                          <span className="inline-block rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-xs font-semibold text-[#475569]">
+                          <span className="inline-block rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                             Waktu Habis
                           </span>
                         ) : item.status === "berlangsung" ? (
-                          <span className="inline-block rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-xs font-semibold text-[#1d4ed8]">
+                          <span className="inline-block rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#1d4ed8]">
                             Berlangsung
                           </span>
                         ) : (
-                          <span className="inline-block rounded-full bg-[#f0fdf4] px-2.5 py-0.5 text-xs font-semibold text-[#166534]">
+                          <span className="inline-block rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                             Selesai
                           </span>
                         )}
                       </td>
 
                       {/* Aksi */}
-                      <td className="px-4 py-3.5 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
-                          {/* Tombol Lihat Log Pelanggaran */}
+                      <td className="px-5 py-4 text-center">
+                        <div className="flex items-center justify-center gap-2">
                           {item.jumlah_pelanggaran > 0 && (
                             <button
                               onClick={() => handleBukaModalLog(item)}
-                              className="rounded-lg p-1.5 text-[#475569] hover:bg-[#e2e8f0] hover:text-[#0f172a] transition-colors"
+                              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                               title="Inspeksi Log Pelanggaran"
                             >
                               <ShieldAlert className="h-4 w-4 text-[#ea580c]" />
                             </button>
                           )}
 
-                          {/* Tombol Anulir Nilai */}
                           {adalahDianulir ? (
                             <span
-                              className="text-xs font-semibold text-[#94a3b8] cursor-default"
+                              className="text-xs font-semibold text-slate-400 cursor-default"
                               title={`Dianulir: ${item.alasan_anulir || "-"}`}
                             >
                               Telah Dianulir
@@ -736,11 +775,11 @@ export default function DasborHasilAdmin() {
                           ) : (
                             <button
                               onClick={() => handleBukaModalAnulir(item)}
-                              className="flex items-center gap-1 rounded-lg border border-[#fca5a5] bg-white px-2.5 py-1 text-xs font-bold text-[#dc2626] transition-colors hover:bg-[#fef2f2]"
-                              title="Anulir nilai percobaan ujian ini"
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-600 transition-all hover:bg-red-50 hover:border-red-300"
+                              title="Anulir nilai pengerjaan ini"
                             >
                               <Ban className="h-3.5 w-3.5" />
-                              Anulir
+                              <span>Anulir</span>
                             </button>
                           )}
                         </div>
@@ -755,15 +794,15 @@ export default function DasborHasilAdmin() {
 
         {/* Pagination Bar */}
         {totalHalaman > 1 && (
-          <div className="flex items-center justify-between border-t border-[#e2e8f0] px-4 py-3 sm:px-6">
-            <span className="text-xs text-[#64748b]">
+          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4 bg-slate-50/50">
+            <span className="text-xs font-medium text-slate-500">
               Menampilkan halaman <b>{halaman}</b> dari <b>{totalHalaman}</b> ({totalRecords} data)
             </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setHalaman((p) => Math.max(1, p - 1))}
                 disabled={halaman <= 1 || sedangMuat}
-                className="flex items-center gap-1 rounded-lg border border-[#cbd5e1] px-3 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#f8fafc] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Sebelumnya
@@ -771,7 +810,7 @@ export default function DasborHasilAdmin() {
               <button
                 onClick={() => setHalaman((p) => Math.min(totalHalaman, p + 1))}
                 disabled={halaman >= totalHalaman || sedangMuat}
-                className="flex items-center gap-1 rounded-lg border border-[#cbd5e1] px-3 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#f8fafc] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
                 Selanjutnya
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -781,74 +820,81 @@ export default function DasborHasilAdmin() {
         )}
       </div>
 
-      {/* MODAL KONFIRMASI ANULIR NILAI */}
+      {/* ==================================================================== *
+       *  MODAL KONFIRMASI ANULIR NILAI                                        *
+       * ==================================================================== */}
       {modalAnulirBuka && percobaanTargetAnulir && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-[#e2e8f0]">
-              <div className="flex items-center gap-2 text-[#b91c1c]">
-                <Ban className="h-5 w-5" />
-                <h3 className="text-lg font-bold">Konfirmasi Anulir Nilai Ujian</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200/80">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-2.5 text-red-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-100">
+                  <Ban className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Konfirmasi Anulir Nilai
+                </h3>
               </div>
               <button
                 onClick={() => setModalAnulirBuka(false)}
-                className="rounded-lg p-1 text-[#64748b] hover:bg-[#f1f5f9]"
+                className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-4 text-sm text-[#334155]">
-              <div className="rounded-xl border border-[#fed7aa] bg-[#fff7ed] p-3 text-xs text-[#9a3412]">
-                <p className="font-bold">Perhatian Penting:</p>
-                <p className="mt-0.5">
-                  Tindakan anulir akan mengubah status kelulusan peserta menjadi batal,
-                  dan membatalkan sertifikat kelulusan yang telah terbit (jika ada).
+            <div className="mt-4 space-y-4 text-sm text-slate-600">
+              <div className="rounded-2xl border border-orange-200 bg-orange-50/50 p-4 text-xs text-orange-900">
+                <p className="font-bold">Konsekuensi Tindakan Anulir:</p>
+                <p className="mt-1 leading-relaxed">
+                  Status kelulusan peserta akan dicabut, dan sertifikat yang telah
+                  terbit otomatis dialihkan ke status <b>Dibatalkan</b> pada halaman
+                  verifikasi publik.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-3 space-y-1.5 text-xs">
+              <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#64748b]">Nama Peserta:</span>
-                  <span className="font-bold text-[#0f172a]">
+                  <span className="text-slate-500">Nama Peserta:</span>
+                  <span className="font-bold text-slate-900">
                     {percobaanTargetAnulir.peserta?.nama_lengkap || "Peserta"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#64748b]">Ujian:</span>
-                  <span className="font-semibold text-[#0f172a]">
+                  <span className="text-slate-500">Ujian:</span>
+                  <span className="font-semibold text-slate-900">
                     {percobaanTargetAnulir.ujian?.judul || "Ujian"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#64748b]">Nilai Terakhir:</span>
-                  <span className="font-black text-[#0f172a]">
+                  <span className="text-slate-500">Skor Terakhir:</span>
+                  <span className="font-black text-slate-900">
                     {percobaanTargetAnulir.nilai} ({percobaanTargetAnulir.lulus ? "LULUS" : "TIDAK LULUS"})
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#0f172a] mb-1">
-                  Alasan Pembatalan / Anulir <span className="text-red-500">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  Alasan Anulir Resmi <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   rows={3}
                   value={alasanAnulirInput}
                   onChange={(e) => setAlasanAnulirInput(e.target.value)}
-                  placeholder="Contoh: Kecurangan terkonfirmasi oleh pengawas ujian / Pindah tab berulang..."
-                  className="w-full rounded-xl border border-[#cbd5e1] p-3 text-sm text-[#0f172a] focus:border-[#ea580c] focus:outline-none"
+                  placeholder="Tuliskan catatan verifikasi kecurangan atau alasan pembatalan nilai..."
+                  className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-900 focus:border-[#ea580c] focus:outline-none"
                   autoFocus
                 />
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3 pt-3 border-t border-[#e2e8f0]">
+            <div className="mt-6 flex justify-end gap-3 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setModalAnulirBuka(false)}
                 disabled={sedangMemprosesAnulir}
-                className="rounded-xl border border-[#cbd5e1] px-4 py-2 text-sm font-semibold text-[#475569] hover:bg-[#f8fafc]"
+                className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -856,17 +902,17 @@ export default function DasborHasilAdmin() {
                 type="button"
                 onClick={handleEksekusiAnulir}
                 disabled={sedangMemprosesAnulir || !alasanAnulirInput.trim()}
-                className="flex items-center gap-2 rounded-xl bg-[#dc2626] px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-[#b91c1c] disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-red-700 disabled:opacity-50"
               >
                 {sedangMemprosesAnulir ? (
                   <>
                     <RotateCcw className="h-4 w-4 animate-spin" />
-                    Memproses...
+                    <span>Memproses...</span>
                   </>
                 ) : (
                   <>
                     <Ban className="h-4 w-4" />
-                    Ya, Anulir Nilai
+                    <span>Ya, Anulir Nilai</span>
                   </>
                 )}
               </button>
@@ -875,67 +921,76 @@ export default function DasborHasilAdmin() {
         </div>
       )}
 
-      {/* MODAL INSPEKSI LOG PELANGGARAN */}
+      {/* ==================================================================== *
+       *  MODAL INSPEKSI AUDIT LOG PELANGGARAN                                 *
+       * ==================================================================== */}
       {modalLogBuka && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-[#e2e8f0]">
-              <div className="flex items-center gap-2 text-[#ea580c]">
-                <ShieldAlert className="h-5 w-5" />
-                <h3 className="text-lg font-bold text-[#0f172a]">
-                  Inspeksi Log Pelanggaran Anti-Curang
-                </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-2xl rounded-3xl bg-white p-6 sm:p-7 shadow-2xl max-h-[90vh] flex flex-col border border-slate-200">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-2.5 text-[#ea580c]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100">
+                  <ShieldAlert className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Audit Log Pelanggaran Anti-Curang
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Riwayat insiden layar penuh, perpindahan tab, dan blur jendela
+                  </p>
+                </div>
               </div>
               <button
                 onClick={() => setModalLogBuka(false)}
-                className="rounded-lg p-1 text-[#64748b] hover:bg-[#f1f5f9]"
+                className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-3 overflow-y-auto flex-1 space-y-4 pr-1">
+            <div className="mt-4 overflow-y-auto flex-1 space-y-4 pr-1">
               {sedangMuatLog ? (
-                <div className="py-12 text-center text-[#64748b]">
-                  <RotateCcw className="mx-auto h-6 w-6 animate-spin text-[#2563eb]" />
-                  <p className="mt-2 text-sm">Mengambil detail log pelanggaran...</p>
+                <div className="py-16 text-center text-slate-500">
+                  <RotateCcw className="mx-auto h-7 w-7 animate-spin text-[#2563eb]" />
+                  <p className="mt-2 text-sm font-semibold">Mengambil rekaman audit log...</p>
                 </div>
               ) : logPercobaanTerpilih ? (
                 <>
-                  <div className="rounded-xl border border-[#fed7aa] bg-[#fff7ed] p-3 text-xs text-[#9a3412]">
-                    <p className="font-bold text-sm text-[#c2410c]">
+                  <div className="rounded-2xl border border-orange-200 bg-orange-50/50 p-4">
+                    <p className="font-bold text-sm text-slate-900">
                       {logPercobaanTerpilih.peserta_nama}
                     </p>
-                    <p className="text-xs text-[#7c2d12] mt-0.5">
-                      Ujian: {logPercobaanTerpilih.ujian_judul} — Total {logPercobaanTerpilih.total} Pelanggaran
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Ujian: {logPercobaanTerpilih.ujian_judul} — Total {logPercobaanTerpilih.total} Rekaman Pelanggaran
                     </p>
                   </div>
 
                   {logPercobaanTerpilih.daftar.length === 0 ? (
-                    <div className="py-8 text-center text-sm text-[#64748b]">
+                    <div className="py-12 text-center text-sm text-slate-500">
                       Tidak ada detail rincian pelanggaran tersimpan.
                     </div>
                   ) : (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {logPercobaanTerpilih.daftar.map((item, index) => (
                         <div
                           key={item.id || index}
-                          className="flex items-start gap-3 rounded-xl border border-[#fed7aa] bg-white p-3 shadow-xs"
+                          className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs"
                         >
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ffedd5] text-xs font-bold text-[#ea580c]">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xs font-bold text-[#ea580c]">
                             {index + 1}
                           </span>
                           <div className="flex-1 text-xs">
                             <div className="flex flex-wrap items-center justify-between gap-1">
-                              <span className="font-bold text-[#0f172a]">
+                              <span className="font-bold text-slate-900">
                                 {terjemahkanJenisPelanggaran(item.jenis)}
                               </span>
-                              <span className="text-[11px] text-[#64748b]">
+                              <span className="text-[11px] text-slate-500 font-mono">
                                 {formatTanggalWIB(item.terjadi_pada)}
                               </span>
                             </div>
                             {item.keterangan && (
-                              <p className="mt-1 text-[#475569] leading-relaxed">
+                              <p className="mt-1 text-slate-600 leading-relaxed">
                                 {item.keterangan}
                               </p>
                             )}
@@ -948,11 +1003,11 @@ export default function DasborHasilAdmin() {
               ) : null}
             </div>
 
-            <div className="mt-4 flex justify-end pt-3 border-t border-[#e2e8f0]">
+            <div className="mt-4 flex justify-end pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setModalLogBuka(false)}
-                className="rounded-xl bg-[#2563eb] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1d4ed8]"
+                className="rounded-xl bg-[#2563eb] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#1d4ed8]"
               >
                 Tutup
               </button>
