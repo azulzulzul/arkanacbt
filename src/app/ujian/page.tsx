@@ -199,7 +199,7 @@ export default async function DaftarUjianPage() {
                           {!percobaanAktif && percobaanTerakhir && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-bold text-[#15803d] border border-[#86efac]">
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              ✓ Sudah Dikerjakan
+                              Sudah Dikerjakan
                             </span>
                           )}
 
