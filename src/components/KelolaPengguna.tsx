@@ -499,7 +499,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                         </td>
                         <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{p.nama_awal || "-"}</td>
                         <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
-                          {new Date(p.dibuat_pada).toLocaleString("id-ID")}
+                          {new Date(p.dibuat_pada || Date.now()).toLocaleString("id-ID")}
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           <button
@@ -625,7 +625,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                           {log.keterangan || "-"}
                         </td>
                         <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
-                          {new Date(log.dibuat_pada).toLocaleString("id-ID")}
+                          {new Date(log.dibuat_pada || Date.now()).toLocaleString("id-ID")}
                         </td>
                       </tr>
                     ))

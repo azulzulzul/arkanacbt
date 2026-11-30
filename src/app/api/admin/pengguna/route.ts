@@ -27,8 +27,8 @@ export async function GET(request: NextRequest) {
     // 1. Ambil seluruh profil pengguna
     let queryProfil = adminDb
       .from("profil")
-      .select("id, email, nama_lengkap, nomor_whatsapp, peran, profil_lengkap, dibuat_pada, diperbarui_pada")
-      .order("dibuat_pada", { ascending: false });
+      .select("id, email, nama_lengkap, nomor_whatsapp, peran, profil_lengkap, created_at, updated_at")
+      .order("created_at", { ascending: false });
 
     if (filterPeran && ["admin", "editor_soal", "peserta"].includes(filterPeran)) {
       queryProfil = queryProfil.eq("peran", filterPeran);
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
       .from("penugasan_peran_email")
       .select("*")
       .eq("sudah_terpakai", false)
-      .order("dibuat_pada", { ascending: false });
+      .order("created_at", { ascending: false });
 
     if (errorPenugasan) {
       return NextResponse.json({ error: errorPenugasan.message }, { status: 500 });
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
     const { data: logRiwayat, error: errorLog } = await adminDb
       .from("log_perubahan_peran")
       .select("*")
-      .order("dibuat_pada", { ascending: false })
+      .order("created_at", { ascending: false })
       .limit(20);
 
     if (errorLog) {
@@ -81,11 +81,28 @@ export async function GET(request: NextRequest) {
       .select("*", { count: "exact", head: true })
       .eq("peran", "peserta");
 
+    // Mapping created_at dan updated_at agar kompatibel dengan UI dibuat_pada
+    const penggunaMapped = (daftarProfil || []).map((p) => ({
+      ...p,
+      dibuat_pada: p.created_at || (p as { dibuat_pada?: string }).dibuat_pada || new Date().toISOString(),
+      diperbarui_pada: p.updated_at || (p as { diperbarui_pada?: string }).diperbarui_pada || new Date().toISOString(),
+    }));
+
+    const penugasanMapped = (penugasanTertunda || []).map((p) => ({
+      ...p,
+      dibuat_pada: p.created_at || (p as { dibuat_pada?: string }).dibuat_pada || new Date().toISOString(),
+    }));
+
+    const logMapped = (logRiwayat || []).map((l) => ({
+      ...l,
+      dibuat_pada: l.created_at || (l as { dibuat_pada?: string }).dibuat_pada || new Date().toISOString(),
+    }));
+
     return NextResponse.json({
       sukses: true,
-      pengguna: daftarProfil || [],
-      penugasanTertunda: penugasanTertunda || [],
-      logRiwayat: logRiwayat || [],
+      pengguna: penggunaMapped,
+      penugasanTertunda: penugasanMapped,
+      logRiwayat: logMapped,
       ringkasan: {
         admin: jumlahAdmin ?? 0,
         editor: jumlahEditor ?? 0,
@@ -155,7 +172,7 @@ export async function POST(request: NextRequest) {
         .from("profil")
         .update({
           peran,
-          diperbarui_pada: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
         })
         .eq("id", profilAda.id);
 
@@ -307,7 +324,7 @@ export async function PATCH(request: NextRequest) {
       .from("profil")
       .update({
         peran: peranBaru,
-        diperbarui_pada: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
       })
       .eq("id", targetId);
 
