@@ -245,21 +245,29 @@ export default function HalamanKatalogDanRiwayat({
       {/* ============================================================== */}
       {/* 3. SEGMENTED TAB SWITCHER: KATALOG vs RIWAYAT SAYA             */}
       {/* ============================================================== */}
-      <div className="flex items-center justify-start overflow-x-auto pb-1">
-        <div className="inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/70 dark:border-slate-700/80 backdrop-blur-md gap-1.5">
+      <div className="w-full">
+        <div className="relative grid grid-cols-2 w-full sm:w-fit p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/70 dark:border-slate-700/80 backdrop-blur-md">
+          {/* Indikator Geser Animasi */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-xl bg-white dark:bg-blue-600 shadow-sm transition-transform duration-300 ease-out ${
+              tabAktif === "riwayat" ? "translate-x-full" : "translate-x-0"
+            }`}
+          />
+
           <button
             type="button"
             onClick={() => setTabAktif("katalog")}
-            className={`min-h-[42px] px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 flex items-center gap-2 cursor-pointer ${
+            className={`relative z-10 min-h-[42px] px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${
               tabAktif === "katalog"
-                ? "bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-sm"
+                ? "text-blue-600 dark:text-white"
                 : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
-            <BookOpen className="h-4 w-4" />
-            <span>Katalog Ulangan</span>
+            <BookOpen className="h-4 w-4 shrink-0" />
+            <span className="truncate">Katalog Ulangan</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black transition-colors duration-200 ${
                 tabAktif === "katalog"
                   ? "bg-blue-50 text-blue-600 dark:bg-blue-700 dark:text-white"
                   : "bg-slate-300/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
@@ -272,16 +280,16 @@ export default function HalamanKatalogDanRiwayat({
           <button
             type="button"
             onClick={() => setTabAktif("riwayat")}
-            className={`min-h-[42px] px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 flex items-center gap-2 cursor-pointer ${
+            className={`relative z-10 min-h-[42px] px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${
               tabAktif === "riwayat"
-                ? "bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-sm"
+                ? "text-blue-600 dark:text-white"
                 : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
-            <History className="h-4 w-4" />
-            <span>Riwayat Saya</span>
+            <History className="h-4 w-4 shrink-0" />
+            <span className="truncate">Riwayat Saya</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black transition-colors duration-200 ${
                 tabAktif === "riwayat"
                   ? "bg-blue-50 text-blue-600 dark:bg-blue-700 dark:text-white"
                   : "bg-slate-300/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
@@ -298,21 +306,6 @@ export default function HalamanKatalogDanRiwayat({
       {/* ============================================================== */}
       {tabAktif === "katalog" && (
         <section className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                Daftar Paket Ulangan Aktif
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Pilih ulangan untuk memulai pengerjaan soal dan penilaian otomatis
-              </p>
-            </div>
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700/80 w-fit">
-              {daftarUjian.length} Ulangan Aktif
-            </span>
-          </div>
-
           {daftarUjian.length === 0 ? (
             <div className="glass-card rounded-3xl p-12 text-center space-y-4">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400">
@@ -534,21 +527,6 @@ export default function HalamanKatalogDanRiwayat({
       {/* ============================================================== */}
       {tabAktif === "riwayat" && (
         <section className="space-y-3">
-          <div className="flex items-start justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-2.5">
-            <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <History className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-blue-600 dark:text-blue-400" />
-                <span className="truncate">Riwayat Pengerjaan Ulangan</span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
-                Sesi ulangan yang telah diselesaikan beserta skor dan pembahasannya
-              </p>
-            </div>
-            <span className="shrink-0 text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700/80">
-              {daftarRiwayat.length} Sesi
-            </span>
-          </div>
-
           {daftarRiwayat.length === 0 ? (
             <div className="glass-card rounded-3xl p-8 sm:p-12 text-center space-y-4">
               <div className="mx-auto flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">

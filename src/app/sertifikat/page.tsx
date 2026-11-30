@@ -42,13 +42,13 @@ export default async function SertifikatPage() {
       namaPengguna={profil.nama_lengkap}
       peran={profil.peran}
     >
-      <div className="w-full space-y-8">
+      <div className="w-full space-y-5 sm:space-y-6">
         {/* ============================================================== */}
         {/* 1. HERO BANNER SERTIFIKAT                                      */}
         {/* ============================================================== */}
         <section
           aria-label="Kredensial & Sertifikat"
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#1e3a8a] p-6 sm:p-8 text-white shadow-xl shadow-slate-900/10 border border-slate-800"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#1e3a8a] p-4 sm:p-7 text-white shadow-xl shadow-slate-900/10 border border-slate-800"
         >
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-blue-500/15 blur-3xl" />
           <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl" />

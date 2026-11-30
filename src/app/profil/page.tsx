@@ -90,11 +90,9 @@ export default async function ProfilPage({
         </div>
 
         {/* ============================================================== */}
-        {/* 2. FORM PENGATURAN PROFIL & AKUN TERFOKUS                      */}
+        {/* 2. FORM PENGATURAN PROFIL & AKUN                               */}
         {/* ============================================================== */}
-        <div className="max-w-4xl mx-auto">
-          <ProfilForm profil={profil} wajibLengkapi={wajibLengkapi} />
-        </div>
+        <ProfilForm profil={profil} wajibLengkapi={wajibLengkapi} />
       </div>
     </AppShellPeserta>
   );

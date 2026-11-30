@@ -186,10 +186,11 @@ export default function ProfilForm({
         </div>
       )}
 
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Form Data Diri Peserta */}
       <form
         onSubmit={tanganiSimpan}
-        className="glass-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl border border-slate-200/80 dark:border-slate-800/80 relative overflow-hidden"
+        className="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl border border-slate-200/80 dark:border-slate-800/80 relative overflow-hidden"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
           <div>
@@ -295,6 +296,8 @@ export default function ProfilForm({
         </div>
       </form>
 
+      {/* Kolom Kanan: Metode Masuk & Tema */}
+      <div className="lg:col-span-5 space-y-6">
       {/* Metode Masuk & Keamanan */}
       <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl border border-slate-200/80 dark:border-slate-800/80">
         <div className="border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
@@ -379,6 +382,8 @@ export default function ProfilForm({
           </div>
           <SakelarTema ringkas />
         </div>
+      </div>
+      </div>
       </div>
     </div>
   );

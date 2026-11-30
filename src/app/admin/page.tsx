@@ -91,13 +91,8 @@ export default async function AdminDashboardPage() {
     totalSelesai > 0 ? Math.round((totalLulusCount / totalSelesai) * 100) : 0;
   const totalPelanggaranCount = hitungPelanggaran || 0;
 
-  // Sambutan waktu dinamis (WIB)
-  const jamSekarang = new Date().getUTCHours() + 7;
-  let sapaanWaktu = "Selamat Datang";
-  if (jamSekarang >= 4 && jamSekarang < 11) sapaanWaktu = "Selamat Pagi";
-  else if (jamSekarang >= 11 && jamSekarang < 15) sapaanWaktu = "Selamat Siang";
-  else if (jamSekarang >= 15 && jamSekarang < 18) sapaanWaktu = "Selamat Sore";
-  else sapaanWaktu = "Selamat Malam";
+  // Sapaan islami
+  const sapaanWaktu = "Assalamu'alaikum";
 
   // Menu Navigasi Modul dengan styling dark & light harmonis
   const kartuMenu = [

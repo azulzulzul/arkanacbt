@@ -96,13 +96,8 @@ export default async function DaftarUjianPage() {
   const totalDiikuti = ulanganDiikutiSet.size;
   const totalLulus = ulanganLulusSet.size;
 
-  // Sambutan waktu dinamis (WIB)
-  const jamSekarang = new Date().getUTCHours() + 7;
-  let sapaanWaktu = "Selamat Datang";
-  if (jamSekarang >= 4 && jamSekarang < 11) sapaanWaktu = "Selamat Pagi";
-  else if (jamSekarang >= 11 && jamSekarang < 15) sapaanWaktu = "Selamat Siang";
-  else if (jamSekarang >= 15 && jamSekarang < 18) sapaanWaktu = "Selamat Sore";
-  else sapaanWaktu = "Selamat Malam";
+  // Sapaan islami
+  const sapaanWaktu = "Assalamu'alaikum";
 
   return (
     <AppShellPeserta
