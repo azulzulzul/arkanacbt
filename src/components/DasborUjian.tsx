@@ -228,6 +228,9 @@ export default function DasborUjian() {
 
   const tanganiSimpanUjian = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!modeEdit && tabModal !== "jadwal") {
+      return;
+    }
     setSedangSimpan(true);
     setErrorForm(null);
 
@@ -1185,6 +1188,7 @@ export default function DasborUjian() {
 
                     {tabModal === "umum" ? (
                       <button
+                        key="btn-lanjut-aturan"
                         type="button"
                         onClick={() => {
                           if (!form.judul.trim()) {
@@ -1201,6 +1205,7 @@ export default function DasborUjian() {
                       </button>
                     ) : tabModal === "aturan" ? (
                       <button
+                        key="btn-lanjut-jadwal"
                         type="button"
                         onClick={() => {
                           if (
@@ -1228,6 +1233,7 @@ export default function DasborUjian() {
                       </button>
                     ) : (
                       <button
+                        key="btn-submit-ujian"
                         type="submit"
                         disabled={sedangSimpan}
                         className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2 text-sm font-bold text-white shadow-md shadow-emerald-600/25 transition-all hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 cursor-pointer"
