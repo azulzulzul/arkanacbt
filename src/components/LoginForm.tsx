@@ -67,7 +67,7 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
 
     try {
       if (mode === "masuk") {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data: dataLogin, error } = await supabase.auth.signInWithPassword({
           email: emailBersih,
           password: kataSandi,
         });
@@ -78,7 +78,20 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
           setMemuat(false);
           return;
         }
-        router.push("/ujian");
+
+        let tujuan = "/ujian";
+        if (dataLogin.user) {
+          const { data: profil } = await supabase
+            .from("profil")
+            .select("peran")
+            .eq("id", dataLogin.user.id)
+            .maybeSingle();
+          if (profil?.peran === "admin" || profil?.peran === "editor_soal") {
+            tujuan = "/admin";
+          }
+        }
+
+        router.push(tujuan);
         router.refresh();
       } else if (mode === "daftar") {
         if (kataSandi.length < 6) {
@@ -142,24 +155,44 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
   }
 
   return (
-    <div className="relative flex-1 md:flex-none flex flex-col w-full md:max-w-[960px] md:rounded-3xl md:bg-white md:dark:bg-slate-900 md:shadow-[0_24px_64px_-16px_rgba(15,23,42,0.18)] md:dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.8)] md:border md:border-white/80 md:dark:border-slate-800 md:overflow-hidden md:grid md:grid-cols-2">
+    <div className="relative flex-1 md:flex-none flex flex-col w-full md:max-w-[960px] md:rounded-3xl md:bg-white md:dark:bg-slate-900 md:shadow-[0_24px_64px_-16px_rgba(15,23,42,0.18)] md:dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.8)] md:border md:border-white/80 md:dark:border-slate-800 overflow-hidden md:grid md:grid-cols-2">
       {/* ============================================================ */}
-      {/* HEADER MOBILE KHUSUS (< md): Sapaan + Orb di Balik Frosted   */}
+      {/* LATAR VISUAL MOBILE (< md): Sama seperti Panel Kanan Desktop */}
       {/* ============================================================ */}
-      <div className="relative md:hidden pt-10 pb-20 px-7 overflow-hidden">
-        <div className="relative z-10 flex items-start justify-between">
-          <div>
-            <p className="text-lg font-medium text-slate-600 dark:text-slate-300 leading-snug">
-              Selamat Datang di
-            </p>
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
-              {namaSitus}
-            </h2>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none md:hidden absolute inset-0 z-0 overflow-hidden"
+      >
+        <div className="absolute -top-16 -right-16 h-60 w-60 rounded-full bg-indigo-400/25 blur-3xl" />
+        <div className="absolute top-[16dvh] left-1/2 -translate-x-1/2 h-56 w-56 rounded-full bg-blue-500/35 blur-3xl" />
+        {/* Elemen Kaca 3D Dekoratif yang mengintip di batas 25% atas & ter-blur di balik form */}
+        <div className="absolute top-[13dvh] left-1/2 -translate-x-1/2 h-48 w-64">
+          <div className="absolute left-6 top-6 h-36 w-24 -rotate-[24deg] rounded-2xl border border-white/30 bg-gradient-to-br from-blue-400/35 via-indigo-400/15 to-transparent backdrop-blur-md shadow-[0_0_28px_rgba(96,165,250,0.35)]" />
+          <div className="absolute left-20 top-2 h-40 w-24 -rotate-[4deg] rounded-2xl border border-white/45 bg-gradient-to-br from-sky-300/40 via-blue-500/20 to-transparent backdrop-blur-md shadow-[0_0_32px_rgba(59,130,246,0.45)]" />
+          <div className="absolute right-6 top-6 h-36 w-24 rotate-[18deg] rounded-2xl border border-white/30 bg-gradient-to-br from-indigo-300/35 via-blue-600/15 to-transparent backdrop-blur-md shadow-[0_0_24px_rgba(99,102,241,0.35)]" />
+        </div>
+      </div>
+
+      {/* HEADER MOBILE (~25% bagian atas) */}
+      <div className="relative z-10 md:hidden min-h-[25dvh] flex flex-col justify-between pt-8 pb-6 px-6 text-white">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700 shadow-lg shadow-black/20">
+              <GraduationCap className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-indigo-100/80 leading-tight">
+                Selamat Datang di
+              </p>
+              <h2 className="text-lg font-extrabold tracking-tight text-white leading-tight uppercase">
+                {namaSitus}
+              </h2>
+            </div>
           </div>
           <Link
             href="/"
             aria-label="Beranda"
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 backdrop-blur-md"
+            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25 transition-colors"
           >
             <Globe className="h-3.5 w-3.5" />
             <span>Beranda</span>
@@ -167,16 +200,10 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
         </div>
       </div>
 
-      {/* Lingkaran Orb Mobile: separuh atas tampak tajam, separuh bawah ter-blur di balik sheet */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none md:hidden absolute top-[116px] left-1/2 -translate-x-1/2 z-0 h-36 w-36 rounded-full bg-gradient-to-br from-[#2563eb] via-[#4f46e5] to-[#1d4ed8] shadow-[0_0_50px_rgba(59,130,246,0.45)]"
-      />
-
       {/* ============================================================ */}
-      {/* PANEL KIRI (DESKTOP) / FROSTED GLASS SHEET (MOBILE)          */}
+      {/* PANEL KIRI (DESKTOP) / FROSTED SHEET ~65-75% BAWAH (MOBILE)  */}
       {/* ============================================================ */}
-      <div className="relative z-10 flex-1 flex flex-col justify-between rounded-t-[2.25rem] md:rounded-none border-t border-white/80 dark:border-white/15 md:border-t-0 bg-white/60 dark:bg-slate-900/60 md:bg-white md:dark:bg-slate-900 backdrop-blur-2xl md:backdrop-blur-none shadow-[0_-12px_40px_-10px_rgba(37,99,235,0.12)] dark:shadow-[0_-12px_40px_-10px_rgba(0,0,0,0.6)] md:shadow-none px-6 pt-8 pb-7 sm:p-8 lg:p-10">
+      <div className="relative z-10 flex-1 flex flex-col justify-between rounded-t-[2.25rem] md:rounded-none border-t border-white/50 dark:border-white/15 md:border-t-0 bg-white/75 dark:bg-slate-900/70 md:bg-white md:dark:bg-slate-900 backdrop-blur-2xl md:backdrop-blur-none shadow-[0_-16px_44px_-10px_rgba(15,23,42,0.35)] md:shadow-none px-6 pt-7 pb-7 sm:p-8 lg:p-10">
         {/* Bar Atas (Desktop saja): Logo Titik & Tombol Ganti Mode */}
         <div className="hidden md:flex items-center justify-between gap-3">
           <Link

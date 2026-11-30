@@ -20,7 +20,7 @@ export default async function LoginPage() {
   const pengaturan = await ambilPengaturanSitus();
 
   return (
-    <div className="min-h-dvh flex flex-col md:items-center md:justify-center bg-gradient-to-b from-white via-blue-50/50 to-indigo-50/60 md:bg-none md:bg-[#eef1f6] dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/50 md:dark:bg-slate-950 md:px-4 md:py-6 sm:md:p-8">
+    <div className="min-h-dvh flex flex-col md:items-center md:justify-center bg-gradient-to-br from-[#3730a3] via-[#1e3a8a] to-[#172554] md:bg-none md:bg-[#eef1f6] md:dark:bg-slate-950 md:px-4 md:py-6 sm:md:p-8">
       <LoginForm namaSitus={pengaturan.nama_situs} />
     </div>
   );
