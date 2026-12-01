@@ -132,9 +132,9 @@ export default function PratinjauUjianTamu({
           )}
         </div>
 
-        {/* Kartu Soal Nomor 1 + 50% Gradual Blur di Bagian Bawah */}
-        <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl min-h-[430px]">
-          <div className="p-5 sm:p-7 space-y-5 pb-44 select-none">
+        {/* Kartu Soal Nomor 1 */}
+        <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
+          <div className="p-5 sm:p-7 space-y-5 pb-52 select-none">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1 text-xs font-extrabold text-white shadow-xs">
                 Soal Nomor 1
@@ -195,93 +195,91 @@ export default function PratinjauUjianTamu({
               </p>
             )}
           </div>
-
-          {/* ========================================================== */}
-          {/* OVERLAY 50% BAWAH: GRADUAL BLUR + TOMBOL LOGIN GOOGLE      */}
-          {/* ========================================================== */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] backdrop-blur-[10px]"
-            style={{
-              WebkitMaskImage:
-                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 38%, black 100%)",
-              maskImage:
-                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 38%, black 100%)",
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-white via-white/85 to-transparent dark:from-slate-900 dark:via-slate-900/85 dark:to-transparent"
-          />
-
-          {/* Kotak CTA Login Gmail di atas area blur */}
-          <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 flex flex-col items-center justify-end text-center">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl p-5 shadow-2xl space-y-3.5">
-              <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                  Masuk untuk Mengerjakan Soal Ini
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  Login cepat dengan akun Gmail Anda untuk menjawab soal, melihat skor, dan menyimpan riwayat ujian.
-                </p>
-              </div>
-
-              {pesanError && (
-                <div
-                  role="alert"
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300"
-                >
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{pesanError}</span>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={tanganiLoginGoogle}
-                disabled={memuatGoogle}
-                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-4 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-all disabled:opacity-60 cursor-pointer"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      fill="#4285F4"
-                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                    />
-                  </svg>
-                </span>
-                <span>
-                  {memuatGoogle
-                    ? "Mengarahkan ke Google..."
-                    : "Masuk dengan Google (Gmail)"}
-                </span>
-              </button>
-
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Atau{" "}
-                <Link
-                  href={`/login?lanjut=${encodeURIComponent(`/ujian/${ujian.id}/persiapan`)}`}
-                  className="font-bold text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  masuk menggunakan email &amp; kata sandi
-                </Link>
-              </p>
-            </div>
-          </div>
         </div>
       </main>
+
+      {/* ================================================================== */}
+      {/* OVERLAY 50% BAWAH LAYAR: GRADUAL BLUR BERTINGKAT + TOMBOL GMAIL    */}
+      {/* (Memblur seluruh kartu soal, jawaban, & border di belakang CTA)    */}
+      {/* ================================================================== */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[56dvh]"
+      >
+        {/* 4 lapis backdrop-blur tanpa mask-image agar gradual blur 100% jalan di Firefox, Chrome & Safari */}
+        <div className="absolute inset-x-0 bottom-0 h-full backdrop-blur-[2px]" />
+        <div className="absolute inset-x-0 bottom-0 h-[82%] backdrop-blur-[4px]" />
+        <div className="absolute inset-x-0 bottom-0 h-[64%] backdrop-blur-[8px]" />
+        <div className="absolute inset-x-0 bottom-0 h-[46%] backdrop-blur-[16px]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#f4f7fb] via-[#f4f7fb]/75 to-transparent dark:from-[#090d16] dark:via-[#090d16]/75 dark:to-transparent" />
+      </div>
+
+      {/* Kotak CTA Login Gmail melayang di atas area gradual blur */}
+      <div className="fixed inset-x-0 bottom-0 z-30 p-4 sm:p-6 flex flex-col items-center justify-end text-center pointer-events-none">
+        <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl p-5 shadow-2xl space-y-3.5">
+          <div>
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+              Masuk untuk Mengerjakan Soal Ini
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Login cepat dengan akun Gmail Anda untuk menjawab soal, melihat skor, dan menyimpan riwayat ujian.
+            </p>
+          </div>
+
+          {pesanError && (
+            <div
+              role="alert"
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{pesanError}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={tanganiLoginGoogle}
+            disabled={memuatGoogle}
+            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-4 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-all disabled:opacity-60 cursor-pointer"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                />
+              </svg>
+            </span>
+            <span>
+              {memuatGoogle
+                ? "Mengarahkan ke Google..."
+                : "Masuk dengan Google (Gmail)"}
+            </span>
+          </button>
+
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Atau{" "}
+            <Link
+              href={`/login?lanjut=${encodeURIComponent(`/ujian/${ujian.id}/persiapan`)}`}
+              className="font-bold text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              masuk menggunakan email &amp; kata sandi
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
