@@ -561,91 +561,128 @@ export default function DasborUjian() {
                       </p>
                     )}
 
-                    {/* Metrik & Parameter Ujian Ringkas (Ikon + Tooltip Hover/Klik) */}
+                    {/* Metrik & Parameter Ujian Ringkas (Ikon + Angka/Unlimited + Tooltip Hover/Klik) */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                       {[
                         {
                           kunci: "soal",
+                          nilai: `${ujian.jumlah_soal ?? 0}`,
+                          unlimited: false,
                           teks: `${ujian.jumlah_soal ?? 0} Soal (Tampil ${ujian.jumlah_soal_tampil})`,
                           Ikon: BookOpen,
                           warna:
-                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-blue-600 dark:text-blue-400",
+                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-slate-700 dark:text-slate-200",
+                          warnaIkon: "text-blue-600 dark:text-blue-400",
                           rataKiri: true,
                         },
                         {
                           kunci: "durasi",
+                          nilai: ujian.timer_aktif ? `${ujian.durasi_menit}` : "",
+                          unlimited: !ujian.timer_aktif,
                           teks: ujian.timer_aktif
-                            ? `${ujian.durasi_menit} Menit`
-                            : "Bebas Waktu",
+                            ? `Waktu ${ujian.durasi_menit} Menit`
+                            : "Bebas Waktu (Tanpa Batas)",
                           Ikon: Clock,
                           warna:
-                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-blue-600 dark:text-blue-400",
+                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-slate-700 dark:text-slate-200",
+                          warnaIkon: "text-blue-600 dark:text-blue-400",
                         },
                         {
                           kunci: "kkm",
-                          teks: `KKM ${ujian.nilai_kelulusan}`,
+                          nilai: `${ujian.nilai_kelulusan}`,
+                          unlimited: false,
+                          teks: `KKM Kelulusan ${ujian.nilai_kelulusan}`,
                           Ikon: Award,
                           warna:
-                            "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400",
+                            "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300",
+                          warnaIkon: "text-emerald-600 dark:text-emerald-400",
                         },
                         {
                           kunci: "batas",
-                          teks: `Batas ${ujian.batas_pelanggaran}x`,
+                          nilai: `${ujian.batas_pelanggaran}`,
+                          unlimited: false,
+                          teks: `Batas ${ujian.batas_pelanggaran}x Pelanggaran`,
                           Ikon: ShieldAlert,
                           warna:
-                            "bg-orange-50 dark:bg-orange-950/50 border-orange-200/80 dark:border-orange-800/60 text-orange-600 dark:text-orange-400",
+                            "bg-orange-50 dark:bg-orange-950/50 border-orange-200/80 dark:border-orange-800/60 text-orange-700 dark:text-orange-300",
+                          warnaIkon: "text-orange-600 dark:text-orange-400",
                         },
                         {
                           kunci: "percobaan",
+                          nilai:
+                            ujian.maks_percobaan !== null &&
+                            ujian.maks_percobaan >= 1
+                              ? `${ujian.maks_percobaan}`
+                              : "",
+                          unlimited:
+                            ujian.maks_percobaan === null ||
+                            ujian.maks_percobaan < 1,
                           teks:
                             ujian.maks_percobaan === 1
-                              ? "1x Coba"
+                              ? "Maksimal 1x Percobaan"
                               : ujian.maks_percobaan !== null &&
                                 ujian.maks_percobaan >= 2
-                              ? `Maks ${ujian.maks_percobaan}x`
-                              : "Tak Terbatas",
+                              ? `Maksimal ${ujian.maks_percobaan}x Percobaan`
+                              : "Percobaan Tak Terbatas",
                           Ikon: Repeat,
                           warna:
-                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-slate-600 dark:text-slate-300",
+                            "bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/70 dark:border-white/[0.08] text-slate-700 dark:text-slate-200",
+                          warnaIkon: "text-slate-500 dark:text-slate-400",
                         },
-                      ].map(({ kunci, teks, Ikon, warna, rataKiri }) => {
-                        const idTip = `${ujian.id}-${kunci}`;
-                        const terbuka = tooltipAktif === idTip;
-                        return (
-                          <div key={kunci} className="relative group/tip">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setTooltipAktif(terbuka ? null : idTip);
-                              }}
-                              aria-label={teks}
-                              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-transform active:scale-95 cursor-pointer ${warna}`}
-                            >
-                              <Ikon className="h-3.5 w-3.5" />
-                            </button>
-                            <div
-                              role="tooltip"
-                              className={`pointer-events-none absolute bottom-full mb-2 z-30 whitespace-nowrap rounded-lg bg-slate-900 dark:bg-white px-2.5 py-1 text-[11px] font-bold text-white dark:text-slate-900 shadow-lg transition-all duration-150 ${
-                                rataKiri
-                                  ? "left-0"
-                                  : "left-1/2 -translate-x-1/2"
-                              } ${
-                                terbuka
-                                  ? "opacity-100 visible translate-y-0"
-                                  : "opacity-0 invisible translate-y-1 group-hover/tip:opacity-100 group-hover/tip:visible group-hover/tip:translate-y-0"
-                              }`}
-                            >
-                              {teks}
-                              <span
-                                className={`absolute -bottom-1 h-2 w-2 rotate-45 bg-slate-900 dark:bg-white ${
-                                  rataKiri ? "left-3" : "left-1/2 -translate-x-1/2"
+                      ].map(
+                        ({
+                          kunci,
+                          nilai,
+                          unlimited,
+                          teks,
+                          Ikon,
+                          warna,
+                          warnaIkon,
+                          rataKiri,
+                        }) => {
+                          const idTip = `${ujian.id}-${kunci}`;
+                          const terbuka = tooltipAktif === idTip;
+                          return (
+                            <div key={kunci} className="relative group/tip">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setTooltipAktif(terbuka ? null : idTip);
+                                }}
+                                aria-label={teks}
+                                className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold tabular-nums transition-transform active:scale-95 cursor-pointer ${warna}`}
+                              >
+                                <Ikon className={`h-3.5 w-3.5 shrink-0 ${warnaIkon}`} />
+                                {unlimited ? (
+                                  <InfinityIcon className="h-3.5 w-3.5 shrink-0" />
+                                ) : (
+                                  <span>{nilai}</span>
+                                )}
+                              </button>
+                              <div
+                                role="tooltip"
+                                className={`pointer-events-none absolute bottom-full mb-2 z-30 whitespace-nowrap rounded-lg bg-slate-900 dark:bg-white px-2.5 py-1 text-[11px] font-bold text-white dark:text-slate-900 shadow-lg transition-all duration-150 ${
+                                  rataKiri
+                                    ? "left-0"
+                                    : "left-1/2 -translate-x-1/2"
+                                } ${
+                                  terbuka
+                                    ? "opacity-100 visible translate-y-0"
+                                    : "opacity-0 invisible translate-y-1 group-hover/tip:opacity-100 group-hover/tip:visible group-hover/tip:translate-y-0"
                                 }`}
-                              />
+                              >
+                                {teks}
+                                <span
+                                  className={`absolute -bottom-1 h-2 w-2 rotate-45 bg-slate-900 dark:bg-white ${
+                                    rataKiri ? "left-3" : "left-1/2 -translate-x-1/2"
+                                  }`}
+                                />
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        }
+                      )}
                     </div>
 
                     {/* Informasi Jadwal jika Terjadwal */}

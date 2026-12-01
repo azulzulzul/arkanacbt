@@ -4,6 +4,9 @@ import "./globals.css";
 import NavigasiLoadingBar from "@/components/NavigasiLoadingBar";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://arkana-lms.vercel.app"
+  ),
   title: "Arkana-LMS — Sistem Ulangan Online",
   description:
     "Sistem latihan dan ulangan pilihan ganda online yang nyaman di handphone maupun komputer.",
