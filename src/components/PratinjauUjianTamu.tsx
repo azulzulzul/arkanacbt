@@ -235,8 +235,8 @@ export default function PratinjauUjianTamu({
       </div>
 
       {/* Kotak CTA Login Gmail melayang di atas area gradual blur */}
-      <div className="fixed inset-x-0 bottom-7 sm:bottom-10 z-30 px-4 sm:px-6 flex flex-col items-center justify-end text-center pointer-events-none">
-        <div className="animate-melayang-halus pointer-events-auto relative overflow-hidden w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl p-5 sm:p-6 shadow-[0_24px_48px_-8px_rgba(15,23,42,0.35),0_12px_20px_-6px_rgba(15,23,42,0.2)] dark:shadow-[0_26px_54px_-8px_rgba(0,0,0,0.92),0_12px_24px_-4px_rgba(0,0,0,0.75)] space-y-3.5">
+      <div className="fixed inset-x-0 bottom-14 sm:bottom-20 z-30 px-4 sm:px-6 flex flex-col items-center justify-end text-center pointer-events-none">
+        <div className="animate-melayang-halus pointer-events-auto relative overflow-hidden w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl p-5 sm:p-6 shadow-[0_34px_40px_-16px_rgba(15,23,42,0.48),0_18px_22px_-12px_rgba(15,23,42,0.32)] dark:shadow-[0_36px_44px_-14px_rgba(0,0,0,0.98),0_20px_24px_-10px_rgba(0,0,0,0.88)] space-y-3.5">
           {/* Cahaya lembut di bagian atas dalam card */}
           <div
             aria-hidden="true"
