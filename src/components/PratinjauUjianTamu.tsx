@@ -204,20 +204,50 @@ export default function PratinjauUjianTamu({
       {/* ================================================================== */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[56dvh]"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[58dvh]"
       >
-        {/* 4 lapis backdrop-blur tanpa mask-image agar gradual blur 100% jalan di Firefox, Chrome & Safari */}
-        <div className="absolute inset-x-0 bottom-0 h-full backdrop-blur-[2px]" />
-        <div className="absolute inset-x-0 bottom-0 h-[82%] backdrop-blur-[4px]" />
-        <div className="absolute inset-x-0 bottom-0 h-[64%] backdrop-blur-[8px]" />
-        <div className="absolute inset-x-0 bottom-0 h-[46%] backdrop-blur-[16px]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#f4f7fb] via-[#f4f7fb]/75 to-transparent dark:from-[#090d16] dark:via-[#090d16]/75 dark:to-transparent" />
+        {/* 10 lapis gradual blur mikro bertingkat (0.4px -> 14px) agar transisi super halus tanpa garis patah di Firefox/Chrome/Safari */}
+        {[
+          { tinggi: "100%", blur: "0.4px" },
+          { tinggi: "93%", blur: "0.8px" },
+          { tinggi: "86%", blur: "1.3px" },
+          { tinggi: "79%", blur: "2px" },
+          { tinggi: "72%", blur: "3px" },
+          { tinggi: "65%", blur: "4.5px" },
+          { tinggi: "58%", blur: "6.5px" },
+          { tinggi: "50%", blur: "9px" },
+          { tinggi: "42%", blur: "12px" },
+          { tinggi: "34%", blur: "15px" },
+        ].map((lapis, idx) => (
+          <div
+            key={idx}
+            className="absolute inset-x-0 bottom-0"
+            style={{
+              height: lapis.tinggi,
+              backdropFilter: `blur(${lapis.blur})`,
+              WebkitBackdropFilter: `blur(${lapis.blur})`,
+            }}
+          />
+        ))}
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#f4f7fb] via-[#f4f7fb]/65 to-transparent dark:from-[#090d16] dark:via-[#090d16]/65 dark:to-transparent"
+        />
       </div>
 
       {/* Kotak CTA Login Gmail melayang di atas area gradual blur */}
-      <div className="fixed inset-x-0 bottom-0 z-30 p-4 sm:p-6 flex flex-col items-center justify-end text-center pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl p-5 shadow-2xl space-y-3.5">
-          <div>
+      <div className="fixed inset-x-0 bottom-7 sm:bottom-10 z-30 px-4 sm:px-6 flex flex-col items-center justify-end text-center pointer-events-none">
+        <div className="animate-melayang-halus pointer-events-auto relative overflow-hidden w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl p-5 sm:p-6 shadow-[0_24px_48px_-8px_rgba(15,23,42,0.35),0_12px_20px_-6px_rgba(15,23,42,0.2)] dark:shadow-[0_26px_54px_-8px_rgba(0,0,0,0.92),0_12px_24px_-4px_rgba(0,0,0,0.75)] space-y-3.5">
+          {/* Cahaya lembut di bagian atas dalam card */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/90 to-transparent dark:via-sky-300/85"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-14 left-1/2 -translate-x-1/2 h-28 w-64 rounded-full bg-blue-500/20 dark:bg-sky-400/25 blur-2xl"
+          />
+
+          <div className="relative z-10">
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
               Masuk untuk Mengerjakan Soal Ini
             </h2>
