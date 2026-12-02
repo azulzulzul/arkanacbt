@@ -20,6 +20,7 @@ const KUNCI_TUTUP = "arkana_tutup_banner_push";
 
 export default function BannerPushMelayang() {
   const [tampil, setTampil] = useState(false);
+  const [tampilBackdrop, setTampilBackdrop] = useState(true);
   const [memuat, setMemuat] = useState(false);
 
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
@@ -111,51 +112,64 @@ export default function BannerPushMelayang() {
   }
 
   return (
-    <div className="fixed bottom-20 lg:bottom-6 inset-x-3 sm:inset-x-auto sm:right-6 z-40 pointer-events-none flex justify-center sm:justify-end">
-      <div className="animate-melayang-halus pointer-events-auto relative overflow-hidden w-full max-w-sm rounded-2xl border border-blue-200/80 dark:border-blue-500/40 bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl p-3.5 shadow-[0_24px_40px_-14px_rgba(37,99,235,0.35)] dark:shadow-[0_26px_44px_-12px_rgba(0,0,0,0.9)] flex items-center gap-3">
-        {/* Cahaya lembut di tepi atas */}
+    <>
+      {/* Backdrop gelap spotlight saat pertama muncul (menutup seluruh layar & navbar; hilang saat diklik) */}
+      {tampilBackdrop && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-blue-400 to-transparent"
+          onClick={() => setTampilBackdrop(false)}
+          className="fixed inset-0 z-[55] bg-slate-950/60 backdrop-blur-[2px] transition-opacity duration-300 cursor-pointer"
         />
+      )}
 
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/30">
-          <BellRing className="h-5 w-5 animate-pulse" />
-        </div>
+      {/* Banner Melayang: di mobile di bawah header atas, di desktop pojok kanan bawah */}
+      <div className="fixed top-[68px] inset-x-3 lg:top-auto lg:bottom-6 lg:inset-x-auto lg:right-6 z-[60] pointer-events-none flex justify-center lg:justify-end">
+        <div className="animate-melayang-jelas pointer-events-auto relative w-full max-w-sm rounded-2xl border border-blue-200/90 dark:border-blue-500/50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-3.5 shadow-[0_26px_46px_-12px_rgba(37,99,235,0.45)] dark:shadow-[0_28px_50px_-10px_rgba(0,0,0,0.95)] flex items-center gap-3">
+          {/* Cahaya lembut di tepi atas */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-blue-400 to-transparent"
+          />
 
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-extrabold text-slate-900 dark:text-white leading-tight">
-            Aktifkan Notifikasi Ujian
-          </p>
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-            Dapatkan info langsung saat ujian baru diterbitkan.
-          </p>
-        </div>
+          {/* Ikon Lonceng dengan efek Magic UI Pulsating Ring */}
+          <div className="animate-pulse-magic flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/35">
+            <BellRing className="h-5 w-5" />
+          </div>
 
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={tanganiAktifkan}
-            disabled={memuat}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3 text-xs font-bold text-white shadow-sm transition-all disabled:opacity-60 cursor-pointer"
-          >
-            {memuat ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <span>Aktifkan</span>
-            )}
-          </button>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-extrabold text-slate-900 dark:text-white leading-tight">
+              Aktifkan Notifikasi Ujian
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              Dapatkan info langsung saat ujian baru diterbitkan.
+            </p>
+          </div>
 
-          <button
-            type="button"
-            onClick={tanganiTutup}
-            aria-label="Tutup ajakan notifikasi"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={tanganiAktifkan}
+              disabled={memuat}
+              className="inline-flex h-8 items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3 text-xs font-bold text-white shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+            >
+              {memuat ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <span>Aktifkan</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={tanganiTutup}
+              aria-label="Tutup ajakan notifikasi"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
