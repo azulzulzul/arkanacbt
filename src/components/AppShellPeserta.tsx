@@ -20,6 +20,7 @@ import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
 import type { PeranPengguna } from "@/types/database";
 import SakelarTema from "./SakelarTema";
 import TombolPushNotifikasi from "./TombolPushNotifikasi";
+import BannerPushMelayang from "./BannerPushMelayang";
 import RippleGrid from "./ui/RippleGrid";
 
 interface AppShellPesertaProps {
@@ -355,6 +356,7 @@ export default function AppShellPeserta({
         </main>
       </div>
 
+      <BannerPushMelayang />
       {/* ==================================================================== */}
       {/* 4. FIXED MOBILE BOTTOM NAVBAR (< 1024px) - GLASSMORPHISM             */}
       {/* ==================================================================== */}
