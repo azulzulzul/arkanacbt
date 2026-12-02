@@ -90,7 +90,10 @@ export default async function SertifikatPage() {
         {/* ============================================================== */}
         {/* 2. DAFTAR KARTU SERTIFIKAT MANDIRI                             */}
         {/* ============================================================== */}
-        <DaftarSertifikatPeserta daftarSertifikat={daftarSertifikat} />
+        <DaftarSertifikatPeserta
+          daftarSertifikat={daftarSertifikat}
+          namaPeserta={profil.nama_lengkap || "Peserta"}
+        />
       </div>
     </AppShellPeserta>
   );

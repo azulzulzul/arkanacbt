@@ -431,18 +431,32 @@ export default function DesainerSertifikat({
 
         <div className="flex items-center gap-2.5">
           {dataPratinjau.id !== "dummy" && (
-            <a
-              href={`/api/sertifikat/unduh?percobaan_id=${dataPratinjau.id}&format=pdf`}
-              download={buatNamaFileSertifikat(
-                dataPratinjau.nama_peserta,
-                dataPratinjau.judul_ujian,
-                "pdf"
-              )}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await fetch(
+                  `/api/sertifikat/unduh?percobaan_id=${dataPratinjau.id}&format=pdf`
+                );
+                if (!res.ok) return;
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = buatNamaFileSertifikat(
+                  dataPratinjau.nama_peserta,
+                  dataPratinjau.judul_ujian,
+                  "pdf"
+                );
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+              }}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors cursor-pointer"
             >
               <Download className="h-4 w-4" />
               <span>Uji PDF Real</span>
-            </a>
+            </button>
           )}
 
           <button

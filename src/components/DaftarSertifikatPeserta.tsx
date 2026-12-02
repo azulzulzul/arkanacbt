@@ -15,6 +15,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { dapatkanInfoGrade } from "@/lib/grade";
+import { buatNamaFileSertifikat } from "@/lib/sertifikat";
 
 export interface ItemSertifikat {
   id: string;
@@ -84,13 +85,16 @@ async function konversiSvgKePngBlob(blob: Blob): Promise<Blob | null> {
 
 export default function DaftarSertifikatPeserta({
   daftarSertifikat,
+  namaPeserta = "Peserta",
 }: {
   daftarSertifikat: ItemSertifikat[];
+  namaPeserta?: string;
 }) {
   const [kodeTersalin, setKodeTersalin] = useState<string | null>(null);
   const [certDibagikan, setCertDibagikan] = useState<ItemSertifikat | null>(null);
   const [blobSertifikat, setBlobSertifikat] = useState<Blob | null>(null);
   const [sedangSiapkanGambar, setSedangSiapkanGambar] = useState(false);
+  const [sedangUnduhPdfId, setSedangUnduhPdfId] = useState<string | null>(null);
   const [sedangUnduhPngId, setSedangUnduhPngId] = useState<string | null>(null);
   const [statusShare, setStatusShare] = useState<string | null>(null);
 
@@ -155,9 +159,11 @@ export default function DaftarSertifikatPeserta({
     const teks = buatTeksUcapan(cert, origin);
     const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
 
+    const namaFilePng = buatNamaFileSertifikat(namaPeserta, cert.judul_ujian, "png");
+
     try {
       if (blobSertifikat) {
-        const file = new File([blobSertifikat], `sertifikat-${cert.kode_verifikasi}.png`, {
+        const file = new File([blobSertifikat], namaFilePng, {
           type: "image/png",
         });
 
@@ -173,7 +179,7 @@ export default function DaftarSertifikatPeserta({
           return;
         }
 
-        picuDownloadBlob(blobSertifikat, `sertifikat-${cert.kode_verifikasi}.png`);
+        picuDownloadBlob(blobSertifikat, namaFilePng);
       }
 
       if (navigator?.clipboard) {
@@ -192,7 +198,7 @@ export default function DaftarSertifikatPeserta({
     } catch (err: any) {
       if (err?.name !== "AbortError") {
         if (blobSertifikat) {
-          picuDownloadBlob(blobSertifikat, `sertifikat-${cert.kode_verifikasi}.png`);
+          picuDownloadBlob(blobSertifikat, namaFilePng);
         }
         if (navigator?.clipboard) {
           await navigator.clipboard.writeText(teks);
@@ -210,9 +216,11 @@ export default function DaftarSertifikatPeserta({
     const teks = buatTeksUcapan(cert, origin);
     const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
 
+    const namaFilePng = buatNamaFileSertifikat(namaPeserta, cert.judul_ujian, "png");
+
     // Di HP yang mendukung Web Share Level 2, langsung kirim file gambar + teks
     if (blobSertifikat && typeof navigator !== "undefined" && navigator.share) {
-      const file = new File([blobSertifikat], `sertifikat-${cert.kode_verifikasi}.png`, {
+      const file = new File([blobSertifikat], namaFilePng, {
         type: "image/png",
       });
       if (navigator.canShare?.({ files: [file] })) {
@@ -227,7 +235,7 @@ export default function DaftarSertifikatPeserta({
 
     // Cadangan desktop / browser tanpa file-share: unduh PNG & salin teks
     if (blobSertifikat) {
-      picuDownloadBlob(blobSertifikat, `sertifikat-${cert.kode_verifikasi}.png`);
+      picuDownloadBlob(blobSertifikat, namaFilePng);
     }
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(teks).catch(() => {});
@@ -360,13 +368,34 @@ export default function DaftarSertifikatPeserta({
 
                 {/* Tombol Aksi Kompak: PDF, PNG, Bagikan, Verifikasi */}
                 <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
-                  <a
-                    href={`/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=pdf`}
-                    className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:bg-blue-500 transition-all active:scale-[0.98]"
+                  <button
+                    type="button"
+                    disabled={sedangUnduhPdfId === cert.id}
+                    onClick={async () => {
+                      setSedangUnduhPdfId(cert.id);
+                      try {
+                        const res = await fetch(
+                          `/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=pdf`
+                        );
+                        if (!res.ok) return;
+                        const pdfBlob = await res.blob();
+                        picuDownloadBlob(
+                          pdfBlob,
+                          buatNamaFileSertifikat(namaPeserta, cert.judul_ujian, "pdf")
+                        );
+                      } finally {
+                        setSedangUnduhPdfId(null);
+                      }
+                    }}
+                    className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:bg-blue-500 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    {sedangUnduhPdfId === cert.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
                     <span>PDF</span>
-                  </a>
+                  </button>
 
                   <button
                     type="button"
@@ -380,12 +409,9 @@ export default function DaftarSertifikatPeserta({
                         if (!res.ok) return;
                         const pngBlob = await konversiSvgKePngBlob(await res.blob());
                         if (pngBlob) {
-                          const slug = cert.judul_ujian
-                            .replace(/[^a-zA-Z0-9]+/g, "-")
-                            .replace(/^-+|-+$/g, "");
                           picuDownloadBlob(
                             pngBlob,
-                            `Sertifikat_${slug || cert.kode_verifikasi}.png`
+                            buatNamaFileSertifikat(namaPeserta, cert.judul_ujian, "png")
                           );
                         }
                       } finally {

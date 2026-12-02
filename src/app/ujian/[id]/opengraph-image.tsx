@@ -285,13 +285,15 @@ export default async function Image({
           {daftarPilihan.length > 0 && (
             <div
               style={{
+                position: "relative",
                 display: "flex",
                 flexWrap: "wrap",
                 gap: "12px",
                 marginTop: "18px",
+                overflow: "hidden",
               }}
             >
-              {daftarPilihan.map((opsi) => (
+              {daftarPilihan.map((opsi, idx) => (
                 <div
                   key={opsi.label}
                   style={{
@@ -303,6 +305,7 @@ export default async function Image({
                     borderRadius: "16px",
                     backgroundColor: "#f8fafc",
                     border: "1.5px solid #e2e8f0",
+                    opacity: idx >= 2 ? 0.28 : 1,
                   }}
                 >
                   <div
@@ -335,6 +338,20 @@ export default async function Image({
                   </div>
                 </div>
               ))}
+
+              {/* Gradual Fade Teaser di Paruh Bawah Opsi */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: "58%",
+                  backgroundImage:
+                    "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.68) 45%, rgba(255,255,255,0.97) 100%)",
+                  display: "flex",
+                }}
+              />
             </div>
           )}
 

@@ -423,7 +423,7 @@ export async function GET(request: NextRequest) {
       "pdf"
     );
 
-    // 5. Mode PNG / SVG Pratinjau Cepat
+    // 5. Mode PNG / SVG Pratinjau Cepat (dengan @font-face Base64 agar font 100% sesuai Preview)
     if (format === "png") {
       const svgWidth = template.lebar_asli || 1754;
       const svgHeight = template.tinggi_asli || 1240;
@@ -435,14 +435,59 @@ export async function GET(request: NextRequest) {
           ).toString("base64")}`
         : "";
 
+      // Kumpulkan semua Google Fonts yang dipakai template + Amiri untuk Arab lalu tanam sebagai base64 @font-face
+      const daftarFontUnik = new Map<
+        string,
+        { family: string; weight: number; italic: boolean }
+      >();
+      for (const el of template.elemen_json || []) {
+        if (el.jenis === "qr_code") continue;
+        const family = (el.font_family || "Inter").trim();
+        const weight = normalisasiBobotFont(el.font_weight);
+        const italic = (el.font_style || "").toLowerCase() === "italic";
+        daftarFontUnik.set(`${family}:${weight}:${italic ? "i" : "n"}`, {
+          family,
+          weight,
+          italic,
+        });
+      }
+      daftarFontUnik.set("Amiri:700:n", { family: "Amiri", weight: 700, italic: false });
+
+      const aturanFontCss: string[] = [];
+      await Promise.all(
+        Array.from(daftarFontUnik.values()).map(async ({ family, weight, italic }) => {
+          const bytes = await ambilBytesGoogleFont(family, weight, italic);
+          if (!bytes) return;
+          const b64 = Buffer.from(bytes).toString("base64");
+          aturanFontCss.push(
+            `@font-face { font-family: '${family.replace(/'/g, "\\'")}'; font-weight: ${weight}; font-style: ${
+              italic ? "italic" : "normal"
+            }; src: url('data:font/ttf;base64,${b64}') format('truetype'); }`
+          );
+        })
+      );
+
       const elemenSvg = (template.elemen_json || [])
         .map((el) => {
           if (el.jenis === "qr_code") {
-            const qrSize = ((el.lebar_persen || 12) / 100) * svgWidth;
-            const x = (el.x_persen / 100) * svgWidth - qrSize / 2;
-            const y = (el.y_persen / 100) * svgHeight - qrSize / 2;
-            return `<rect x="${x - 10}" y="${y - 10}" width="${qrSize + 20}" height="${qrSize + 20}" rx="20" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
-            <image href="${qrDataUrl}" x="${x}" y="${y}" width="${qrSize}" height="${qrSize}" />`;
+            const qrBoxSize = Math.max(
+              96,
+              Math.min(240, ((el.lebar_persen || 11) / 100) * svgWidth)
+            );
+            const pad = 12;
+            const marginAman = 48;
+            const rawX = (el.x_persen / 100) * svgWidth - qrBoxSize / 2;
+            const rawY = (el.y_persen / 100) * svgHeight - qrBoxSize / 2;
+            const boxX = Math.max(
+              marginAman,
+              Math.min(svgWidth - marginAman - qrBoxSize, rawX)
+            );
+            const boxY = Math.max(
+              marginAman,
+              Math.min(svgHeight - marginAman - qrBoxSize, rawY)
+            );
+            return `<rect x="${boxX}" y="${boxY}" width="${qrBoxSize}" height="${qrBoxSize}" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+            <image href="${qrDataUrl}" x="${boxX + pad}" y="${boxY + pad}" width="${qrBoxSize - pad * 2}" height="${qrBoxSize - pad * 2}" />`;
           }
 
           let teks = el.teks_kustom || el.placeholder || "";
@@ -467,15 +512,57 @@ export async function GET(request: NextRequest) {
               ? "end"
               : "start";
           const fontPx =
-            (el.font_size_pt * FAKTOR_SKALA_FONT_SERTIFIKAT / LEBAR_PDF_SERTIFIKAT) *
+            ((el.font_size_pt * FAKTOR_SKALA_FONT_SERTIFIKAT) / LEBAR_PDF_SERTIFIKAT) *
             svgWidth;
+          const weightNum = normalisasiBobotFont(el.font_weight);
+          const fontStyle = (el.font_style || "normal").toLowerCase();
+          const familyAttr = `${escapeXml(el.font_family || "Inter")}, Amiri, sans-serif`;
 
-          return `<text x="${x}" y="${y}" dominant-baseline="middle" text-anchor="${anchor}" font-family="${escapeXml(el.font_family)}, sans-serif" font-size="${fontPx.toFixed(1)}px" font-weight="${el.font_weight}" fill="${el.warna || "#0f172a"}">${escapeXml(teks)}</text>`;
+          // Bungkus baris panjang menggunakan estimasi lebar karakter jika word_wrap aktif
+          const maksLebarPx = ((el.lebar_persen || 80) / 100) * svgWidth;
+          const maksKarakterPerBaris = Math.max(
+            12,
+            Math.floor(maksLebarPx / (fontPx * 0.52))
+          );
+          const barisList: string[] = [];
+          if (el.word_wrap !== false && teks.length > maksKarakterPerBaris) {
+            const kata = teks.split(/\s+/).filter(Boolean);
+            let baris = kata[0] || "";
+            for (let i = 1; i < kata.length; i++) {
+              if (`${baris} ${kata[i]}`.length <= maksKarakterPerBaris) {
+                baris = `${baris} ${kata[i]}`;
+              } else {
+                barisList.push(baris);
+                baris = kata[i];
+              }
+            }
+            if (baris) barisList.push(baris);
+          } else {
+            barisList.push(teks);
+          }
+
+          if (barisList.length === 1) {
+            return `<text x="${x}" y="${y}" dominant-baseline="central" text-anchor="${anchor}" font-family="${familyAttr}" font-size="${fontPx.toFixed(1)}px" font-weight="${weightNum}" font-style="${fontStyle}" fill="${el.warna || "#0f172a"}">${escapeXml(barisList[0])}</text>`;
+          }
+
+          const lineHeightPx = fontPx * 1.25;
+          const startY = y - ((barisList.length - 1) * lineHeightPx) / 2;
+          const tspans = barisList
+            .map(
+              (b, idx) =>
+                `<tspan x="${x}" y="${(startY + idx * lineHeightPx).toFixed(1)}" dominant-baseline="central">${escapeXml(b)}</tspan>`
+            )
+            .join("");
+
+          return `<text text-anchor="${anchor}" font-family="${familyAttr}" font-size="${fontPx.toFixed(1)}px" font-weight="${weightNum}" font-style="${fontStyle}" fill="${el.warna || "#0f172a"}">${tspans}</text>`;
         })
         .join("\n");
 
       const svgContent = `
         <svg xmlns="http://www.w3.org/2000/svg" width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}">
+          <defs>
+            <style><![CDATA[${aturanFontCss.join("\n")}]]></style>
+          </defs>
           ${
             latarDataUrl
               ? `<image href="${latarDataUrl}" x="0" y="0" width="${svgWidth}" height="${svgHeight}" preserveAspectRatio="xMidYMid slice" />`
@@ -497,6 +584,7 @@ export async function GET(request: NextRequest) {
           "Content-Disposition": `attachment; filename="${namaFileSvg}"; filename*=UTF-8''${encodeURIComponent(
             namaFileSvg
           )}`,
+          "Cache-Control": "no-store",
         },
       });
     }
@@ -580,7 +668,8 @@ export async function GET(request: NextRequest) {
       const bytes = await ambilBytesGoogleFont(family, weight, italic);
       if (bytes) {
         try {
-          const customFont = await pdfDoc.embedFont(bytes, { subset: true });
+          // Jangan gunakan { subset: true } karena fontkit memiliki bug subsetting pada Variable Fonts (mis. Inter)
+          const customFont = await pdfDoc.embedFont(bytes);
           embeddedFonts.set(kunci, customFont);
           return customFont;
         } catch {
@@ -617,7 +706,7 @@ export async function GET(request: NextRequest) {
       const bytesArab = await ambilBytesGoogleFont("Amiri", 700, false);
       if (bytesArab) {
         try {
-          fontArab = await pdfDoc.embedFont(bytesArab, { subset: true });
+          fontArab = await pdfDoc.embedFont(bytesArab);
         } catch {
           fontArab = null;
         }
