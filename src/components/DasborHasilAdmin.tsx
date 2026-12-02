@@ -25,6 +25,7 @@ import {
   Layers,
   BarChart3,
   Radio,
+  ClipboardList,
 } from "lucide-react";
 import { dapatkanInfoGrade, hitungGrade, type GradeArab } from "@/lib/grade";
 
@@ -137,8 +138,9 @@ export default function DasborHasilAdmin() {
   const [tanggalSelesai, setTanggalSelesai] = useState("");
   const [kataKunci, setKataKunci] = useState("");
   const [filterMobileTerbuka, setFilterMobileTerbuka] = useState(false);
+  const [tabAktif, setTabAktif] = useState<"hasil" | "analisis">("hasil");
   const [halaman, setHalaman] = useState(1);
-  const limit = 25;
+  const [limit, setLimit] = useState<number>(10);
 
   const jumlahFilterLanjutan =
     (filterUjian !== "semua" ? 1 : 0) +
@@ -239,7 +241,7 @@ export default function DasborHasilAdmin() {
     } finally {
       setSedangMuat(false);
     }
-  }, [halaman, filterUjian, filterStatus, tanggalMulai, tanggalSelesai, kataKunci]);
+  }, [halaman, limit, filterUjian, filterStatus, tanggalMulai, tanggalSelesai, kataKunci]);
 
   useEffect(() => {
     muatData();
@@ -607,6 +609,113 @@ export default function DasborHasilAdmin() {
         </div>
       </div>
 
+      {/* ==================================================================== *
+       *  SEGMENTED TAB SLIDER: HASIL PESERTA vs ANALISIS BUTIR SOAL           *
+       * ==================================================================== */}
+      <div className="space-y-3">
+        <div className="w-full">
+          <div className="relative grid grid-cols-2 w-full sm:w-fit p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/70 dark:border-slate-700/80 backdrop-blur-md">
+            {/* Indikator Geser Animasi */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-xl bg-white dark:bg-blue-600 shadow-sm transition-transform duration-300 ease-out ${
+                tabAktif === "analisis" ? "translate-x-full" : "translate-x-0"
+              }`}
+            />
+
+            <button
+              type="button"
+              onClick={() => setTabAktif("hasil")}
+              className={`relative z-10 min-h-[42px] px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${
+                tabAktif === "hasil"
+                  ? "text-blue-600 dark:text-white"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <ClipboardList className="h-4 w-4 shrink-0" />
+              <span className="truncate">Hasil Peserta</span>
+              <span
+                className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums transition-colors duration-200 ${
+                  tabAktif === "hasil"
+                    ? "bg-blue-50 text-blue-600 dark:bg-blue-700 dark:text-white"
+                    : "bg-slate-300/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                }`}
+              >
+                {totalRecords}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTabAktif("analisis")}
+              className={`relative z-10 min-h-[42px] px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${
+                tabAktif === "analisis"
+                  ? "text-blue-600 dark:text-white"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <BarChart3 className="h-4 w-4 shrink-0" />
+              <span className="truncate">Analisis Soal</span>
+              {filterUjian !== "semua" && analisisSoal.length > 0 && (
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums transition-colors duration-200 ${
+                    tabAktif === "analisis"
+                      ? "bg-blue-50 text-blue-600 dark:bg-blue-700 dark:text-white"
+                      : "bg-slate-300/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                  }`}
+                >
+                  {analisisSoal.length}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Chip/Pill Cepat Pilihan Ujian (Scroll Horizontal, Sinkron di Kedua Tab) */}
+        {daftarUjian.length > 0 && (
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {tabAktif === "hasil" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterUjian("semua");
+                  setHalaman(1);
+                }}
+                className={`shrink-0 inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                  filterUjian === "semua"
+                    ? "border-[#2563eb] bg-[#2563eb] text-white shadow-xs"
+                    : "border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:border-blue-300 dark:hover:border-blue-700"
+                }`}
+              >
+                Semua Ujian
+              </button>
+            )}
+            {daftarUjian.map((u) => {
+              const aktif = filterUjian === u.id;
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => {
+                    setFilterUjian(u.id);
+                    setHalaman(1);
+                  }}
+                  className={`shrink-0 inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer max-w-[220px] truncate ${
+                    aktif
+                      ? "border-[#2563eb] bg-[#2563eb] text-white shadow-xs"
+                      : "border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:border-blue-300 dark:hover:border-blue-700"
+                  }`}
+                >
+                  <span className="truncate">{u.judul}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {tabAktif === "hasil" && (
+      <>
       {/* Filter & Bar Pencarian — Ringkas di Mobile, 4 Kolom Penuh di Desktop */}
       <div className="glass-card rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3">
         {/* Header Desktop */}
@@ -794,248 +903,192 @@ export default function DasborHasilAdmin() {
         )}
       </div>
 
-      {/* TAMPILAN KARTU KHUSUS MOBILE (< md): Kartu Terpisah & Terstruktur */}
-      <div className="md:hidden space-y-3">
-        {sedangMuat ? (
-          <div className="glass-card rounded-2xl py-12 text-center text-slate-500 dark:text-slate-400">
-            <RotateCcw className="mx-auto h-6 w-6 animate-spin text-[#2563eb]" />
-            <p className="mt-2 text-xs font-semibold">
-              Memuat rekapitulasi hasil ujian...
-            </p>
-          </div>
-        ) : daftarPercobaan.length === 0 ? (
-          <div className="glass-card rounded-2xl py-12 px-4 text-center text-slate-500 dark:text-slate-400">
-            <FileSpreadsheet className="mx-auto h-9 w-9 text-slate-300 dark:text-slate-600" />
-            <p className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-200">
-              Belum ada data percobaan yang cocok
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Coba ubah kata kunci pencarian atau reset filter di atas.
-            </p>
-          </div>
-        ) : (
-          daftarPercobaan.map((item) => {
-            const peserta = item.peserta;
-            const ujian = item.ujian;
-            const kkm = ujian?.nilai_kelulusan ?? 70;
-            const adalahDianulir = item.status === "dianulir";
-            const adalahBerlangsung = item.status === "berlangsung";
-            const adalahBatalCurang = item.status === "auto_submit_pelanggaran";
-            const calculatedGrade = item.grade || hitungGrade(item.nilai, kkm);
-            const infoGrade = dapatkanInfoGrade(calculatedGrade);
+      {/* Tabel Hasil Percobaan (Satu Card Utuh: Stacked List di Mobile, Tabel di Desktop) */}
+      <div className="glass-card shadow-kartu-bawah rounded-2xl overflow-hidden">
+        {/* Header Bar Khusus Mobile (< md) */}
+        <div className="md:hidden flex items-center justify-between px-4 py-2.5 bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Hasil Peserta
+          </span>
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            {totalRecords} data
+          </span>
+        </div>
 
-            // Warna kotak nilai berdasarkan status kelulusan
-            const kelasKotakNilai = adalahDianulir
-              ? "border-red-200 dark:border-red-900/60 bg-red-50/90 dark:bg-red-950/40 text-red-700 dark:text-red-300"
-              : adalahBerlangsung
-              ? "border-blue-200 dark:border-blue-900/60 bg-blue-50/90 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
-              : item.lulus
-              ? "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
-              : "border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300";
+        {/* TAMPILAN STACKED LIST COMPACT KHUSUS MOBILE (< md) */}
+        <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-700/90">
+          {sedangMuat ? (
+            <div className="py-12 text-center text-slate-500 dark:text-slate-400">
+              <RotateCcw className="mx-auto h-6 w-6 animate-spin text-[#2563eb]" />
+              <p className="mt-2 text-xs font-semibold">
+                Memuat rekapitulasi hasil ujian...
+              </p>
+            </div>
+          ) : daftarPercobaan.length === 0 ? (
+            <div className="py-12 px-4 text-center text-slate-500 dark:text-slate-400">
+              <FileSpreadsheet className="mx-auto h-9 w-9 text-slate-300 dark:text-slate-600" />
+              <p className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+                Belum ada data percobaan yang cocok
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Coba ubah kata kunci pencarian atau reset filter di atas.
+              </p>
+            </div>
+          ) : (
+            daftarPercobaan.map((item) => {
+              const peserta = item.peserta;
+              const ujian = item.ujian;
+              const kkm = ujian?.nilai_kelulusan ?? 70;
+              const adalahDianulir = item.status === "dianulir";
+              const adalahBerlangsung = item.status === "berlangsung";
+              const adalahBatalCurang = item.status === "auto_submit_pelanggaran";
+              const calculatedGrade = item.grade || hitungGrade(item.nilai, kkm);
+              const infoGrade = dapatkanInfoGrade(calculatedGrade);
 
-            return (
-              <div
-                key={item.id}
-                className={`glass-card rounded-2xl p-3.5 shadow-xs space-y-3 ${
-                  adalahDianulir
-                    ? "ring-1 ring-red-200/80 dark:ring-red-900/50"
-                    : ""
-                }`}
-              >
-                {/* Header Kartu: Identitas Peserta + Kotak Nilai */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                      {peserta?.nama_lengkap || "Peserta Anonim"}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      {peserta?.email || "—"}
-                    </p>
-                    {peserta?.nomor_whatsapp && (
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono mt-0.5">
-                        WA: {peserta.nomor_whatsapp}
+              const warnaNilai = adalahDianulir
+                ? "text-red-600 dark:text-red-400 line-through decoration-2"
+                : adalahBerlangsung
+                ? "text-blue-600 dark:text-blue-400"
+                : item.lulus
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-rose-600 dark:text-rose-400";
+
+              return (
+                <div
+                  key={item.id}
+                  className={`px-4 py-3 space-y-2 transition-colors ${
+                    adalahDianulir
+                      ? "bg-red-50/35 dark:bg-red-950/20"
+                      : "even:bg-slate-50/50 dark:even:bg-slate-800/30"
+                  }`}
+                >
+                  {/* Baris 1: Nama & Email (Kiri) + Nilai & Benar (Kanan) */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13.5px] font-bold text-slate-900 dark:text-white truncate leading-snug">
+                        {peserta?.nama_lengkap || "Peserta Anonim"}
                       </p>
-                    )}
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {peserta?.email || "—"}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <div
+                        className={`text-base font-black tabular-nums leading-none ${warnaNilai}`}
+                      >
+                        {item.nilai}
+                      </div>
+                      <div className="text-[10px] font-medium text-slate-400 dark:text-slate-500 tabular-nums mt-0.5">
+                        {item.jumlah_benar}/{item.total_soal} benar
+                      </div>
+                    </div>
                   </div>
 
-                  <div
-                    className={`shrink-0 rounded-xl border px-3 py-1.5 text-center min-w-[76px] ${kelasKotakNilai}`}
-                  >
-                    <div className="text-lg font-black tabular-nums leading-tight">
-                      {item.nilai}
-                    </div>
-                    <div className="text-[10px] font-semibold opacity-80 mt-0.5 tabular-nums">
-                      {item.jumlah_benar}/{item.total_soal} benar
-                    </div>
-                  </div>
-                </div>
-
-                {/* Isi Terstruktur 2x2: Ujian, Predikat, Durasi, Anti-Curang */}
-                <div className="rounded-xl bg-slate-50/85 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50 p-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5">
-                  {/* Ujian */}
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      Ujian
-                    </p>
-                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+                  {/* Baris 2: Metadata Ringkas Sebaris (Ujian • Predikat • Durasi • Log) */}
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px]">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200 truncate max-w-[165px]">
                       {ujian?.judul || "Ujian"}
-                    </p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                      KKM {kkm}
-                    </p>
-                  </div>
+                    </span>
 
-                  {/* Predikat & Status */}
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      Predikat
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-1">
-                      {adalahDianulir ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/50 px-2 py-0.5 text-[11px] font-bold text-red-700 dark:text-red-300">
-                          <Ban className="h-3 w-3" /> Dianulir
-                        </span>
-                      ) : adalahBerlangsung ? (
-                        <span className="inline-flex items-center rounded-full border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
-                          Berlangsung
-                        </span>
-                      ) : item.lulus && infoGrade.grade ? (
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${
-                            infoGrade.grade === "mumtaz"
-                              ? "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300"
-                              : infoGrade.grade === "jayyid_jiddan"
-                              ? "border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300"
-                              : "border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300"
-                          }`}
-                        >
-                          <span className="font-serif">{infoGrade.arab}</span>
-                          <span>{infoGrade.label}</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center rounded-full border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
-                          Tidak Lulus
-                        </span>
-                      )}
-                    </div>
-                    {adalahBatalCurang && (
-                      <p className="mt-0.5 text-[10px] font-bold text-red-600 dark:text-red-400">
-                        Auto-Submit Curang
-                      </p>
-                    )}
-                    {item.status === "auto_submit_waktu" && (
-                      <p className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                        Waktu Habis
-                      </p>
-                    )}
-                  </div>
+                    <span className="text-slate-300 dark:text-slate-600">•</span>
 
-                  {/* Durasi */}
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      Durasi
-                    </p>
-                    <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold font-mono text-slate-700 dark:text-slate-200">
-                      <Clock className="h-3 w-3 text-slate-400" />
+                    {adalahDianulir ? (
+                      <span className="inline-flex items-center gap-0.5 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/50 px-1.5 py-0.5 text-[10.5px] font-bold text-red-700 dark:text-red-300">
+                        <Ban className="h-2.5 w-2.5" /> Dianulir
+                      </span>
+                    ) : adalahBerlangsung ? (
+                      <span className="inline-flex items-center rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 text-[10.5px] font-bold text-blue-700 dark:text-blue-300">
+                        Berlangsung
+                      </span>
+                    ) : item.lulus && infoGrade.grade ? (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold ${
+                          infoGrade.grade === "mumtaz"
+                            ? "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300"
+                            : infoGrade.grade === "jayyid_jiddan"
+                            ? "border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300"
+                            : "border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300"
+                        }`}
+                      >
+                        <span className="font-serif">{infoGrade.arab}</span>
+                        <span>{infoGrade.label}</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/50 px-1.5 py-0.5 text-[10.5px] font-bold text-rose-700 dark:text-rose-300">
+                        Tidak Lulus
+                      </span>
+                    )}
+
+                    <span className="text-slate-300 dark:text-slate-600">•</span>
+
+                    <span className="inline-flex items-center gap-0.5 font-mono text-slate-500 dark:text-slate-400">
+                      <Clock className="h-3 w-3" />
                       {formatDurasi(item.durasi_detik)}
-                    </p>
-                  </div>
+                    </span>
 
-                  {/* Audit Anti-Curang */}
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      Anti-Curang
-                    </p>
-                    <div className="mt-0.5">
-                      {item.jumlah_pelanggaran > 0 ? (
+                    {item.jumlah_pelanggaran > 0 && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-600">•</span>
                         <button
                           type="button"
                           onClick={() => handleBukaModalLog(item)}
-                          className="inline-flex items-center gap-1 rounded-full border border-orange-200 dark:border-orange-900/60 bg-orange-50 dark:bg-orange-950/50 px-2 py-0.5 text-[11px] font-bold text-orange-800 dark:text-orange-300 cursor-pointer"
+                          className="inline-flex items-center gap-0.5 rounded-md border border-orange-200 dark:border-orange-900/60 bg-orange-50 dark:bg-orange-950/50 px-1.5 py-0.5 text-[10.5px] font-bold text-orange-800 dark:text-orange-300 cursor-pointer"
                         >
-                          <ShieldAlert className="h-3 w-3 text-[#ea580c]" />
+                          <ShieldAlert className="h-2.5 w-2.5 text-[#ea580c]" />
                           <span>{item.jumlah_pelanggaran} Log</span>
                         </button>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Bersih
+                      </>
+                    )}
+                  </div>
+
+                  {/* Baris 3: Waktu Selesai + Tombol Aksi Ringkas */}
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+                      {formatTanggalWIB(item.waktu_selesai || item.created_at)}
+                      {adalahBatalCurang && (
+                        <span className="ml-1 font-bold text-red-500 dark:text-red-400">
+                          • Curang
                         </span>
                       )}
+                      {item.status === "auto_submit_waktu" && (
+                        <span className="ml-1">• Waktu Habis</span>
+                      )}
+                    </span>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {adalahDianulir ? (
+                        <span className="text-[10.5px] font-semibold text-slate-400">
+                          Dianulir
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleBukaModalAnulir(item)}
+                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-800 px-2 text-[11px] font-bold text-red-600 dark:text-red-400 cursor-pointer"
+                        >
+                          <Ban className="h-3 w-3" />
+                          <span>Anulir</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPercobaanTargetReset(item)}
+                        className="inline-flex h-7 items-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50/80 dark:bg-blue-950/40 px-2 text-[11px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>Reset</span>
+                      </button>
                     </div>
                   </div>
                 </div>
+              );
+            })
+          )}
+        </div>
 
-                {/* Footer Kartu: Waktu Selesai + Tombol Aksi */}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    <Calendar className="h-3 w-3 text-slate-400" />
-                    {formatTanggalWIB(item.waktu_selesai || item.created_at)}
-                  </span>
-
-                  <div className="flex items-center gap-1.5">
-                    {adalahDianulir ? (
-                      <span className="text-[11px] font-semibold text-slate-400">
-                        Telah Dianulir
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleBukaModalAnulir(item)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-800 px-2.5 text-[11px] font-bold text-red-600 dark:text-red-400 cursor-pointer"
-                      >
-                        <Ban className="h-3 w-3" />
-                        <span>Anulir</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setPercobaanTargetReset(item)}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50/80 dark:bg-blue-950/40 px-2.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                      <span>Reset</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })
-        )}
-
-        {/* Pagination Bar khusus Mobile */}
-        {totalHalaman > 1 && (
-          <div className="glass-card rounded-2xl px-4 py-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 text-center sm:text-left">
-              Hal <b>{halaman}</b> dari <b>{totalHalaman}</b> ({totalRecords} data)
-            </span>
-            <div className="flex items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => setHalaman((p) => Math.max(1, p - 1))}
-                disabled={halaman <= 1 || sedangMuat}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                onClick={() => setHalaman((p) => Math.min(totalHalaman, p + 1))}
-                disabled={halaman >= totalHalaman || sedangMuat}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40"
-              >
-                Selanjutnya
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Tabel Hasil Percobaan DESKTOP (>= md) dengan Grade Arab & Audit Modal */}
-      <div className="hidden md:block glass-card shadow-kartu-bawah rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* TAMPILAN TABEL DESKTOP (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/75 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               <tr>
@@ -1267,33 +1320,59 @@ export default function DasborHasilAdmin() {
           </table>
         </div>
 
-        {/* Pagination Bar */}
-        {totalHalaman > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 px-5 py-4 bg-slate-50/50 dark:bg-slate-800/50">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Menampilkan halaman <b>{halaman}</b> dari <b>{totalHalaman}</b> ({totalRecords} data)
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setHalaman((p) => Math.max(1, p - 1))}
-                disabled={halaman <= 1 || sedangMuat}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-                Sebelumnya
-              </button>
-              <button
-                onClick={() => setHalaman((p) => Math.min(totalHalaman, p + 1))}
-                disabled={halaman >= totalHalaman || sedangMuat}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40"
-              >
-                Selanjutnya
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
+        {/* Pagination Bar + Pemilih Jumlah Baris (10 / 25 / 50) */}
+        {totalRecords > 0 && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-slate-200 dark:border-slate-700 px-4 sm:px-5 py-3.5 bg-slate-50/70 dark:bg-slate-800/60">
+            <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Hal <b>{halaman}</b> / <b>{totalHalaman}</b> ({totalRecords} data)
+              </span>
+              <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <span>Tampil</span>
+                <select
+                  aria-label="Jumlah baris per halaman"
+                  value={limit}
+                  onChange={(e) => {
+                    setLimit(Number(e.target.value));
+                    setHalaman(1);
+                  }}
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#2563eb] focus:outline-none cursor-pointer"
+                >
+                  <option value={10}>10</option>
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                </select>
+                <span>/ hal</span>
+              </div>
             </div>
+
+            {totalHalaman > 1 && (
+              <div className="flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHalaman((p) => Math.max(1, p - 1))}
+                  disabled={halaman <= 1 || sedangMuat}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Sebelumnya
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHalaman((p) => Math.min(totalHalaman, p + 1))}
+                  disabled={halaman >= totalHalaman || sedangMuat}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  Selanjutnya
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
+      </>
+      )}
 
       {/* ==================================================================== *
        *  MODAL KONFIRMASI ANULIR NILAI                                        *
@@ -1492,8 +1571,9 @@ export default function DasborHasilAdmin() {
       )}
 
       {/* ==================================================================== *
-       *  PANEL ANALISIS BUTIR SOAL (SOAL TERSULIT / PALING BANYAK SALAH)      *
+       *  PANEL ANALISIS BUTIR SOAL (TAB ANALISIS SOAL)                        *
        * ==================================================================== */}
+      {tabAktif === "analisis" && (
       <div className="glass-card shadow-kartu-bawah rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -1530,7 +1610,7 @@ export default function DasborHasilAdmin() {
 
         {filterUjian === "semua" ? (
           <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 p-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Pilih paket <strong>Ujian</strong> pada dropdown di kanan atas panel ini untuk melihat persentase benar tiap butir soal.
+            Pilih paket <strong>Ujian</strong> pada tombol chip di atas atau dropdown di kanan atas panel ini untuk melihat persentase benar tiap butir soal.
           </div>
         ) : analisisSoal.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 p-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
@@ -1582,6 +1662,7 @@ export default function DasborHasilAdmin() {
           </div>
         )}
       </div>
+      )}
 
       {/* ==================================================================== *
        *  MODAL KONFIRMASI RESET PERCOBAAN PESERTA                           *
