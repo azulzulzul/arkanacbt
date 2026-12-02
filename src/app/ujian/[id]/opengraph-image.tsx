@@ -14,11 +14,22 @@ export const contentType = "image/png";
 let cacheFontLatin: ArrayBuffer | null = null;
 let cacheFontArab: ArrayBuffer | null = null;
 
-async function muatFont(url: string): Promise<ArrayBuffer | null> {
+async function muatGoogleFontTtf(family: string): Promise<ArrayBuffer | null> {
   try {
-    const res = await fetch(url, { cache: "force-cache" });
-    if (!res.ok) return null;
-    return await res.arrayBuffer();
+    const cssRes = await fetch(
+      `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@700&display=swap`,
+      {
+        headers: { "User-Agent": "Mozilla/4.0" },
+        cache: "force-cache",
+      }
+    );
+    if (!cssRes.ok) return null;
+    const css = await cssRes.text();
+    const match = css.match(/url\((https:\/\/[^)]+\.ttf)\)/i);
+    if (!match?.[1]) return null;
+    const fontRes = await fetch(match[1], { cache: "force-cache" });
+    if (!fontRes.ok) return null;
+    return await fontRes.arrayBuffer();
   } catch {
     return null;
   }
@@ -33,9 +44,7 @@ async function dapatkanDaftarFont(adaArab: boolean) {
   }> = [];
 
   if (!cacheFontLatin) {
-    cacheFontLatin = await muatFont(
-      "https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.woff"
-    );
+    cacheFontLatin = await muatGoogleFontTtf("Inter");
   }
   if (cacheFontLatin) {
     daftar.push({
@@ -48,13 +57,11 @@ async function dapatkanDaftarFont(adaArab: boolean) {
 
   if (adaArab) {
     if (!cacheFontArab) {
-      cacheFontArab = await muatFont(
-        "https://cdn.jsdelivr.net/fontsource/fonts/noto-naskh-arabic@latest/arabic-700-normal.woff"
-      );
+      cacheFontArab = await muatGoogleFontTtf("Cairo");
     }
     if (cacheFontArab) {
       daftar.push({
-        name: "Noto Naskh Arabic",
+        name: "Cairo",
         data: cacheFontArab,
         style: "normal",
         weight: 700,
@@ -147,7 +154,7 @@ export default async function Image({
 
   const fonts = await dapatkanDaftarFont(mengandungArab);
   const fontFamily = mengandungArab
-    ? '"Inter", "Noto Naskh Arabic", sans-serif'
+    ? '"Inter", "Cairo", sans-serif'
     : '"Inter", sans-serif';
 
   return new ImageResponse(
@@ -318,7 +325,8 @@ export default async function Image({
                       borderRadius: "16px",
                       backgroundColor: "#f8fafc",
                       border: "1.5px solid #e2e8f0",
-                      opacity: idx >= 2 ? 0.3 : 1,
+                      filter: idx >= 2 ? "blur(7px)" : "blur(1.5px)",
+                      opacity: idx >= 2 ? 0.85 : 0.96,
                     }}
                   >
                     <div
@@ -355,16 +363,16 @@ export default async function Image({
             )}
           </div>
 
-          {/* Overlay Gradual Blur/Fade dari Tengah Kartu ke Bawah */}
+          {/* Overlay Gradual Blur/Fade Halus dari Tengah ke Bawah (tetap tembus pandang ke opsi yang blur) */}
           <div
             style={{
               position: "absolute",
               left: 0,
               bottom: 0,
               width: "100%",
-              height: "54%",
+              height: "52%",
               backgroundImage:
-                "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.62) 38%, rgba(255,255,255,0.94) 72%, rgba(255,255,255,1) 100%)",
+                "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0.88) 100%)",
               display: "flex",
             }}
           />
