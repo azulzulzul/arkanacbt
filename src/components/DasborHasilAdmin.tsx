@@ -16,6 +16,8 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  SlidersHorizontal,
   Award,
   Sparkles,
   Info,
@@ -134,8 +136,16 @@ export default function DasborHasilAdmin() {
   const [tanggalMulai, setTanggalMulai] = useState("");
   const [tanggalSelesai, setTanggalSelesai] = useState("");
   const [kataKunci, setKataKunci] = useState("");
+  const [filterMobileTerbuka, setFilterMobileTerbuka] = useState(false);
   const [halaman, setHalaman] = useState(1);
   const limit = 25;
+
+  const jumlahFilterLanjutan =
+    (filterUjian !== "semua" ? 1 : 0) +
+    (filterStatus !== "semua" ? 1 : 0) +
+    (tanggalMulai ? 1 : 0) +
+    (tanggalSelesai ? 1 : 0);
+  const adaFilterAktif = jumlahFilterLanjutan > 0 || Boolean(kataKunci);
 
   // State Data
   const [daftarPercobaan, setDaftarPercobaan] = useState<ItemPercobaanAdmin[]>([]);
@@ -597,280 +607,435 @@ export default function DasborHasilAdmin() {
         </div>
       </div>
 
-      {/* Filter & Bar Pencarian */}
-      <div className="glass-card rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-          <Filter className="h-4 w-4 text-[#2563eb]" />
-          <span>Filter & Pencarian Hasil</span>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Pencarian Nama / Email */}
-          <div>
-            <label className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              Kata Kunci
-            </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Nama / email / judul..."
-                value={kataKunci}
-                onChange={(e) => {
-                  setKataKunci(e.target.value);
-                  setHalaman(1);
-                }}
-                className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-3 text-sm text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
-              />
-            </div>
+      {/* Filter & Bar Pencarian — Ringkas di Mobile, 4 Kolom Penuh di Desktop */}
+      <div className="glass-card rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3">
+        {/* Header Desktop */}
+        <div className="hidden lg:flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <Filter className="h-4 w-4 text-[#2563eb]" />
+            <span>Filter & Pencarian Hasil</span>
           </div>
-
-          {/* Filter Ujian */}
-          <div>
-            <label className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              Pilihan Ujian
-            </label>
-            <select
-              value={filterUjian}
-              onChange={(e) => {
-                setFilterUjian(e.target.value);
-                setHalaman(1);
-              }}
-              className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
-            >
-              <option value="semua">Semua Ujian</option>
-              {daftarUjian.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.judul}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Filter Status Percobaan */}
-          <div>
-            <label className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              Status Pengerjaan
-            </label>
-            <select
-              value={filterStatus}
-              onChange={(e) => {
-                setFilterStatus(e.target.value);
-                setHalaman(1);
-              }}
-              className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
-            >
-              <option value="semua">Semua Status</option>
-              <option value="selesai">Selesai Normal</option>
-              <option value="auto_submit_pelanggaran">
-                Auto-Submit Curang
-              </option>
-              <option value="dianulir">Dianulir Admin</option>
-              <option value="auto_submit_waktu">Waktu Habis</option>
-              <option value="berlangsung">Sedang Berlangsung</option>
-            </select>
-          </div>
-
-          {/* Filter Tanggal */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Dari
-              </label>
-              <input
-                type="date"
-                value={tanggalMulai}
-                onChange={(e) => {
-                  setTanggalMulai(e.target.value);
-                  setHalaman(1);
-                }}
-                className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Sampai
-              </label>
-              <input
-                type="date"
-                value={tanggalSelesai}
-                onChange={(e) => {
-                  setTanggalSelesai(e.target.value);
-                  setHalaman(1);
-                }}
-                className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Reset Filter Button */}
-        {(filterUjian !== "semua" ||
-          filterStatus !== "semua" ||
-          tanggalMulai ||
-          tanggalSelesai ||
-          kataKunci) && (
-          <div className="flex justify-end pt-1">
+          {adaFilterAktif && (
             <button
+              type="button"
               onClick={handleResetFilter}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ea580c] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ea580c] hover:underline cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset Semua Filter
+            </button>
+          )}
+        </div>
+
+        <div className="grid gap-2.5 lg:gap-3 lg:grid-cols-4">
+          {/* Baris Pencarian + Tombol Toggle Filter Mobile */}
+          <div>
+            <label className="hidden lg:block mb-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+              Kata Kunci
+            </label>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Cari nama, email, ujian..."
+                  value={kataKunci}
+                  onChange={(e) => {
+                    setKataKunci(e.target.value);
+                    setHalaman(1);
+                  }}
+                  className="w-full min-h-[42px] lg:min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 py-2 pl-9 pr-8 text-sm text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
+                />
+                {kataKunci && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setKataKunci("");
+                      setHalaman(1);
+                    }}
+                    aria-label="Hapus kata kunci"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Tombol Toggle Filter Lanjutan (khusus < lg) */}
+              <button
+                type="button"
+                onClick={() => setFilterMobileTerbuka((v) => !v)}
+                aria-expanded={filterMobileTerbuka}
+                className={`lg:hidden inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors cursor-pointer ${
+                  filterMobileTerbuka || jumlahFilterLanjutan > 0
+                    ? "border-[#2563eb] bg-blue-50/90 dark:bg-blue-950/50 text-[#2563eb] dark:text-blue-300"
+                    : "border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200"
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Filter</span>
+                {jumlahFilterLanjutan > 0 && (
+                  <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#2563eb] px-1 text-[10px] font-bold text-white">
+                    {jumlahFilterLanjutan}
+                  </span>
+                )}
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    filterMobileTerbuka ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Filter Lanjutan: Collapsible di Mobile (< lg), Sebaris di Desktop (lg:contents) */}
+          <div
+            className={`${
+              filterMobileTerbuka ? "grid" : "hidden"
+            } grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 lg:contents`}
+          >
+            {/* Filter Ujian */}
+            <div className="min-w-0">
+              <label className="mb-1 lg:mb-1.5 block text-[11px] lg:text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                Ujian
+              </label>
+              <select
+                value={filterUjian}
+                onChange={(e) => {
+                  setFilterUjian(e.target.value);
+                  setHalaman(1);
+                }}
+                className="w-full min-h-[40px] lg:min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 px-2.5 lg:px-3.5 py-2 text-xs lg:text-sm font-semibold text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
+              >
+                <option value="semua">Semua Ujian</option>
+                {daftarUjian.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.judul}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Filter Status Percobaan */}
+            <div className="min-w-0">
+              <label className="mb-1 lg:mb-1.5 block text-[11px] lg:text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                Status
+              </label>
+              <select
+                value={filterStatus}
+                onChange={(e) => {
+                  setFilterStatus(e.target.value);
+                  setHalaman(1);
+                }}
+                className="w-full min-h-[40px] lg:min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 px-2.5 lg:px-3.5 py-2 text-xs lg:text-sm font-semibold text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
+              >
+                <option value="semua">Semua Status</option>
+                <option value="selesai">Selesai Normal</option>
+                <option value="auto_submit_pelanggaran">
+                  Auto-Submit Curang
+                </option>
+                <option value="dianulir">Dianulir Admin</option>
+                <option value="auto_submit_waktu">Waktu Habis</option>
+                <option value="berlangsung">Sedang Berlangsung</option>
+              </select>
+            </div>
+
+            {/* Filter Tanggal */}
+            <div className="col-span-2 lg:col-span-1 grid grid-cols-2 gap-2">
+              <div className="min-w-0">
+                <label className="mb-1 lg:mb-1.5 block text-[11px] lg:text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                  Dari
+                </label>
+                <input
+                  type="date"
+                  value={tanggalMulai}
+                  onChange={(e) => {
+                    setTanggalMulai(e.target.value);
+                    setHalaman(1);
+                  }}
+                  className="w-full min-h-[40px] lg:min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
+                />
+              </div>
+              <div className="min-w-0">
+                <label className="mb-1 lg:mb-1.5 block text-[11px] lg:text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                  Sampai
+                </label>
+                <input
+                  type="date"
+                  value={tanggalSelesai}
+                  onChange={(e) => {
+                    setTanggalSelesai(e.target.value);
+                    setHalaman(1);
+                  }}
+                  className="w-full min-h-[40px] lg:min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Ringkasan & Tombol Reset khusus Mobile saat ada filter aktif */}
+        {adaFilterAktif && (
+          <div className="flex lg:hidden items-center justify-between gap-2 pt-1 text-xs">
+            <span className="text-slate-500 dark:text-slate-400">
+              {jumlahFilterLanjutan > 0
+                ? `${jumlahFilterLanjutan} filter lanjutan aktif`
+                : "Pencarian aktif"}
+            </span>
+            <button
+              type="button"
+              onClick={handleResetFilter}
+              className="inline-flex items-center gap-1 font-bold text-[#ea580c] hover:underline cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset Filter
             </button>
           </div>
         )}
       </div>
 
-      {/* Tabel Hasil Percobaan dengan Grade Arab & Audit Modal */}
-      <div className="glass-card shadow-kartu-bawah rounded-2xl overflow-hidden">
-        {/* TAMPILAN KARTU KHUSUS MOBILE (< md): Bebas kepotong ke samping */}
-        <div className="md:hidden divide-y divide-slate-200/70 dark:divide-slate-800">
-          {sedangMuat ? (
-            <div className="py-12 text-center text-slate-500 dark:text-slate-400">
-              <RotateCcw className="mx-auto h-6 w-6 animate-spin text-[#2563eb]" />
-              <p className="mt-2 text-xs font-semibold">Memuat rekapitulasi hasil ujian...</p>
-            </div>
-          ) : daftarPercobaan.length === 0 ? (
-            <div className="py-12 px-4 text-center text-slate-500 dark:text-slate-400">
-              <FileSpreadsheet className="mx-auto h-9 w-9 text-slate-300 dark:text-slate-600" />
-              <p className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-200">
-                Belum ada data percobaan yang cocok
-              </p>
-            </div>
-          ) : (
-            daftarPercobaan.map((item) => {
-              const peserta = item.peserta;
-              const ujian = item.ujian;
-              const kkm = ujian?.nilai_kelulusan ?? 70;
-              const adalahDianulir = item.status === "dianulir";
-              const adalahBatalCurang = item.status === "auto_submit_pelanggaran";
-              const calculatedGrade = item.grade || hitungGrade(item.nilai, kkm);
-              const infoGrade = dapatkanInfoGrade(calculatedGrade);
+      {/* TAMPILAN KARTU KHUSUS MOBILE (< md): Kartu Terpisah & Terstruktur */}
+      <div className="md:hidden space-y-3">
+        {sedangMuat ? (
+          <div className="glass-card rounded-2xl py-12 text-center text-slate-500 dark:text-slate-400">
+            <RotateCcw className="mx-auto h-6 w-6 animate-spin text-[#2563eb]" />
+            <p className="mt-2 text-xs font-semibold">
+              Memuat rekapitulasi hasil ujian...
+            </p>
+          </div>
+        ) : daftarPercobaan.length === 0 ? (
+          <div className="glass-card rounded-2xl py-12 px-4 text-center text-slate-500 dark:text-slate-400">
+            <FileSpreadsheet className="mx-auto h-9 w-9 text-slate-300 dark:text-slate-600" />
+            <p className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+              Belum ada data percobaan yang cocok
+            </p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Coba ubah kata kunci pencarian atau reset filter di atas.
+            </p>
+          </div>
+        ) : (
+          daftarPercobaan.map((item) => {
+            const peserta = item.peserta;
+            const ujian = item.ujian;
+            const kkm = ujian?.nilai_kelulusan ?? 70;
+            const adalahDianulir = item.status === "dianulir";
+            const adalahBerlangsung = item.status === "berlangsung";
+            const adalahBatalCurang = item.status === "auto_submit_pelanggaran";
+            const calculatedGrade = item.grade || hitungGrade(item.nilai, kkm);
+            const infoGrade = dapatkanInfoGrade(calculatedGrade);
 
-              return (
-                <div key={item.id} className="p-4 space-y-3">
-                  {/* Baris Atas: Nama + Nilai & Grade */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                        {peserta?.nama_lengkap || "Peserta Anonim"}
+            // Warna kotak nilai berdasarkan status kelulusan
+            const kelasKotakNilai = adalahDianulir
+              ? "border-red-200 dark:border-red-900/60 bg-red-50/90 dark:bg-red-950/40 text-red-700 dark:text-red-300"
+              : adalahBerlangsung
+              ? "border-blue-200 dark:border-blue-900/60 bg-blue-50/90 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
+              : item.lulus
+              ? "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+              : "border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300";
+
+            return (
+              <div
+                key={item.id}
+                className={`glass-card rounded-2xl p-3.5 shadow-xs space-y-3 ${
+                  adalahDianulir
+                    ? "ring-1 ring-red-200/80 dark:ring-red-900/50"
+                    : ""
+                }`}
+              >
+                {/* Header Kartu: Identitas Peserta + Kotak Nilai */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                      {peserta?.nama_lengkap || "Peserta Anonim"}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {peserta?.email || "—"}
+                    </p>
+                    {peserta?.nomor_whatsapp && (
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono mt-0.5">
+                        WA: {peserta.nomor_whatsapp}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        {peserta?.email || "—"}
-                      </p>
-                      {peserta?.nomor_whatsapp && (
-                        <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
-                          WA: {peserta.nomor_whatsapp}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <div className="text-xl font-black tabular-nums text-slate-900 dark:text-white leading-none">
-                        {item.nilai}
-                      </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        {item.jumlah_benar}/{item.total_soal} benar
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Baris Tengah: Ujian, Status, Grade, Durasi, Log */}
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800/80 px-2 py-1 font-semibold text-slate-700 dark:text-slate-200 max-w-full truncate">
-                      {ujian?.judul || "Ujian"} (KKM {kkm})
-                    </span>
-
-                    {adalahDianulir ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 font-bold text-red-700">
-                        <Ban className="h-3 w-3" /> Dianulir
-                      </span>
-                    ) : item.lulus && infoGrade.grade ? (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-bold ${
-                          infoGrade.grade === "mumtaz"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                            : infoGrade.grade === "jayyid_jiddan"
-                            ? "border-blue-200 bg-blue-50 text-blue-800"
-                            : "border-sky-200 bg-sky-50 text-sky-800"
-                        }`}
-                      >
-                        <span className="font-serif">{infoGrade.arab}</span>
-                        <span>{infoGrade.label}</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2 py-0.5 font-bold text-red-700">
-                        Tidak Lulus
-                      </span>
-                    )}
-
-                    {item.status === "berlangsung" ? (
-                      <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-semibold text-blue-700">
-                        Berlangsung
-                      </span>
-                    ) : adalahBatalCurang ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 font-bold text-red-700">
-                        Auto-Submit Curang
-                      </span>
-                    ) : item.status === "auto_submit_waktu" ? (
-                      <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
-                        Waktu Habis
-                      </span>
-                    ) : null}
-
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-0.5 font-mono text-slate-600 dark:text-slate-300">
-                      <Clock className="h-3 w-3" />
-                      {formatDurasi(item.durasi_detik)}
-                    </span>
-
-                    {item.jumlah_pelanggaran > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => handleBukaModalLog(item)}
-                        className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 font-bold text-orange-800 cursor-pointer"
-                      >
-                        <ShieldAlert className="h-3 w-3 text-[#ea580c]" />
-                        <span>{item.jumlah_pelanggaran} Log</span>
-                      </button>
                     )}
                   </div>
 
-                  {/* Baris Bawah: Tanggal + Tombol Aksi */}
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                      {formatTanggalWIB(item.waktu_selesai || item.created_at)}
-                    </span>
-
-                    <div className="flex items-center gap-1.5">
-                      {!adalahDianulir && (
-                        <button
-                          type="button"
-                          onClick={() => handleBukaModalAnulir(item)}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-800 px-2.5 text-[11px] font-bold text-red-600 dark:text-red-400 cursor-pointer"
-                        >
-                          <Ban className="h-3 w-3" />
-                          <span>Anulir</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setPercobaanTargetReset(item)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50/80 dark:bg-blue-950/40 px-2.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                        <span>Reset</span>
-                      </button>
+                  <div
+                    className={`shrink-0 rounded-xl border px-3 py-1.5 text-center min-w-[76px] ${kelasKotakNilai}`}
+                  >
+                    <div className="text-lg font-black tabular-nums leading-tight">
+                      {item.nilai}
+                    </div>
+                    <div className="text-[10px] font-semibold opacity-80 mt-0.5 tabular-nums">
+                      {item.jumlah_benar}/{item.total_soal} benar
                     </div>
                   </div>
                 </div>
-              );
-            })
-          )}
-        </div>
 
-        {/* TAMPILAN TABEL DESKTOP (>= md) */}
-        <div className="hidden md:block overflow-x-auto">
+                {/* Isi Terstruktur 2x2: Ujian, Predikat, Durasi, Anti-Curang */}
+                <div className="rounded-xl bg-slate-50/85 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50 p-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5">
+                  {/* Ujian */}
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Ujian
+                    </p>
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+                      {ujian?.judul || "Ujian"}
+                    </p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                      KKM {kkm}
+                    </p>
+                  </div>
+
+                  {/* Predikat & Status */}
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Predikat
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1">
+                      {adalahDianulir ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/50 px-2 py-0.5 text-[11px] font-bold text-red-700 dark:text-red-300">
+                          <Ban className="h-3 w-3" /> Dianulir
+                        </span>
+                      ) : adalahBerlangsung ? (
+                        <span className="inline-flex items-center rounded-full border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
+                          Berlangsung
+                        </span>
+                      ) : item.lulus && infoGrade.grade ? (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                            infoGrade.grade === "mumtaz"
+                              ? "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300"
+                              : infoGrade.grade === "jayyid_jiddan"
+                              ? "border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300"
+                              : "border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300"
+                          }`}
+                        >
+                          <span className="font-serif">{infoGrade.arab}</span>
+                          <span>{infoGrade.label}</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                          Tidak Lulus
+                        </span>
+                      )}
+                    </div>
+                    {adalahBatalCurang && (
+                      <p className="mt-0.5 text-[10px] font-bold text-red-600 dark:text-red-400">
+                        Auto-Submit Curang
+                      </p>
+                    )}
+                    {item.status === "auto_submit_waktu" && (
+                      <p className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                        Waktu Habis
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Durasi */}
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Durasi
+                    </p>
+                    <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold font-mono text-slate-700 dark:text-slate-200">
+                      <Clock className="h-3 w-3 text-slate-400" />
+                      {formatDurasi(item.durasi_detik)}
+                    </p>
+                  </div>
+
+                  {/* Audit Anti-Curang */}
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Anti-Curang
+                    </p>
+                    <div className="mt-0.5">
+                      {item.jumlah_pelanggaran > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => handleBukaModalLog(item)}
+                          className="inline-flex items-center gap-1 rounded-full border border-orange-200 dark:border-orange-900/60 bg-orange-50 dark:bg-orange-950/50 px-2 py-0.5 text-[11px] font-bold text-orange-800 dark:text-orange-300 cursor-pointer"
+                        >
+                          <ShieldAlert className="h-3 w-3 text-[#ea580c]" />
+                          <span>{item.jumlah_pelanggaran} Log</span>
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Bersih
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer Kartu: Waktu Selesai + Tombol Aksi */}
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <Calendar className="h-3 w-3 text-slate-400" />
+                    {formatTanggalWIB(item.waktu_selesai || item.created_at)}
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
+                    {adalahDianulir ? (
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        Telah Dianulir
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleBukaModalAnulir(item)}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-800 px-2.5 text-[11px] font-bold text-red-600 dark:text-red-400 cursor-pointer"
+                      >
+                        <Ban className="h-3 w-3" />
+                        <span>Anulir</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setPercobaanTargetReset(item)}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50/80 dark:bg-blue-950/40 px-2.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      <span>Reset</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+
+        {/* Pagination Bar khusus Mobile */}
+        {totalHalaman > 1 && (
+          <div className="glass-card rounded-2xl px-4 py-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 text-center sm:text-left">
+              Hal <b>{halaman}</b> dari <b>{totalHalaman}</b> ({totalRecords} data)
+            </span>
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setHalaman((p) => Math.max(1, p - 1))}
+                disabled={halaman <= 1 || sedangMuat}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Sebelumnya
+              </button>
+              <button
+                type="button"
+                onClick={() => setHalaman((p) => Math.min(totalHalaman, p + 1))}
+                disabled={halaman >= totalHalaman || sedangMuat}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40"
+              >
+                Selanjutnya
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Tabel Hasil Percobaan DESKTOP (>= md) dengan Grade Arab & Audit Modal */}
+      <div className="hidden md:block glass-card shadow-kartu-bawah rounded-2xl overflow-hidden">
+        <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/75 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               <tr>

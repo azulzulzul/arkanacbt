@@ -60,14 +60,10 @@ Saat aplikasi dibuka pertama kali (`/` atau `/login`):
      - Membuat user admin lewat `supabaseAdmin.auth.admin.createUser({ email, password, email_confirm: true })`.
      - Menyimpan baris `profil` dengan `peran = 'admin'` & `profil_lengkap = true`.
      - Menyimpan `pengaturan_situs` awal.
-4. **Langkah 3 — Auto-Generate VAPID Keys & Konfigurasi Domain (Dinamis):**
+4. **Langkah 3 — Auto-Generate VAPID Keys (Push Notifikasi):**
    - Server otomatis menjalankan `webpush.generateVAPIDKeys()` saat instalasi selesai.
    - Menyimpan `vapid_public_key` dan `vapid_private_key` ke tabel `pengaturan_situs` (kolom private hanya dibaca lewat `buatKlienSupabaseAdmin()` di server; client mengambil public key via `GET /api/push/config`).
    - Memperbarui `src/lib/push.ts`, `TombolPushNotifikasi.tsx`, dan `BannerPushMelayang.tsx` agar bisa membaca VAPID key dari database sebagai fallback jika env `VAPID_*` tidak diset.
-   - **Konfigurasi Auth Domain Dinamis (Opsional):**
-     - Di form wizard `/install` disediakan input **opsional** *Supabase Personal Access Token (PAT)* (tidak disimpan ke DB, hanya dipakai sekali saat instalasi).
-     - **Jika diisi:** Server otomatis memanggil Supabase Management API (`PATCH /v1/projects/{ref}/config/auth`) untuk mengatur `site_url` dan `uri_allow_list` (`https://<domain-aktif>/auth/callback`) sesuai domain yang sedang dipakai (termasuk custom domain TLD).
-     - **Jika dikosongkan:** Wizard tetap lanjut normal tanpa error, dan di halaman selesai menampilkan catatan singkat 1 baris agar admin menambahkan custom domain TLD di *Supabase Dashboard → Authentication → URL Configuration* jika kelak memakai custom domain.
 
 ---
 
