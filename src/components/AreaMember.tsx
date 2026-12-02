@@ -25,6 +25,7 @@ import {
 import ProfilForm from "@/components/ProfilForm";
 import RekamanMateriNonaktif from "@/components/RekamanMateriNonaktif";
 import { dapatkanInfoGrade } from "@/lib/grade";
+import { buatNamaFileSertifikat } from "@/lib/sertifikat";
 import type { Profil } from "@/types/database";
 
 export interface ItemSertifikatMember {
@@ -375,8 +376,11 @@ export default function AreaMember({
                     <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center gap-2">
                       <a
                         href={`/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=pdf`}
-                        target="_blank"
-                        rel="noreferrer"
+                        download={buatNamaFileSertifikat(
+                          profil.nama_lengkap || "Peserta",
+                          cert.judul_ujian,
+                          "pdf"
+                        )}
                         className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-500 transition-all active:scale-[0.98]"
                       >
                         <Download className="h-4 w-4" />
@@ -385,8 +389,11 @@ export default function AreaMember({
 
                       <a
                         href={`/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=png`}
-                        target="_blank"
-                        rel="noreferrer"
+                        download={buatNamaFileSertifikat(
+                          profil.nama_lengkap || "Peserta",
+                          cert.judul_ujian,
+                          "png"
+                        ).replace(/\.png$/, ".svg")}
                         className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all active:scale-[0.98]"
                       >
                         <Download className="h-4 w-4" />

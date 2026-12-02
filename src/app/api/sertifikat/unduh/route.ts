@@ -2,13 +2,19 @@ import { type NextRequest } from "next/server";
 import fs from "fs";
 import path from "path";
 import QRCode from "qrcode";
-import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
+import { PDFDocument, rgb, StandardFonts, type PDFFont } from "pdf-lib";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { dapatkanInfoGrade } from "@/lib/grade";
-import { ELEMEN_DEFAULT_SERTIFIKAT } from "@/lib/sertifikat";
+import {
+  buatNamaFileSertifikat,
+  ELEMEN_DEFAULT_SERTIFIKAT,
+  FAKTOR_SKALA_FONT_SERTIFIKAT,
+  LEBAR_PDF_SERTIFIKAT,
+  TINGGI_PDF_SERTIFIKAT,
+} from "@/lib/sertifikat";
 import type {
-  ElemenTemplateSertifikat,
   PercobaanUjian,
   Sertifikat,
   TemplateSertifikat,
@@ -17,20 +23,25 @@ import type {
 
 export const dynamic = "force-dynamic";
 
+// Cache biner font Google Fonts (.ttf) di memori agar unduhan berikutnya instan
+const cacheFontTtf = new Map<string, Uint8Array | null>();
+
+const REGEX_ARAB = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
 function bersihkanTeksWinAnsi(teks: string): string {
   if (!teks) return "";
-  // Hapus karakter Arab atau karakter non-WinAnsi agar StandardFonts (Helvetica / Times) tidak crash
   return teks
     .replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g, "")
     .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ")
+    .replace(/\(\s*\)/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
 function hexToRgb(hex: string) {
-  const bersih = hex.replace("#", "");
+  const bersih = (hex || "#0f172a").replace("#", "");
   const bigint = parseInt(bersih, 16);
-  if (Number.isNaN(bigint)) return rgb(0, 0, 0);
+  if (Number.isNaN(bigint)) return rgb(0.06, 0.09, 0.16);
   const r = ((bigint >> 16) & 255) / 255;
   const g = ((bigint >> 8) & 255) / 255;
   const b = (bigint & 255) / 255;
@@ -54,6 +65,184 @@ function buatKodeSertifikat(): string {
   return `ARK-${waktu}-${acak}`;
 }
 
+function normalisasiBobotFont(weight?: string): number {
+  if (!weight) return 400;
+  const w = weight.toLowerCase();
+  if (w === "bold") return 700;
+  if (w === "semibold") return 600;
+  if (w === "medium") return 500;
+  if (w === "normal") return 400;
+  const num = parseInt(w, 10);
+  return Number.isNaN(num) ? 400 : num;
+}
+
+/**
+ * Mengunduh file .ttf dari Google Fonts CSS API (dengan User-Agent non-WOFF2)
+ * lalu menyimpannya di cache memori.
+ */
+async function ambilBytesGoogleFont(
+  family: string,
+  weight: number,
+  italic: boolean
+): Promise<Uint8Array | null> {
+  const namaBersih = family.trim();
+  const kunci = `${namaBersih}:${weight}:${italic ? "i" : "n"}`;
+  if (cacheFontTtf.has(kunci)) {
+    return cacheFontTtf.get(kunci) ?? null;
+  }
+
+  const kandidatUrl: string[] = [];
+  if (italic) {
+    kandidatUrl.push(
+      `https://fonts.googleapis.com/css2?family=${encodeURIComponent(namaBersih)}:ital,wght@1,${weight}&display=swap`
+    );
+  }
+  kandidatUrl.push(
+    `https://fonts.googleapis.com/css2?family=${encodeURIComponent(namaBersih)}:wght@${weight}&display=swap`
+  );
+  if (weight !== 400) {
+    kandidatUrl.push(
+      `https://fonts.googleapis.com/css2?family=${encodeURIComponent(namaBersih)}&display=swap`
+    );
+  }
+
+  for (const cssUrl of kandidatUrl) {
+    try {
+      const resCss = await fetch(cssUrl, {
+        headers: { "User-Agent": "Mozilla/4.0" },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!resCss.ok) continue;
+
+      const css = await resCss.text();
+      const match = css.match(/url\((https:\/\/[^)]+\.ttf)\)/i);
+      if (!match?.[1]) continue;
+
+      const resFont = await fetch(match[1], {
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!resFont.ok) continue;
+
+      const bytes = new Uint8Array(await resFont.arrayBuffer());
+      cacheFontTtf.set(kunci, bytes);
+      return bytes;
+    } catch {
+      // Coba kandidat berikutnya
+    }
+  }
+
+  cacheFontTtf.set(kunci, null);
+  return null;
+}
+
+/**
+ * Memuat gambar latar sertifikat baik dari URL remote (Supabase Storage)
+ * maupun dari folder public/ (termasuk /sertifikat-dummy.png).
+ */
+async function muatBytesGambarLatar(latarPath?: string | null): Promise<Uint8Array | null> {
+  const sumber = (latarPath || "/sertifikat-dummy.png").trim();
+  if (!sumber) return null;
+
+  try {
+    if (sumber.startsWith("http://") || sumber.startsWith("https://")) {
+      const res = await fetch(sumber, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) return null;
+      return new Uint8Array(await res.arrayBuffer());
+    }
+
+    const relatif = sumber.startsWith("/") ? sumber.slice(1) : sumber;
+    const lokasiFile = path.join(process.cwd(), "public", relatif);
+    if (fs.existsSync(lokasiFile)) {
+      return new Uint8Array(fs.readFileSync(lokasiFile));
+    }
+  } catch {
+    // Fallback ke bingkai vektor bawaan
+  }
+
+  return null;
+}
+
+function adalahPng(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  );
+}
+
+interface SegmenTeks {
+  teks: string;
+  arab: boolean;
+}
+
+function pecahSegmenArab(teks: string): SegmenTeks[] {
+  const hasil: SegmenTeks[] = [];
+  const regex = /([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g;
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(teks)) !== null) {
+    if (match.index > lastIdx) {
+      hasil.push({ teks: teks.slice(lastIdx, match.index), arab: false });
+    }
+    hasil.push({ teks: match[0], arab: true });
+    lastIdx = match.index + match[0].length;
+  }
+  if (lastIdx < teks.length) {
+    hasil.push({ teks: teks.slice(lastIdx), arab: false });
+  }
+  return hasil;
+}
+
+function ukurLebarBaris(
+  baris: string,
+  ukuranFont: number,
+  fontUtama: PDFFont,
+  fontArab: PDFFont | null
+): number {
+  if (!fontArab || !REGEX_ARAB.test(baris)) {
+    return fontUtama.widthOfTextAtSize(baris, ukuranFont);
+  }
+  let total = 0;
+  for (const seg of pecahSegmenArab(baris)) {
+    const f = seg.arab ? fontArab : fontUtama;
+    total += f.widthOfTextAtSize(seg.teks, ukuranFont);
+  }
+  return total;
+}
+
+function bungkusTeksBaris(
+  teks: string,
+  maksLebar: number,
+  ukuranFont: number,
+  fontUtama: PDFFont,
+  fontArab: PDFFont | null,
+  bolehWrap: boolean
+): string[] {
+  if (!bolehWrap || maksLebar <= 0) return [teks];
+
+  const kataKata = teks.split(/\s+/).filter(Boolean);
+  if (kataKata.length <= 1) return [teks];
+
+  const barisHasil: string[] = [];
+  let barisAktif = kataKata[0];
+
+  for (let i = 1; i < kataKata.length; i++) {
+    const kandidat = `${barisAktif} ${kataKata[i]}`;
+    const lebar = ukurLebarBaris(kandidat, ukuranFont, fontUtama, fontArab);
+    if (lebar <= maksLebar) {
+      barisAktif = kandidat;
+    } else {
+      barisHasil.push(barisAktif);
+      barisAktif = kataKata[i];
+    }
+  }
+  if (barisAktif) barisHasil.push(barisAktif);
+  return barisHasil;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const sesi = await dapatkanPenggunaSaatIni();
@@ -73,7 +262,7 @@ export async function GET(request: NextRequest) {
 
     const adminDb = buatKlienSupabaseAdmin();
 
-    // 1. Ambil percobaan dan ujian
+    // 1. Ambil percobaan, ujian, dan profil peserta
     const { data: percobaanData, error: errPercobaan } = await adminDb
       .from("percobaan_ujian")
       .select("*, ujian:ujian_id(*), profil:peserta_id(*)")
@@ -108,43 +297,43 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // 2. Ambil atau buat baris sertifikat di public.sertifikat
-    let { data: sertifikatAda } = await adminDb
+    // 2. Selalu ambil template aktif terbaru agar perubahan di Desainer Sertifikat langsung berlaku
+    let { data: templateAktif } = await adminDb
+      .from("template_sertifikat")
+      .select("*")
+      .eq("aktif", true)
+      .maybeSingle();
+
+    if (!templateAktif) {
+      const { data: firstTemplate } = await adminDb
+        .from("template_sertifikat")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+      templateAktif = firstTemplate;
+    }
+
+    // 3. Ambil atau buat baris sertifikat di public.sertifikat
+    const { data: sertifikatAda } = await adminDb
       .from("sertifikat")
       .select("*")
       .eq("percobaan_id", percobaanId)
       .maybeSingle();
 
     let sertifikat = sertifikatAda as Sertifikat | null;
+    const infoGrade = dapatkanInfoGrade(percobaan.grade);
 
     if (!sertifikat) {
-      // Ambil template aktif
-      let { data: templateAktif } = await adminDb
-        .from("template_sertifikat")
-        .select("*")
-        .eq("aktif", true)
-        .maybeSingle();
-
-      if (!templateAktif) {
-        const { data: firstTemplate } = await adminDb
-          .from("template_sertifikat")
-          .select("*")
-          .limit(1)
-          .maybeSingle();
-        templateAktif = firstTemplate;
-      }
-
       const kodeVerifikasi = buatKodeSertifikat();
-      const infoGrade = dapatkanInfoGrade(percobaan.grade);
-      const gradeLabelLatin = infoGrade.grade
-        ? `${infoGrade.label} (${infoGrade.arti})`
+      const gradeLabelDenganArab = infoGrade.grade
+        ? `${infoGrade.label} (${infoGrade.arab})`
         : "";
       const snapshotData = {
         nama_peserta: percobaan.profil.nama_lengkap || "Peserta Ujian",
         judul_ujian: percobaan.ujian.judul || "Ujian Pembelajaran",
         nilai: Number(percobaan.nilai) || 0,
         grade: infoGrade.grade,
-        grade_label: gradeLabelLatin,
+        grade_label: gradeLabelDenganArab,
         tanggal_lulus: percobaan.waktu_selesai || new Date().toISOString(),
         kode_verifikasi: kodeVerifikasi,
         penyelenggara: "Arkana-LMS",
@@ -174,208 +363,68 @@ export async function GET(request: NextRequest) {
     }
 
     const dataSertifikat = sertifikat.snapshot_data_json;
+    const sumberTemplate = (templateAktif ||
+      sertifikat.snapshot_template_json ||
+      {}) as Partial<TemplateSertifikat>;
+
     const rawElemen =
-      sertifikat.snapshot_template_json &&
-      Array.isArray(sertifikat.snapshot_template_json.elemen_json) &&
-      sertifikat.snapshot_template_json.elemen_json.length > 0
-        ? sertifikat.snapshot_template_json.elemen_json
+      Array.isArray(sumberTemplate.elemen_json) &&
+      sumberTemplate.elemen_json.length > 0
+        ? sumberTemplate.elemen_json
         : ELEMEN_DEFAULT_SERTIFIKAT;
 
     const template: TemplateSertifikat = {
-      id: sertifikat.snapshot_template_json?.id || "default",
-      nama: sertifikat.snapshot_template_json?.nama || "Template Sertifikat Standar",
-      adalah_bawaan: true,
+      id: sumberTemplate.id || "default",
+      nama: sumberTemplate.nama || "Template Sertifikat Standar",
+      adalah_bawaan: sumberTemplate.adalah_bawaan ?? true,
       aktif: true,
-      latar_path: sertifikat.snapshot_template_json?.latar_path || "/sertifikat-dummy.png",
-      lebar_asli: sertifikat.snapshot_template_json?.lebar_asli || 1754,
-      tinggi_asli: sertifikat.snapshot_template_json?.tinggi_asli || 1240,
+      latar_path: sumberTemplate.latar_path || "/sertifikat-dummy.png",
+      lebar_asli: sumberTemplate.lebar_asli || 1754,
+      tinggi_asli: sumberTemplate.tinggi_asli || 1240,
       elemen_json: rawElemen,
       created_at: "",
       updated_at: "",
     };
 
-    // 3. Buat QR Code Verifikasi
+    // Label predikat konsisten dengan Preview: "Mumtaz (ممتاز)"
+    const infoGradeSnapshot = dapatkanInfoGrade(
+      (dataSertifikat as { grade?: string | null }).grade || percobaan.grade
+    );
+    const teksGradeDenganArab = infoGradeSnapshot.grade
+      ? `${infoGradeSnapshot.label} (${infoGradeSnapshot.arab})`
+      : (dataSertifikat as { grade_label?: string }).grade_label || "";
+    const teksGradeLatinFallback = infoGradeSnapshot.grade
+      ? `${infoGradeSnapshot.label} (${infoGradeSnapshot.arti})`
+      : (dataSertifikat as { grade_label?: string }).grade_label || "";
+
+    // 4. Buat QR Code Verifikasi
     const baseUrl =
       process.env.NEXT_PUBLIC_APP_URL || "https://arkana-lms.vercel.app";
     const urlVerifikasi = `${baseUrl}/verify/${sertifikat.kode_verifikasi}`;
     const qrBuffer = await QRCode.toBuffer(urlVerifikasi, {
       margin: 1,
-      width: 256,
-      color: { dark: "#000000", light: "#ffffff" },
+      width: 320,
+      color: { dark: "#0f172a", light: "#ffffff" },
     });
 
-    // 4. Generator PDF (A4 Landscape: 842 x 595 point)
-    const pdfDoc = await PDFDocument.create();
-    const PAGE_WIDTH = 842;
-    const PAGE_HEIGHT = 595;
-    const page = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    // Nama file informatif: Nama-Peserta_Judul-Ujian.pdf
+    const namaFilePdf = buatNamaFileSertifikat(
+      dataSertifikat.nama_peserta,
+      dataSertifikat.judul_ujian,
+      "pdf"
+    );
 
-    // Latar Belakang Dasar (Ivory / Elegant Certificate Base)
-    page.drawRectangle({
-      x: 0,
-      y: 0,
-      width: PAGE_WIDTH,
-      height: PAGE_HEIGHT,
-      color: rgb(0.99, 0.99, 0.995),
-    });
-
-    // Bingkai Luar Sertifikat (Double Frame Formal Biru Arkana)
-    page.drawRectangle({
-      x: 20,
-      y: 20,
-      width: PAGE_WIDTH - 40,
-      height: PAGE_HEIGHT - 40,
-      borderColor: rgb(0.12, 0.23, 0.54), // Deep Navy
-      borderWidth: 2.5,
-      color: rgb(1, 1, 1),
-    });
-
-    // Bingkai Dalam Tipis
-    page.drawRectangle({
-      x: 26,
-      y: 26,
-      width: PAGE_WIDTH - 52,
-      height: PAGE_HEIGHT - 52,
-      borderColor: rgb(0.2, 0.45, 0.85), // Biru Aksen
-      borderWidth: 0.8,
-    });
-
-    // Ornamen 4 Sudut (Corner Accents)
-    const sudutUkuran = 14;
-    const offsetLuar = 23;
-    // Kiri Bawah
-    page.drawRectangle({ x: offsetLuar, y: offsetLuar, width: sudutUkuran, height: sudutUkuran, color: rgb(0.12, 0.23, 0.54) });
-    // Kanan Bawah
-    page.drawRectangle({ x: PAGE_WIDTH - offsetLuar - sudutUkuran, y: offsetLuar, width: sudutUkuran, height: sudutUkuran, color: rgb(0.12, 0.23, 0.54) });
-    // Kiri Atas
-    page.drawRectangle({ x: offsetLuar, y: PAGE_HEIGHT - offsetLuar - sudutUkuran, width: sudutUkuran, height: sudutUkuran, color: rgb(0.12, 0.23, 0.54) });
-    // Kanan Atas
-    page.drawRectangle({ x: PAGE_WIDTH - offsetLuar - sudutUkuran, y: PAGE_HEIGHT - offsetLuar - sudutUkuran, width: sudutUkuran, height: sudutUkuran, color: rgb(0.12, 0.23, 0.54) });
-
-    // Latar Gambar Kustom (jika tersedia dan bukan file kosong)
-    try {
-      const latarRelatif = template.latar_path || "/sertifikat-dummy.png";
-      const latarFile = path.join(
-        process.cwd(),
-        "public",
-        latarRelatif.startsWith("/") ? latarRelatif.slice(1) : latarRelatif
-      );
-
-      if (fs.existsSync(latarFile) && !latarRelatif.includes("dummy")) {
-        const bytesLatar = fs.readFileSync(latarFile);
-        let imgLatar;
-        if (latarFile.toLowerCase().endsWith(".png")) {
-          imgLatar = await pdfDoc.embedPng(bytesLatar);
-        } else {
-          imgLatar = await pdfDoc.embedJpg(bytesLatar);
-        }
-        page.drawImage(imgLatar, {
-          x: 0,
-          y: 0,
-          width: PAGE_WIDTH,
-          height: PAGE_HEIGHT,
-        });
-      }
-    } catch {
-      // Abaikan error render gambar kustom
-    }
-
-    // Embed Standard Fonts untuk PDF
-    const fontHelvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    const fontHelveticaBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-    const fontTimes = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-    const fontTimesBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
-
-    // Embed QR Code
-    const imgQr = await pdfDoc.embedPng(qrBuffer);
-
-    // Render Elemen-elemen template
-    for (const el of template.elemen_json || []) {
-      if (el.jenis === "qr_code") {
-        const qrSize = Math.max(36, ((el.lebar_persen || 12) / 100) * PAGE_WIDTH);
-        const qrX = (el.x_persen / 100) * PAGE_WIDTH - qrSize / 2;
-        const qrY = ((100 - el.y_persen) / 100) * PAGE_HEIGHT - qrSize / 2;
-
-        page.drawImage(imgQr, {
-          x: Math.max(0, qrX),
-          y: Math.max(0, qrY),
-          width: qrSize,
-          height: qrSize,
-        });
-      } else {
-        // Teks Elemen
-        let teks = el.teks_kustom || el.placeholder || "";
-        teks = teks
-          .replace(/\{\{nama\}\}/gi, dataSertifikat.nama_peserta)
-          .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
-          .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
-          .replace(
-            /\{\{grade\}\}/gi,
-            (dataSertifikat as any).grade_label || ""
-          )
-          .replace(
-            /\{\{tanggal\}\}/gi,
-            formatTanggalIndo(dataSertifikat.tanggal_lulus)
-          )
-          .replace(/\{\{kode\}\}/gi, dataSertifikat.kode_verifikasi)
-          .replace(/\{\{penyelenggara\}\}/gi, dataSertifikat.penyelenggara);
-
-        teks = bersihkanTeksWinAnsi(teks);
-        if (!teks) continue;
-
-        // Pilih font
-        const adalahBold =
-          el.font_weight === "bold" ||
-          el.font_weight === "700" ||
-          el.font_weight === "800";
-
-        const fontPakai =
-          el.font_family.toLowerCase().includes("playfair") ||
-          el.font_family.toLowerCase().includes("cinzel") ||
-          el.font_family.toLowerCase().includes("garamond") ||
-          el.font_family.toLowerCase().includes("merriweather")
-            ? adalahBold
-              ? fontTimesBold
-              : fontTimes
-            : adalahBold
-            ? fontHelveticaBold
-            : fontHelvetica;
-
-        // Skala font size dari pt di canvas (tinggi 1240) ke PDF (tinggi 595)
-        const skalaUkuran = PAGE_HEIGHT / (template.tinggi_asli || 1240);
-        const ukuranFont = Math.max(8, Math.round(el.font_size_pt * skalaUkuran * 1.3));
-
-        const lebarTeks = fontPakai.widthOfTextAtSize(teks, ukuranFont);
-
-        // Hitung koordinat X berdasarkan text-align
-        const titikTengahX = (el.x_persen / 100) * PAGE_WIDTH;
-        let drawX = titikTengahX;
-        if (el.text_align === "center") {
-          drawX = titikTengahX - lebarTeks / 2;
-        } else if (el.text_align === "right") {
-          drawX = titikTengahX - lebarTeks;
-        }
-
-        // Koordinat Y (PDF 0 di bawah)
-        const drawY = ((100 - el.y_persen) / 100) * PAGE_HEIGHT - ukuranFont / 3;
-
-        page.drawText(teks, {
-          x: Math.max(10, drawX),
-          y: Math.max(10, drawY),
-          size: ukuranFont,
-          font: fontPakai,
-          color: hexToRgb(el.warna || "#0f172a"),
-        });
-      }
-    }
-
-    const pdfBytes = await pdfDoc.save();
-
+    // 5. Mode PNG / SVG Pratinjau Cepat
     if (format === "png") {
-      // Mengembalikan response PNG menggunakan preview SVG canvas
       const svgWidth = template.lebar_asli || 1754;
       const svgHeight = template.tinggi_asli || 1240;
       const qrDataUrl = `data:image/png;base64,${qrBuffer.toString("base64")}`;
+      const bytesLatarSvg = await muatBytesGambarLatar(template.latar_path);
+      const latarDataUrl = bytesLatarSvg
+        ? `data:${adalahPng(bytesLatarSvg) ? "image/png" : "image/jpeg"};base64,${Buffer.from(
+            bytesLatarSvg
+          ).toString("base64")}`
+        : "";
 
       const elemenSvg = (template.elemen_json || [])
         .map((el) => {
@@ -383,7 +432,8 @@ export async function GET(request: NextRequest) {
             const qrSize = ((el.lebar_persen || 12) / 100) * svgWidth;
             const x = (el.x_persen / 100) * svgWidth - qrSize / 2;
             const y = (el.y_persen / 100) * svgHeight - qrSize / 2;
-            return `<image href="${qrDataUrl}" x="${x}" y="${y}" width="${qrSize}" height="${qrSize}" />`;
+            return `<rect x="${x - 10}" y="${y - 10}" width="${qrSize + 20}" height="${qrSize + 20}" rx="20" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+            <image href="${qrDataUrl}" x="${x}" y="${y}" width="${qrSize}" height="${qrSize}" />`;
           }
 
           let teks = el.teks_kustom || el.placeholder || "";
@@ -391,10 +441,7 @@ export async function GET(request: NextRequest) {
             .replace(/\{\{nama\}\}/gi, dataSertifikat.nama_peserta)
             .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
             .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
-            .replace(
-              /\{\{grade\}\}/gi,
-              (dataSertifikat as any).grade_label || ""
-            )
+            .replace(/\{\{grade\}\}/gi, teksGradeDenganArab)
             .replace(
               /\{\{tanggal\}\}/gi,
               formatTanggalIndo(dataSertifikat.tanggal_lulus)
@@ -410,30 +457,308 @@ export async function GET(request: NextRequest) {
               : el.text_align === "right"
               ? "end"
               : "start";
+          const fontPx =
+            (el.font_size_pt * FAKTOR_SKALA_FONT_SERTIFIKAT / LEBAR_PDF_SERTIFIKAT) *
+            svgWidth;
 
-          return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${el.font_family}, sans-serif" font-size="${el.font_size_pt * 1.8}px" font-weight="${el.font_weight}" fill="${el.warna || "#0f172a"}">${teks}</text>`;
+          return `<text x="${x}" y="${y}" dominant-baseline="middle" text-anchor="${anchor}" font-family="${el.font_family}, sans-serif" font-size="${fontPx.toFixed(1)}px" font-weight="${el.font_weight}" fill="${el.warna || "#0f172a"}">${teks}</text>`;
         })
         .join("\n");
 
       const svgContent = `
         <svg xmlns="http://www.w3.org/2000/svg" width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}">
-          <rect width="${svgWidth}" height="${svgHeight}" fill="#ffffff" />
+          ${
+            latarDataUrl
+              ? `<image href="${latarDataUrl}" x="0" y="0" width="${svgWidth}" height="${svgHeight}" preserveAspectRatio="xMidYMid slice" />`
+              : `<rect width="${svgWidth}" height="${svgHeight}" fill="#ffffff" />`
+          }
           ${elemenSvg}
         </svg>
       `;
 
+      const namaFileSvg = buatNamaFileSertifikat(
+        dataSertifikat.nama_peserta,
+        dataSertifikat.judul_ujian,
+        "png"
+      ).replace(/\.png$/, ".svg");
+
       return new Response(svgContent, {
         headers: {
-          "Content-Type": "image/svg+xml",
-          "Content-Disposition": `inline; filename="sertifikat-${sertifikat.kode_verifikasi}.svg"`,
+          "Content-Type": "image/svg+xml; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${namaFileSvg}"; filename*=UTF-8''${encodeURIComponent(
+            namaFileSvg
+          )}`,
         },
       });
     }
 
-    return new Response(pdfBytes as any, {
+    // 6. Generator PDF (A4 Landscape: 842 x 595 pt) — WYSIWYG dengan Preview Admin
+    const pdfDoc = await PDFDocument.create();
+    pdfDoc.registerFontkit(fontkit);
+
+    const PAGE_WIDTH = LEBAR_PDF_SERTIFIKAT;
+    const PAGE_HEIGHT = TINGGI_PDF_SERTIFIKAT;
+    const page = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+
+    // Latar gambar (termasuk /sertifikat-dummy.png & gambar upload Supabase)
+    let latarTerpasang = false;
+    const bytesLatar = await muatBytesGambarLatar(template.latar_path);
+    if (bytesLatar) {
+      try {
+        const imgLatar = adalahPng(bytesLatar)
+          ? await pdfDoc.embedPng(bytesLatar)
+          : await pdfDoc.embedJpg(bytesLatar);
+        page.drawImage(imgLatar, {
+          x: 0,
+          y: 0,
+          width: PAGE_WIDTH,
+          height: PAGE_HEIGHT,
+        });
+        latarTerpasang = true;
+      } catch {
+        latarTerpasang = false;
+      }
+    }
+
+    // Fallback bingkai elegan hanya jika gambar latar gagal dimuat
+    if (!latarTerpasang) {
+      page.drawRectangle({
+        x: 0,
+        y: 0,
+        width: PAGE_WIDTH,
+        height: PAGE_HEIGHT,
+        color: rgb(0.99, 0.99, 0.995),
+      });
+      page.drawRectangle({
+        x: 20,
+        y: 20,
+        width: PAGE_WIDTH - 40,
+        height: PAGE_HEIGHT - 40,
+        borderColor: rgb(0.12, 0.23, 0.54),
+        borderWidth: 2.5,
+        color: rgb(1, 1, 1),
+      });
+      page.drawRectangle({
+        x: 26,
+        y: 26,
+        width: PAGE_WIDTH - 52,
+        height: PAGE_HEIGHT - 52,
+        borderColor: rgb(0.2, 0.45, 0.85),
+        borderWidth: 0.8,
+      });
+    }
+
+    // Fallback Standard Fonts
+    const fontHelvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontHelveticaBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const fontTimes = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+    const fontTimesBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+
+    // Embed Google Fonts asli yang digunakan oleh elemen-elemen template
+    const embeddedFonts = new Map<string, PDFFont>();
+    const muatFontElemen = async (
+      family: string,
+      weightStr?: string,
+      styleStr?: string
+    ): Promise<PDFFont> => {
+      const weight = normalisasiBobotFont(weightStr);
+      const italic = (styleStr || "").toLowerCase() === "italic";
+      const kunci = `${family.trim()}:${weight}:${italic ? "i" : "n"}`;
+
+      const sudahAda = embeddedFonts.get(kunci);
+      if (sudahAda) return sudahAda;
+
+      const bytes = await ambilBytesGoogleFont(family, weight, italic);
+      if (bytes) {
+        try {
+          const customFont = await pdfDoc.embedFont(bytes, { subset: true });
+          embeddedFonts.set(kunci, customFont);
+          return customFont;
+        } catch {
+          // Fallback ke StandardFonts di bawah
+        }
+      }
+
+      const adalahBold = weight >= 600;
+      const namaKecil = family.toLowerCase();
+      const adalahSerif =
+        namaKecil.includes("playfair") ||
+        namaKecil.includes("cinzel") ||
+        namaKecil.includes("garamond") ||
+        namaKecil.includes("merriweather");
+
+      const fallback = adalahSerif
+        ? adalahBold
+          ? fontTimesBold
+          : fontTimes
+        : adalahBold
+        ? fontHelveticaBold
+        : fontHelvetica;
+      embeddedFonts.set(kunci, fallback);
+      return fallback;
+    };
+
+    // Muat font Arab (Amiri) jika ada elemen yang memakai {{grade}} atau huruf Arab
+    let fontArab: PDFFont | null = null;
+    const perluFontArab = (template.elemen_json || []).some((el) => {
+      const mentah = `${el.teks_kustom || ""} ${el.placeholder || ""}`;
+      return /\{\{grade\}\}/i.test(mentah) || REGEX_ARAB.test(mentah);
+    });
+    if (perluFontArab) {
+      const bytesArab = await ambilBytesGoogleFont("Amiri", 700, false);
+      if (bytesArab) {
+        try {
+          fontArab = await pdfDoc.embedFont(bytesArab, { subset: true });
+        } catch {
+          fontArab = null;
+        }
+      }
+    }
+
+    // Embed QR Code
+    const imgQr = await pdfDoc.embedPng(qrBuffer);
+
+    // 7. Render Elemen-elemen Template secara WYSIWYG
+    for (const el of template.elemen_json || []) {
+      if (el.jenis === "qr_code") {
+        // Ukuran kotak QR proporsional dengan lebar_persen (serupa Preview Canvas)
+        const qrBoxSize = Math.max(
+          46,
+          Math.min(115, ((el.lebar_persen || 11) / 100) * PAGE_WIDTH)
+        );
+        const paddingQr = 6;
+        const marginAman = 24;
+
+        const rawBoxX = (el.x_persen / 100) * PAGE_WIDTH - qrBoxSize / 2;
+        const rawBoxY = ((100 - el.y_persen) / 100) * PAGE_HEIGHT - qrBoxSize / 2;
+
+        const boxX = Math.max(
+          marginAman,
+          Math.min(PAGE_WIDTH - marginAman - qrBoxSize, rawBoxX)
+        );
+        const boxY = Math.max(
+          marginAman,
+          Math.min(PAGE_HEIGHT - marginAman - qrBoxSize, rawBoxY)
+        );
+
+        // Kartu putih tipis di belakang QR agar rapi seperti Preview
+        page.drawRectangle({
+          x: boxX,
+          y: boxY,
+          width: qrBoxSize,
+          height: qrBoxSize,
+          color: rgb(1, 1, 1),
+          borderColor: rgb(0.88, 0.91, 0.94),
+          borderWidth: 1,
+        });
+
+        page.drawImage(imgQr, {
+          x: boxX + paddingQr,
+          y: boxY + paddingQr,
+          width: qrBoxSize - paddingQr * 2,
+          height: qrBoxSize - paddingQr * 2,
+        });
+      } else {
+        // Teks Elemen
+        let teks = el.teks_kustom || el.placeholder || "";
+        teks = teks
+          .replace(/\{\{nama\}\}/gi, dataSertifikat.nama_peserta)
+          .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
+          .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
+          .replace(
+            /\{\{grade\}\}/gi,
+            fontArab ? teksGradeDenganArab : teksGradeLatinFallback
+          )
+          .replace(
+            /\{\{tanggal\}\}/gi,
+            formatTanggalIndo(dataSertifikat.tanggal_lulus)
+          )
+          .replace(/\{\{kode\}\}/gi, dataSertifikat.kode_verifikasi)
+          .replace(/\{\{penyelenggara\}\}/gi, dataSertifikat.penyelenggara);
+
+        const fontPakai = await muatFontElemen(
+          el.font_family || "Inter",
+          el.font_weight,
+          el.font_style
+        );
+
+        // Jika fontArab gagal dimuat, bersihkan karakter non-WinAnsi agar tidak crash
+        if (!fontArab && REGEX_ARAB.test(teks)) {
+          teks = bersihkanTeksWinAnsi(teks);
+        }
+        if (!teks.trim()) continue;
+
+        const ukuranFont = Math.max(
+          8,
+          el.font_size_pt * FAKTOR_SKALA_FONT_SERTIFIKAT
+        );
+        const maksLebar = ((el.lebar_persen || 80) / 100) * PAGE_WIDTH;
+        const barisList = bungkusTeksBaris(
+          teks,
+          maksLebar,
+          ukuranFont,
+          fontPakai,
+          fontArab,
+          el.word_wrap !== false
+        );
+
+        const lineHeight = ukuranFont * 1.25;
+        const totalTinggiBlok = barisList.length * lineHeight;
+        const pusatY = ((100 - el.y_persen) / 100) * PAGE_HEIGHT;
+        // Baseline baris pertama agar seluruh blok teks terpusat secara vertikal di pusatY
+        const baselinePertama =
+          pusatY + totalTinggiBlok / 2 - lineHeight + ukuranFont * 0.25;
+
+        const titikX = (el.x_persen / 100) * PAGE_WIDTH;
+        const warnaTeks = hexToRgb(el.warna || "#0f172a");
+
+        barisList.forEach((baris, idxBaris) => {
+          const lebarBaris = ukurLebarBaris(baris, ukuranFont, fontPakai, fontArab);
+          let drawX = titikX;
+          if (el.text_align === "center") {
+            drawX = titikX - lebarBaris / 2;
+          } else if (el.text_align === "right") {
+            drawX = titikX - lebarBaris;
+          }
+          drawX = Math.max(16, drawX);
+          const drawY = Math.max(12, baselinePertama - idxBaris * lineHeight);
+
+          if (!fontArab || !REGEX_ARAB.test(baris)) {
+            page.drawText(baris, {
+              x: drawX,
+              y: drawY,
+              size: ukuranFont,
+              font: fontPakai,
+              color: warnaTeks,
+            });
+          } else {
+            // Gambar campuran segmen Latin + Arab secara berurutan
+            let kursorX = drawX;
+            for (const seg of pecahSegmenArab(baris)) {
+              const f = seg.arab ? fontArab : fontPakai;
+              page.drawText(seg.teks, {
+                x: kursorX,
+                y: drawY,
+                size: ukuranFont,
+                font: f,
+                color: warnaTeks,
+              });
+              kursorX += f.widthOfTextAtSize(seg.teks, ukuranFont);
+            }
+          }
+        });
+      }
+    }
+
+    const pdfBytes = await pdfDoc.save();
+
+    return new Response(pdfBytes as BodyInit, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="sertifikat-${sertifikat.kode_verifikasi}.pdf"`,
+        "Content-Disposition": `attachment; filename="${namaFilePdf}"; filename*=UTF-8''${encodeURIComponent(
+          namaFilePdf
+        )}`,
+        "Cache-Control": "no-store",
       },
     });
   } catch (err: unknown) {

@@ -25,6 +25,11 @@ import type {
   ElemenTemplateSertifikat,
   TemplateSertifikat,
 } from "@/types/database";
+import {
+  buatNamaFileSertifikat,
+  FAKTOR_SKALA_FONT_SERTIFIKAT,
+  LEBAR_PDF_SERTIFIKAT,
+} from "@/lib/sertifikat";
 
 export const DAFTAR_GOOGLE_FONTS = [
   "Inter",
@@ -428,8 +433,11 @@ export default function DesainerSertifikat({
           {dataPratinjau.id !== "dummy" && (
             <a
               href={`/api/sertifikat/unduh?percobaan_id=${dataPratinjau.id}&format=pdf`}
-              target="_blank"
-              rel="noreferrer"
+              download={buatNamaFileSertifikat(
+                dataPratinjau.nama_peserta,
+                dataPratinjau.judul_ujian,
+                "pdf"
+              )}
               className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
             >
               <Download className="h-4 w-4" />
@@ -479,7 +487,7 @@ export default function DesainerSertifikat({
               ref={canvasRef}
               onPointerMove={onPointerMoveCanvas}
               onPointerUp={onPointerUpCanvas}
-              className="relative w-full aspect-[1754/1240] rounded-2xl bg-white shadow-2xl overflow-hidden touch-none select-none border border-slate-200"
+              className="relative w-full aspect-[1754/1240] [container-type:inline-size] rounded-2xl bg-white shadow-2xl overflow-hidden touch-none select-none border border-slate-200"
               style={{
                 backgroundImage: template.latar_path
                   ? `url('${template.latar_path}')`
@@ -519,16 +527,18 @@ export default function DesainerSertifikat({
                     }}
                   >
                     {el.jenis === "qr_code" ? (
-                      <div className="flex items-center justify-center p-2 bg-white/95 rounded-xl border border-slate-200 shadow-sm">
-                        <QrCode className="h-12 w-12 sm:h-16 sm:w-16 text-slate-900" />
+                      <div className="w-full aspect-square flex items-center justify-center p-[8%] bg-white/95 rounded-xl border border-slate-200 shadow-sm">
+                        <QrCode className="w-full h-full text-slate-900" />
                       </div>
                     ) : (
                       <div
                         style={{
                           fontFamily: el.font_family,
-                          fontSize: `clamp(10px, ${el.font_size_pt * 0.08}vw, ${
-                            el.font_size_pt * 1.5
-                          }px)`,
+                          fontSize: `${(
+                            ((el.font_size_pt * FAKTOR_SKALA_FONT_SERTIFIKAT) /
+                              LEBAR_PDF_SERTIFIKAT) *
+                            100
+                          ).toFixed(4)}cqw`,
                           fontWeight: el.font_weight,
                           fontStyle: el.font_style,
                           color: el.warna,

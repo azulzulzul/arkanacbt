@@ -1,5 +1,39 @@
 import type { ElemenTemplateSertifikat } from "@/types/database";
 
+/** Dimensi standar halaman PDF A4 Landscape (dalam point) */
+export const LEBAR_PDF_SERTIFIKAT = 842;
+export const TINGGI_PDF_SERTIFIKAT = 595;
+
+/**
+ * Faktor skala seragam antara Pratinjau Canvas (berbasis cqw) dan PDF (pt)
+ * agar ukuran teks di Preview dan PDF 100% proporsional (WYSIWYG).
+ */
+export const FAKTOR_SKALA_FONT_SERTIFIKAT = 1.15;
+
+function rapikanSegmenNamaFile(teks: string, maksPanjang = 42): string {
+  return (teks || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, maksPanjang)
+    .replace(/-+$/, "");
+}
+
+/**
+ * Menghasilkan nama file sertifikat yang informatif:
+ * Contoh: "Azul-Saputra_Fikih-Dasar.pdf"
+ */
+export function buatNamaFileSertifikat(
+  namaPeserta: string,
+  judulUjian: string,
+  ekstensi: "pdf" | "png" = "pdf"
+): string {
+  const nama = rapikanSegmenNamaFile(namaPeserta) || "Peserta";
+  const ujian = rapikanSegmenNamaFile(judulUjian) || "Ujian";
+  return `${nama}_${ujian}.${ekstensi}`;
+}
+
 export const ELEMEN_DEFAULT_SERTIFIKAT: ElemenTemplateSertifikat[] = [
   {
     id: "el-header",

@@ -322,8 +322,6 @@ export default function DaftarSertifikatPeserta({
                 <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
                   <a
                     href={`/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=pdf`}
-                    target="_blank"
-                    rel="noreferrer"
                     className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:bg-blue-500 transition-all active:scale-[0.98]"
                   >
                     <Download className="h-3.5 w-3.5" />
@@ -332,8 +330,6 @@ export default function DaftarSertifikatPeserta({
 
                   <a
                     href={`/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=png`}
-                    target="_blank"
-                    rel="noreferrer"
                     className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all active:scale-[0.98]"
                   >
                     <Download className="h-3.5 w-3.5" />
