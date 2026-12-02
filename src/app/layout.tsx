@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "./globals.css";
 import NavigasiLoadingBar from "@/components/NavigasiLoadingBar";
+import DaftarkanServiceWorker from "@/components/DaftarkanServiceWorker";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -10,6 +11,11 @@ export const metadata: Metadata = {
   title: "Arkana-LMS — Sistem Ulangan Online",
   description:
     "Sistem latihan dan ulangan pilihan ganda online yang nyaman di handphone maupun komputer.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Arkana-LMS",
+  },
 };
 
 export const viewport: Viewport = {
@@ -57,6 +63,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased bg-[#f4f7fb] text-[#0f172a] dark:bg-[#090d16] dark:text-[#f1f5f9] transition-colors duration-200">
+        <DaftarkanServiceWorker />
         <Suspense fallback={null}>
           <NavigasiLoadingBar />
         </Suspense>

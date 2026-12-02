@@ -41,6 +41,10 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const namaSitus = (body.nama_situs as string | undefined)?.trim();
+    const logoUrl =
+      typeof body.logo_url === "string" && body.logo_url.trim()
+        ? body.logo_url.trim()
+        : null;
     const deskripsiSitus = (body.deskripsi_situs as string | undefined)?.trim() ?? "";
     const modeBeranda = body.mode_beranda as "landing" | "login" | "ujian" | undefined;
     const sumberLanding = body.sumber_landing as "bawaan" | "folder_khusus" | undefined;
@@ -50,6 +54,16 @@ export async function POST(request: NextRequest) {
     const gradeMumtazMin = typeof body.grade_mumtaz_min === "number" ? body.grade_mumtaz_min : 90;
     const gradeJayyidJiddanMin = typeof body.grade_jayyid_jiddan_min === "number" ? body.grade_jayyid_jiddan_min : 75;
     const gradeJayyidMin = typeof body.grade_jayyid_min === "number" ? body.grade_jayyid_min : 60;
+    const notifTerbitAktif =
+      body.notif_terbit_aktif !== undefined ? Boolean(body.notif_terbit_aktif) : true;
+    const notifTerbitJudul =
+      typeof body.notif_terbit_judul === "string" && body.notif_terbit_judul.trim()
+        ? body.notif_terbit_judul.trim()
+        : "📝 Ujian Baru: {judul}";
+    const notifTerbitIsi =
+      typeof body.notif_terbit_isi === "string" && body.notif_terbit_isi.trim()
+        ? body.notif_terbit_isi.trim()
+        : "{jumlah} soal • {durasi}. Sudah dibuka sekarang, yuk kerjakan sebelum terlambat!";
 
     if (!namaSitus) {
       return NextResponse.json(
@@ -67,6 +81,7 @@ export async function POST(request: NextRequest) {
 
     const payloadData = {
       nama_situs: namaSitus,
+      logo_url: logoUrl,
       deskripsi_situs: deskripsiSitus,
       mode_beranda: modeBeranda || "landing_page",
       sumber_landing: sumberLanding || "bawaan",
@@ -76,6 +91,9 @@ export async function POST(request: NextRequest) {
       grade_mumtaz_min: gradeMumtazMin,
       grade_jayyid_jiddan_min: gradeJayyidJiddanMin,
       grade_jayyid_min: gradeJayyidMin,
+      notif_terbit_aktif: notifTerbitAktif,
+      notif_terbit_judul: notifTerbitJudul,
+      notif_terbit_isi: notifTerbitIsi,
       updated_at: new Date().toISOString(),
     };
 

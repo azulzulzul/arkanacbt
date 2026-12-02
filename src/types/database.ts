@@ -34,6 +34,9 @@ export interface PengaturanSitus {
   hero_deskripsi?: string;
   hero_teks_tombol?: string;
   hero_gambar_url?: string | null;
+  notif_terbit_aktif?: boolean;
+  notif_terbit_judul?: string | null;
+  notif_terbit_isi?: string | null;
   updated_at?: string;
   diperbarui_pada?: string;
 }

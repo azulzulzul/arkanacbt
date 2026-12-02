@@ -20,6 +20,10 @@ export const PENGATURAN_BAWAAN: PengaturanSitus = {
     "Kerjakan latihan dan ulangan pilihan ganda secara online dengan nyaman dari handphone maupun laptop.",
   hero_teks_tombol: "Mulai Sekarang",
   hero_gambar_url: null,
+  notif_terbit_aktif: true,
+  notif_terbit_judul: "📝 Ujian Baru: {judul}",
+  notif_terbit_isi:
+    "{jumlah} soal • {durasi}. Sudah dibuka sekarang, yuk kerjakan sebelum terlambat!",
   updated_at: new Date().toISOString(),
 };
 

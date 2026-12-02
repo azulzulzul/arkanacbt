@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { ambilPengaturanSitus } from "@/lib/pengaturan";
+import { formatTemplateNotifikasi, kirimPushKeSemua } from "@/lib/push";
 import type { ModeJadwal, StatusUjian, TampilkanPembahasan } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -274,6 +276,13 @@ export async function PATCH(request: NextRequest) {
 
     const adminDb = buatKlienSupabaseAdmin();
 
+    // Ambil status sebelumnya untuk deteksi transisi Draf/Tutup -> Terbit
+    const { data: ujianSebelum } = await adminDb
+      .from("ujian")
+      .select("status")
+      .eq("id", id)
+      .maybeSingle();
+
     // Guardrail: ujian dengan 0 soal aktif tidak boleh diterbitkan
     if (validasi.data.status === "terbit") {
       const { count, error: errHitung } = await adminDb
@@ -310,6 +319,42 @@ export async function PATCH(request: NextRequest) {
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    // Otomatis kirim push notifikasi saat status berubah menjadi "terbit"
+    if (
+      ujianSebelum?.status !== "terbit" &&
+      validasi.data.status === "terbit"
+    ) {
+      try {
+        const pengaturan = await ambilPengaturanSitus();
+        if (pengaturan.notif_terbit_aktif !== false) {
+          const variabel = {
+            judul: validasi.data.judul,
+            jumlah: validasi.data.jumlah_soal_tampil,
+            durasi: validasi.data.timer_aktif
+              ? `${validasi.data.durasi_menit} Menit`
+              : "Bebas Waktu",
+            kkm: validasi.data.nilai_kelulusan,
+          };
+          const judulNotif = formatTemplateNotifikasi(
+            pengaturan.notif_terbit_judul || "📝 Ujian Baru: {judul}",
+            variabel
+          );
+          const isiNotif = formatTemplateNotifikasi(
+            pengaturan.notif_terbit_isi ||
+              "{jumlah} soal • {durasi}. Sudah dibuka sekarang, yuk kerjakan sebelum terlambat!",
+            variabel
+          );
+          await kirimPushKeSemua({
+            judul: judulNotif,
+            isi: isiNotif,
+            url: `/ujian/${id}`,
+          });
+        }
+      } catch {
+        // Kegagalan push notifikasi tidak membatalkan penerbitan ujian
+      }
     }
 
     return NextResponse.json({

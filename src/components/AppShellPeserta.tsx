@@ -19,6 +19,7 @@ import {
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
 import type { PeranPengguna } from "@/types/database";
 import SakelarTema from "./SakelarTema";
+import TombolPushNotifikasi from "./TombolPushNotifikasi";
 import RippleGrid from "./ui/RippleGrid";
 
 interface AppShellPesertaProps {
@@ -277,8 +278,9 @@ export default function AppShellPeserta({
           )}
         </div>
 
-        {/* Footer Sidebar: Tema, Profil & Keluar */}
+        {/* Footer Sidebar: Notifikasi, Tema, Profil & Keluar */}
         <div className="p-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+          <TombolPushNotifikasi />
           <div className="flex items-center justify-between px-1">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Tampilan Layar
@@ -332,6 +334,7 @@ export default function AppShellPeserta({
         </Link>
 
         <div className="flex items-center gap-2">
+          <TombolPushNotifikasi ringkas />
           <SakelarTema ringkas />
           <Link
             href="/profil"

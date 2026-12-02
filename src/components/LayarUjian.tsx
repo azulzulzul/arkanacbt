@@ -17,6 +17,8 @@ import {
   Volume2,
   Loader2,
   ArrowLeft,
+  WifiOff,
+  Cloud,
 } from "lucide-react";
 import type {
   PercobaanUjian,
@@ -112,10 +114,18 @@ export default function LayarUjian({
   const [modalKumpul, setModalKumpul] = useState(false);
   const [sedangKumpul, setSedangKumpul] = useState(false);
   const [pesanSimpan, setPesanSimpan] = useState<string | null>(null);
+  const [statusSimpan, setStatusSimpan] = useState<
+    "tersimpan" | "menyimpan" | "offline"
+  >("tersimpan");
+  const [ukuranTeks, setUkuranTeks] = useState<"kecil" | "normal" | "besar">(
+    "normal"
+  );
 
-  // Refs untuk debounce pelanggaran agar tidak spamming ganda dalam 1 detik
+  // Refs untuk debounce pelanggaran, swipe HP, wake lock, & antrean offline
   const waktuPelanggaranTerakhir = useRef<number>(0);
   const sedangProsesKumpul = useRef(false);
+  const antreanOfflineRef = useRef<Set<string>>(new Set());
+  const sentuhAwalRef = useRef<{ x: number; y: number } | null>(null);
 
   const soalAktif = daftarSoal[indeksAktif] || null;
   const jawabanAktif = soalAktif ? jawabanSemua[soalAktif.id] : undefined;
@@ -154,6 +164,13 @@ export default function LayarUjian({
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json.error || "Gagal mengumpulkan ujian.");
+        }
+
+        // Hapus cadangan lokal setelah berhasil dikumpulkan
+        try {
+          localStorage.removeItem(`arkana_autosave_${percobaan.id}`);
+        } catch {
+          // Abaikan
         }
 
         // Keluar dari fullscreen jika masih aktif
@@ -334,63 +351,293 @@ export default function LayarUjian({
   }, [percobaan.batas_waktu, tanganiKumpulUjian, ujian.timer_aktif]);
 
   /* ======================================================================== *
-   *  PENYIMPANAN JAWABAN REAL-TIME                                           *
+   *  PENJAGA LAYAR TETAP MENYALA (SCREEN WAKE LOCK) UNTUK HP                 *
    * ======================================================================== */
-  const simpanJawabanKeServer = async (
-    soalId: string,
-    pilihan: "A" | "B" | "C" | "D" | null,
-    ragu: boolean
-  ) => {
+  useEffect(() => {
+    let wakeLock: WakeLockSentinel | null = null;
+    let dibatalkan = false;
+
+    const mintaWakeLock = async () => {
+      if (
+        dibatalkan ||
+        sedangProsesKumpul.current ||
+        typeof navigator === "undefined" ||
+        !("wakeLock" in navigator)
+      ) {
+        return;
+      }
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+        });
+      } catch {
+        // Browser membatasi atau perangkat tidak mendukung Wake Lock
+      }
+    };
+
+    const saatVisibilityKembali = () => {
+      if (document.visibilityState === "visible" && !wakeLock) {
+        void mintaWakeLock();
+      }
+    };
+
+    void mintaWakeLock();
+    document.addEventListener("visibilitychange", saatVisibilityKembali);
+
+    return () => {
+      dibatalkan = true;
+      document.removeEventListener("visibilitychange", saatVisibilityKembali);
+      if (wakeLock) {
+        void wakeLock.release().catch(() => {});
+      }
+    };
+  }, []);
+
+  /* ======================================================================== *
+   *  PREFERENSI UKURAN TEKS & PEMULIHAN AUTO-SAVE OFFLINE                    *
+   * ======================================================================== */
+  useEffect(() => {
     try {
-      await fetch("/api/ujian/jawaban", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          percobaan_id: percobaan.id,
-          soal_id: soalId,
-          jawaban_dipilih: pilihan,
-          ragu_ragu: ragu,
-        }),
-      });
+      const tersimpanTeks = localStorage.getItem("arkana_ukuran_teks_ujian");
+      if (
+        tersimpanTeks === "kecil" ||
+        tersimpanTeks === "normal" ||
+        tersimpanTeks === "besar"
+      ) {
+        setUkuranTeks(tersimpanTeks);
+      }
+
+      const mentah = localStorage.getItem(`arkana_autosave_${percobaan.id}`);
+      if (mentah) {
+        const parsed = JSON.parse(mentah) as {
+          jawaban?: Record<string, JawabanState>;
+          pendingIds?: string[];
+        };
+        if (parsed.jawaban && Object.keys(parsed.jawaban).length > 0) {
+          setJawabanSemua((prev) => ({ ...prev, ...parsed.jawaban }));
+        }
+        if (Array.isArray(parsed.pendingIds) && parsed.pendingIds.length > 0) {
+          parsed.pendingIds.forEach((id) => antreanOfflineRef.current.add(id));
+          setStatusSimpan(navigator.onLine ? "menyimpan" : "offline");
+        }
+      }
     } catch {
-      // Abaikan jika offline, jawaban tetap aman di memory state
+      // Abaikan jika localStorage tidak tersedia
+    }
+  }, [percobaan.id]);
+
+  const ubahUkuranTeks = (ukuran: "kecil" | "normal" | "besar") => {
+    setUkuranTeks(ukuran);
+    try {
+      localStorage.setItem("arkana_ukuran_teks_ujian", ukuran);
+    } catch {
+      // Abaikan
     }
   };
 
-  const pilihJawaban = (label: "A" | "B" | "C" | "D") => {
-    if (!soalAktif) return;
+  /* ======================================================================== *
+   *  PENYIMPANAN JAWABAN REAL-TIME + KETAHANAN OFFLINE (AUTO-SAVE)           *
+   * ======================================================================== */
+  const simpanKeLokal = useCallback(
+    (dataJawaban: Record<string, JawabanState>) => {
+      try {
+        localStorage.setItem(
+          `arkana_autosave_${percobaan.id}`,
+          JSON.stringify({
+            jawaban: dataJawaban,
+            pendingIds: Array.from(antreanOfflineRef.current),
+          })
+        );
+      } catch {
+        // Abaikan jika penyimpanan lokal penuh
+      }
+    },
+    [percobaan.id]
+  );
 
-    const jawabanSaatIni = jawabanSemua[soalAktif.id]?.jawaban_dipilih;
-    const pilihanBaru = jawabanSaatIni === label ? null : label;
-    const raguSaatIni = Boolean(jawabanSemua[soalAktif.id]?.ragu_ragu);
+  const simpanJawabanKeServer = useCallback(
+    async (
+      soalId: string,
+      pilihan: "A" | "B" | "C" | "D" | null,
+      ragu: boolean,
+      snapshotJawaban?: Record<string, JawabanState>
+    ) => {
+      setStatusSimpan("menyimpan");
+      try {
+        const res = await fetch("/api/ujian/jawaban", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            percobaan_id: percobaan.id,
+            soal_id: soalId,
+            jawaban_dipilih: pilihan,
+            ragu_ragu: ragu,
+          }),
+        });
+        if (!res.ok) throw new Error("Gagal simpan");
+        antreanOfflineRef.current.delete(soalId);
+        if (snapshotJawaban) simpanKeLokal(snapshotJawaban);
+        setStatusSimpan(
+          antreanOfflineRef.current.size > 0 ? "offline" : "tersimpan"
+        );
+      } catch {
+        antreanOfflineRef.current.add(soalId);
+        if (snapshotJawaban) simpanKeLokal(snapshotJawaban);
+        setStatusSimpan("offline");
+      }
+    },
+    [percobaan.id, simpanKeLokal]
+  );
 
-    setJawabanSemua((prev) => ({
-      ...prev,
-      [soalAktif.id]: {
-        jawaban_dipilih: pilihanBaru,
-        ragu_ragu: raguSaatIni,
-      },
-    }));
+  const sinkronkanAntreanOffline = useCallback(async () => {
+    if (
+      typeof navigator !== "undefined" &&
+      (!navigator.onLine || antreanOfflineRef.current.size === 0)
+    ) {
+      return;
+    }
+    const daftarPending = Array.from(antreanOfflineRef.current);
+    setStatusSimpan("menyimpan");
+    for (const soalId of daftarPending) {
+      const val = jawabanSemua[soalId];
+      if (!val) {
+        antreanOfflineRef.current.delete(soalId);
+        continue;
+      }
+      await simpanJawabanKeServer(
+        soalId,
+        val.jawaban_dipilih,
+        val.ragu_ragu,
+        jawabanSemua
+      );
+    }
+  }, [jawabanSemua, simpanJawabanKeServer]);
 
-    simpanJawabanKeServer(soalAktif.id, pilihanBaru, raguSaatIni);
-  };
+  useEffect(() => {
+    const saatOnline = () => {
+      void sinkronkanAntreanOffline();
+    };
+    const saatOffline = () => {
+      setStatusSimpan("offline");
+    };
+    window.addEventListener("online", saatOnline);
+    window.addEventListener("offline", saatOffline);
+    if (typeof navigator !== "undefined" && navigator.onLine && antreanOfflineRef.current.size > 0) {
+      void sinkronkanAntreanOffline();
+    }
+    return () => {
+      window.removeEventListener("online", saatOnline);
+      window.removeEventListener("offline", saatOffline);
+    };
+  }, [sinkronkanAntreanOffline]);
 
-  const toggleRaguRagu = () => {
+  const pilihJawaban = useCallback(
+    (label: "A" | "B" | "C" | "D") => {
+      if (!soalAktif) return;
+
+      const jawabanSaatIni = jawabanSemua[soalAktif.id]?.jawaban_dipilih;
+      const pilihanBaru = jawabanSaatIni === label ? null : label;
+      const raguSaatIni = Boolean(jawabanSemua[soalAktif.id]?.ragu_ragu);
+
+      const snapshotBaru: Record<string, JawabanState> = {
+        ...jawabanSemua,
+        [soalAktif.id]: {
+          jawaban_dipilih: pilihanBaru,
+          ragu_ragu: raguSaatIni,
+        },
+      };
+
+      setJawabanSemua(snapshotBaru);
+      simpanKeLokal(snapshotBaru);
+      void simpanJawabanKeServer(
+        soalAktif.id,
+        pilihanBaru,
+        raguSaatIni,
+        snapshotBaru
+      );
+    },
+    [jawabanSemua, simpanJawabanKeServer, simpanKeLokal, soalAktif]
+  );
+
+  const toggleRaguRagu = useCallback(() => {
     if (!soalAktif) return;
 
     const pilihanSaatIni = jawabanSemua[soalAktif.id]?.jawaban_dipilih ?? null;
     const raguBaru = !Boolean(jawabanSemua[soalAktif.id]?.ragu_ragu);
 
-    setJawabanSemua((prev) => ({
-      ...prev,
+    const snapshotBaru: Record<string, JawabanState> = {
+      ...jawabanSemua,
       [soalAktif.id]: {
         jawaban_dipilih: pilihanSaatIni,
         ragu_ragu: raguBaru,
       },
-    }));
+    };
 
-    simpanJawabanKeServer(soalAktif.id, pilihanSaatIni, raguBaru);
-  };
+    setJawabanSemua(snapshotBaru);
+    simpanKeLokal(snapshotBaru);
+    void simpanJawabanKeServer(
+      soalAktif.id,
+      pilihanSaatIni,
+      raguBaru,
+      snapshotBaru
+    );
+  }, [jawabanSemua, simpanJawabanKeServer, simpanKeLokal, soalAktif]);
+
+  /* ======================================================================== *
+   *  NAVIGASI CEPAT KEYBOARD SHORTCUT (DESKTOP: A-D / 1-4 / PANAH / R)       *
+   * ======================================================================== */
+  useEffect(() => {
+    const tanganiKeyboard = (e: KeyboardEvent) => {
+      if (
+        modalKumpul ||
+        drawerNavigasi ||
+        modalPelanggaran.tampil ||
+        sedangKumpul
+      ) {
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "arrowleft") {
+        e.preventDefault();
+        gantiKeSoal(indeksAktif - 1);
+      } else if (key === "arrowright") {
+        e.preventDefault();
+        gantiKeSoal(indeksAktif + 1);
+      } else if (key === "r") {
+        e.preventDefault();
+        toggleRaguRagu();
+      } else if (key === "a" || key === "1") {
+        e.preventDefault();
+        pilihJawaban("A");
+      } else if (key === "b" || key === "2") {
+        e.preventDefault();
+        pilihJawaban("B");
+      } else if (key === "c" || key === "3") {
+        e.preventDefault();
+        pilihJawaban("C");
+      } else if (key === "d" || key === "4") {
+        e.preventDefault();
+        pilihJawaban("D");
+      }
+    };
+
+    window.addEventListener("keydown", tanganiKeyboard);
+    return () => window.removeEventListener("keydown", tanganiKeyboard);
+  }, [
+    drawerNavigasi,
+    gantiKeSoal,
+    indeksAktif,
+    modalKumpul,
+    modalPelanggaran.tampil,
+    pilihJawaban,
+    sedangKumpul,
+    toggleRaguRagu,
+  ]);
 
   /* ======================================================================== *
    *  RINGKASAN STATUS JAWABAN                                                *
@@ -466,8 +713,41 @@ export default function LayarUjian({
             </div>
           </div>
 
-          {/* Timer & Pelanggaran */}
+          {/* Timer, Status Simpan, & Pelanggaran */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+            {/* Indikator Status Simpan / Offline Auto-Save */}
+            <div
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2 sm:px-2.5 py-1 text-[11px] font-bold border transition-colors ${
+                statusSimpan === "offline"
+                  ? "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300"
+                  : statusSimpan === "menyimpan"
+                  ? "border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-400"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-400"
+              }`}
+              title={
+                statusSimpan === "offline"
+                  ? "Koneksi terputus — jawaban tersimpan aman di perangkat dan otomatis disinkronkan saat online"
+                  : statusSimpan === "menyimpan"
+                  ? "Menyimpan jawaban ke server..."
+                  : "Semua jawaban tersinkron dengan server"
+              }
+            >
+              {statusSimpan === "offline" ? (
+                <WifiOff className="h-3.5 w-3.5 shrink-0" />
+              ) : statusSimpan === "menyimpan" ? (
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+              ) : (
+                <Cloud className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span className="hidden md:inline">
+                {statusSimpan === "offline"
+                  ? "Offline"
+                  : statusSimpan === "menyimpan"
+                  ? "Menyimpan..."
+                  : "Tersimpan"}
+              </span>
+            </div>
+
             {/* Indikator Pelanggaran */}
             <div
               className={`inline-flex min-h-[40px] items-center gap-1 sm:gap-1.5 rounded-xl px-2 sm:px-2.5 py-1 text-xs font-bold border transition-colors ${
@@ -513,7 +793,29 @@ export default function LayarUjian({
       {/* ==================================================================== *
        *  KONTEN UTAMA SOAL & PILIHAN JAWABAN (Mobile-First)                  *
        * ==================================================================== */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-3 sm:px-6 pt-4 sm:pt-8 pb-28 sm:pb-32 space-y-4 sm:space-y-5">
+      <main
+        onTouchStart={(e) => {
+          if (e.touches.length !== 1) return;
+          sentuhAwalRef.current = {
+            x: e.touches[0].clientX,
+            y: e.touches[0].clientY,
+          };
+        }}
+        onTouchEnd={(e) => {
+          if (!sentuhAwalRef.current || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - sentuhAwalRef.current.x;
+          const dy = e.changedTouches[0].clientY - sentuhAwalRef.current.y;
+          sentuhAwalRef.current = null;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0) {
+              gantiKeSoal(indeksAktif + 1);
+            } else {
+              gantiKeSoal(indeksAktif - 1);
+            }
+          }
+        }}
+        className="mx-auto w-full max-w-4xl flex-1 px-3 sm:px-6 pt-4 sm:pt-8 pb-28 sm:pb-32 space-y-4 sm:space-y-5"
+      >
         {soalAktif ? (
           <div
             key={soalAktif.id}
@@ -523,35 +825,74 @@ export default function LayarUjian({
           >
             {/* Kartu Pertanyaan: Meluncur dari atas ke bawah, blur transparan -> solid */}
             <div className="glass-card rounded-3xl p-4 sm:p-7 space-y-4 shadow-xl border border-slate-200/80 dark:border-slate-800 animate-soal-in">
-              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3">
                 <span className="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
                   Nomor Soal {indeksAktif + 1}
                 </span>
 
-                {/* Tombol Ragu-ragu (Aksen ORANYE) */}
-                <button
-                  type="button"
-                  onClick={toggleRaguRagu}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer ${
-                    jawabanAktif?.ragu_ragu
-                      ? "border-[#ea580c] bg-[#ea580c] text-white shadow-sm ring-2 ring-orange-500/30"
-                      : "border-orange-300 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 text-[#ea580c] dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-950/60"
-                  }`}
-                >
-                  <HelpCircle className="h-3.5 w-3.5" />
-                  <span>
-                    {jawabanAktif?.ragu_ragu ? "Ragu-Ragu (Aktif)" : "Tandai Ragu"}
-                  </span>
-                </button>
+                <div className="flex items-center gap-2">
+                  {/* Pengaturan Ukuran Teks Soal (A- / A / A+) */}
+                  <div
+                    className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 p-0.5"
+                    role="group"
+                    aria-label="Ukuran teks soal"
+                  >
+                    {(
+                      [
+                        { id: "kecil", label: "A-", title: "Teks Kecil" },
+                        { id: "normal", label: "A", title: "Teks Normal" },
+                        { id: "besar", label: "A+", title: "Teks Besar" },
+                      ] as const
+                    ).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => ubahUkuranTeks(item.id)}
+                        title={item.title}
+                        className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                          ukuranTeks === item.id
+                            ? "bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-2xs"
+                            : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Tombol Ragu-ragu (Aksen ORANYE) */}
+                  <button
+                    type="button"
+                    onClick={toggleRaguRagu}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer ${
+                      jawabanAktif?.ragu_ragu
+                        ? "border-[#ea580c] bg-[#ea580c] text-white shadow-sm ring-2 ring-orange-500/30"
+                        : "border-orange-300 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 text-[#ea580c] dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-950/60"
+                    }`}
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    <span>
+                      {jawabanAktif?.ragu_ragu ? "Ragu-Ragu (Aktif)" : "Tandai Ragu"}
+                    </span>
+                  </button>
+                </div>
               </div>
 
               {/* Teks Soal */}
               <div
                 dir={soalAktif.pertanyaan_dir}
-                className={`konten-soal text-sm sm:text-base md:text-lg leading-relaxed text-slate-900 dark:text-white font-medium ${
+                className={`konten-soal leading-relaxed text-slate-900 dark:text-white font-medium ${
                   soalAktif.pertanyaan_dir === "rtl"
-                    ? "font-[Amiri] text-xl sm:text-2xl"
-                    : ""
+                    ? ukuranTeks === "kecil"
+                      ? "font-[Amiri] text-lg sm:text-xl leading-loose"
+                      : ukuranTeks === "besar"
+                      ? "font-[Amiri] text-2xl sm:text-3xl leading-loose"
+                      : "font-[Amiri] text-xl sm:text-2xl leading-loose"
+                    : ukuranTeks === "kecil"
+                    ? "text-xs sm:text-sm md:text-base"
+                    : ukuranTeks === "besar"
+                    ? "text-base sm:text-lg md:text-xl"
+                    : "text-sm sm:text-base md:text-lg"
                 }`}
                 dangerouslySetInnerHTML={{ __html: soalAktif.pertanyaan_html }}
               />
@@ -611,8 +952,18 @@ export default function LayarUjian({
                     <div className="flex-1 min-w-0 pt-0.5 text-inherit">
                       <div
                         dir={opsi.dir}
-                        className={`text-sm sm:text-base leading-relaxed text-inherit font-medium ${
-                          opsi.dir === "rtl" ? "font-[Amiri] text-lg sm:text-xl" : ""
+                        className={`leading-relaxed text-inherit font-medium ${
+                          opsi.dir === "rtl"
+                            ? ukuranTeks === "kecil"
+                              ? "font-[Amiri] text-base sm:text-lg"
+                              : ukuranTeks === "besar"
+                              ? "font-[Amiri] text-xl sm:text-2xl"
+                              : "font-[Amiri] text-lg sm:text-xl"
+                            : ukuranTeks === "kecil"
+                            ? "text-xs sm:text-sm"
+                            : ukuranTeks === "besar"
+                            ? "text-base sm:text-lg"
+                            : "text-sm sm:text-base"
                         }`}
                         dangerouslySetInnerHTML={{
                           __html: opsi.html || `<span class="text-slate-400">Pilihan ${opsi.label}</span>`,

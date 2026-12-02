@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import * as XLSX from "xlsx";
 import {
   Search,
   Filter,
@@ -20,6 +21,8 @@ import {
   Info,
   Calendar,
   Layers,
+  BarChart3,
+  Radio,
 } from "lucide-react";
 import { dapatkanInfoGrade, hitungGrade, type GradeArab } from "@/lib/grade";
 
@@ -150,7 +153,27 @@ export default function DasborHasilAdmin() {
     rata_rata_nilai: 0,
     total_pelanggaran: 0,
     total_dianulir: 0,
+    total_berlangsung: 0,
   });
+
+  // Analisis Butir Soal
+  const [analisisSoal, setAnalisisSoal] = useState<
+    Array<{
+      soal_id: string;
+      ringkasan: string;
+      total_dijawab: number;
+      total_benar: number;
+      persen_benar: number;
+    }>
+  >([]);
+
+  // Monitoring Live Auto-Refresh (setiap 10 detik)
+  const [modeLive, setModeLive] = useState(false);
+
+  // Modal Reset Percobaan Peserta
+  const [percobaanTargetReset, setPercobaanTargetReset] =
+    useState<ItemPercobaanAdmin | null>(null);
+  const [sedangReset, setSedangReset] = useState(false);
 
   // Modal Anulir Nilai
   const [modalAnulirBuka, setModalAnulirBuka] = useState(false);
@@ -197,6 +220,7 @@ export default function DasborHasilAdmin() {
       setTotalHalaman(json.pagination?.total_halaman || 1);
       setTotalRecords(json.pagination?.total || 0);
       if (json.statistik) setStatistik(json.statistik);
+      if (Array.isArray(json.analisis_soal)) setAnalisisSoal(json.analisis_soal);
       if (json.daftar_ujian) setDaftarUjian(json.daftar_ujian);
     } catch (err: unknown) {
       setPesanError(
@@ -211,6 +235,14 @@ export default function DasborHasilAdmin() {
     muatData();
   }, [muatData]);
 
+  useEffect(() => {
+    if (!modeLive) return;
+    const timer = setInterval(() => {
+      void muatData();
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [modeLive, muatData]);
+
   const handleResetFilter = () => {
     setFilterUjian("semua");
     setFilterStatus("semua");
@@ -218,6 +250,96 @@ export default function DasborHasilAdmin() {
     setTanggalSelesai("");
     setKataKunci("");
     setHalaman(1);
+  };
+
+  const handleEksporExcel = async () => {
+    setSedangEkspor(true);
+    setPesanError(null);
+    try {
+      const params = new URLSearchParams({
+        halaman: "1",
+        limit: "100",
+        ...(filterUjian !== "semua" ? { ujian_id: filterUjian } : {}),
+        ...(filterStatus !== "semua" ? { status: filterStatus } : {}),
+        ...(tanggalMulai ? { tanggal_mulai: tanggalMulai } : {}),
+        ...(tanggalSelesai ? { tanggal_selesai: tanggalSelesai } : {}),
+        ...(kataKunci.trim() ? { cari: kataKunci.trim() } : {}),
+      });
+
+      const res = await fetch(`/api/admin/hasil?${params.toString()}`, {
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || "Gagal mengambil data untuk ekspor Excel.");
+      }
+
+      const barisData: ItemPercobaanAdmin[] = json.percobaan || [];
+      const rows = barisData.map((item, idx) => {
+        const kkm = item.ujian?.nilai_kelulusan ?? 70;
+        const infoGrade = dapatkanInfoGrade(
+          item.grade || hitungGrade(item.nilai, kkm)
+        );
+        return {
+          No: idx + 1,
+          "Nama Peserta": item.peserta?.nama_lengkap || "Anonim",
+          Email: item.peserta?.email || "-",
+          WhatsApp: item.peserta?.nomor_whatsapp || "-",
+          Ujian: item.ujian?.judul || "-",
+          Status: item.status.replace(/_/g, " ").toUpperCase(),
+          Benar: `${item.jumlah_benar}/${item.total_soal}`,
+          Nilai: item.nilai,
+          Grade: item.status === "dianulir" ? "Dianulir" : infoGrade.label || (item.lulus ? "Lulus" : "Tidak Lulus"),
+          Pelanggaran: item.jumlah_pelanggaran,
+          Durasi: formatDurasi(item.durasi_detik),
+          "Waktu Selesai": formatTanggalWIB(item.waktu_selesai || item.created_at),
+        };
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Nilai");
+      XLSX.writeFile(
+        workbook,
+        `rekap-nilai-arkana-${new Date().toISOString().slice(0, 10)}.xlsx`
+      );
+      setPesanSukses("Rekap nilai Excel (.xlsx) berhasil diunduh.");
+      setTimeout(() => setPesanSukses(null), 4000);
+    } catch (err: unknown) {
+      setPesanError(
+        err instanceof Error ? err.message : "Gagal mengekspor Excel."
+      );
+    } finally {
+      setSedangEkspor(false);
+    }
+  };
+
+  const handleResetPercobaan = async () => {
+    if (!percobaanTargetReset) return;
+    setSedangReset(true);
+    setPesanError(null);
+    try {
+      const res = await fetch(
+        `/api/admin/hasil?id=${encodeURIComponent(percobaanTargetReset.id)}`,
+        { method: "DELETE" }
+      );
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || "Gagal mereset percobaan peserta.");
+      }
+      setPesanSukses(
+        `Percobaan milik ${percobaanTargetReset.peserta?.nama_lengkap || "peserta"} berhasil direset.`
+      );
+      setPercobaanTargetReset(null);
+      setTimeout(() => setPesanSukses(null), 5000);
+      muatData();
+    } catch (err: unknown) {
+      setPesanError(
+        err instanceof Error ? err.message : "Gagal mereset percobaan."
+      );
+    } finally {
+      setSedangReset(false);
+    }
   };
 
   const handleEksporCsv = async () => {
@@ -375,23 +497,55 @@ export default function DasborHasilAdmin() {
             </p>
           </div>
 
-          <button
-            onClick={handleEksporCsv}
-            disabled={sedangEkspor || totalRecords === 0}
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8] hover:shadow-md disabled:cursor-not-allowed disabled:bg-slate-300"
-          >
-            {sedangEkspor ? (
-              <>
-                <RotateCcw className="h-4 w-4 animate-spin" />
-                <span>Mengekspor CSV...</span>
-              </>
-            ) : (
-              <>
-                <Download className="h-4 w-4" />
-                <span>Ekspor CSV ({totalRecords})</span>
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setModeLive((prev) => !prev)}
+              className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                modeLive
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 shadow-xs"
+                  : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+              }`}
+              title="Aktifkan auto-refresh setiap 10 detik untuk memantau peserta yang sedang ujian"
+            >
+              <Radio
+                className={`h-4 w-4 ${
+                  modeLive ? "text-emerald-600 animate-pulse" : "text-slate-400"
+                }`}
+              />
+              <span>
+                {modeLive ? "Live Aktif" : "Pantau Live"} ({statistik.total_berlangsung || 0})
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleEksporExcel}
+              disabled={sedangEkspor || totalRecords === 0}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              <span>Ekspor Excel (.xlsx)</span>
+            </button>
+
+            <button
+              onClick={handleEksporCsv}
+              disabled={sedangEkspor || totalRecords === 0}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8] hover:shadow-md disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
+            >
+              {sedangEkspor ? (
+                <>
+                  <RotateCcw className="h-4 w-4 animate-spin" />
+                  <span>Mengekspor...</span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  <span>CSV ({totalRecords})</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Kartu Ringkasan Metrik Modern */}
@@ -775,13 +929,23 @@ export default function DasborHasilAdmin() {
                           ) : (
                             <button
                               onClick={() => handleBukaModalAnulir(item)}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-red-600 dark:text-red-400 transition-all hover:bg-red-50 dark:hover:bg-red-950/40 hover:border-red-300"
+                              className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-red-600 dark:text-red-400 transition-all hover:bg-red-50 dark:hover:bg-red-950/40 hover:border-red-300 cursor-pointer"
                               title="Anulir nilai pengerjaan ini"
                             >
                               <Ban className="h-3.5 w-3.5" />
                               <span>Anulir</span>
                             </button>
                           )}
+
+                          <button
+                            type="button"
+                            onClick={() => setPercobaanTargetReset(item)}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-950/40 px-2.5 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 transition-all hover:bg-blue-100 dark:hover:bg-blue-900/60 cursor-pointer"
+                            title="Reset percobaan agar peserta dapat mengulang ujian"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            <span>Reset</span>
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -1010,6 +1174,138 @@ export default function DasborHasilAdmin() {
                 className="rounded-xl bg-[#2563eb] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#1d4ed8]"
               >
                 Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== *
+       *  PANEL ANALISIS BUTIR SOAL (SOAL TERSULIT / PALING BANYAK SALAH)      *
+       * ==================================================================== */}
+      <div className="glass-card shadow-kartu-bawah rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60">
+              <BarChart3 className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Analisis Butir Soal (Soal Tersulit)
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Diurutkan dari persentase benar paling rendah untuk mendeteksi materi sulit atau kunci keliru.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {filterUjian === "semua" ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 p-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Pilih salah satu <strong>Ujian</strong> pada filter di atas untuk melihat analisis persentase benar tiap butir soal.
+          </div>
+        ) : analisisSoal.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 p-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Belum ada data jawaban selesai untuk ujian ini.
+          </div>
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {analisisSoal.map((item, idx) => {
+              const warnaBar =
+                item.persen_benar < 40
+                  ? "bg-rose-500"
+                  : item.persen_benar < 70
+                  ? "bg-orange-500"
+                  : "bg-emerald-500";
+              const warnaBadge =
+                item.persen_benar < 40
+                  ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60"
+                  : item.persen_benar < 70
+                  ? "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800/60"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60";
+
+              return (
+                <div
+                  key={item.soal_id}
+                  className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-4 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      Peringkat Sulit #{idx + 1}
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${warnaBadge}`}
+                    >
+                      {item.persen_benar}% benar ({item.total_benar}/{item.total_dijawab})
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 line-clamp-2">
+                    {item.ringkasan}
+                  </p>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div
+                      className={`h-full rounded-full transition-all ${warnaBar}`}
+                      style={{ width: `${item.persen_benar}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ==================================================================== *
+       *  MODAL KONFIRMASI RESET PERCOBAAN PESERTA                           *
+       * ==================================================================== */}
+      {percobaanTargetReset && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60">
+                <RotateCcw className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Reset Percobaan Peserta?
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Riwayat percobaan milik{" "}
+                  <strong className="text-slate-900 dark:text-white">
+                    {percobaanTargetReset.peserta?.nama_lengkap || "peserta ini"}
+                  </strong>{" "}
+                  pada ujian{" "}
+                  <strong className="text-slate-900 dark:text-white">
+                    {percobaanTargetReset.ujian?.judul}
+                  </strong>{" "}
+                  akan dihapus agar peserta bisa mengerjakan ulang dari awal.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setPercobaanTargetReset(null)}
+                disabled={sedangReset}
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleResetPercobaan}
+                disabled={sedangReset}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm disabled:opacity-60 cursor-pointer"
+              >
+                {sedangReset ? (
+                  <>
+                    <RotateCcw className="h-4 w-4 animate-spin" />
+                    <span>Mereset...</span>
+                  </>
+                ) : (
+                  <span>Ya, Reset Percobaan</span>
+                )}
               </button>
             </div>
           </div>
