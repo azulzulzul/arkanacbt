@@ -45,6 +45,14 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
+
+  // Fallback jika Supabase OAuth mengembalikan ?code=... ke root (/) karena Redirect URL preview belum terdaftar
+  if (pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
+
   const apakahPratinjauUjianPublik =
     /^\/ujian\/[^/]+(?:\/opengraph-image)?\/?$/.test(pathname);
   const perluLogin =
