@@ -1,17 +1,33 @@
 import webpush from "web-push";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 
+function bersihkanEnv(nilai: string | undefined): string {
+  return (nilai || "").trim().replace(/^["']|["']$/g, "").trim();
+}
+
 export function apakahPushTerkonfigurasi(): boolean {
   return Boolean(
-    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
+    bersihkanEnv(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) &&
+      bersihkanEnv(process.env.VAPID_PRIVATE_KEY)
   );
 }
 
 function inisialisasiWebPush(): boolean {
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-  const privateKey = process.env.VAPID_PRIVATE_KEY;
-  const subject =
-    process.env.VAPID_SUBJECT || "mailto:admin@arkana-lms.vercel.app";
+  const publicKey = bersihkanEnv(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
+  const privateKey = bersihkanEnv(process.env.VAPID_PRIVATE_KEY);
+  let subject =
+    bersihkanEnv(process.env.VAPID_SUBJECT) ||
+    "mailto:admin@arkana-lms.vercel.app";
+
+  if (
+    !subject.startsWith("mailto:") &&
+    !subject.startsWith("https://") &&
+    !subject.startsWith("http://")
+  ) {
+    subject = subject.includes("@")
+      ? `mailto:${subject}`
+      : "mailto:admin@arkana-lms.vercel.app";
+  }
 
   if (!publicKey || !privateKey) return false;
 
