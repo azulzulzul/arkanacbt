@@ -1,6 +1,6 @@
 import AppShellPeserta from "@/components/AppShellPeserta";
 import ProfilForm from "@/components/ProfilForm";
-import { wajibLogin } from "@/lib/auth";
+import { apakahProfilLengkap, wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { User, Sparkles, ShieldCheck, AlertCircle } from "lucide-react";
 
@@ -28,7 +28,8 @@ export default async function ProfilPage({
   const { profil } = await wajibLogin();
   const pengaturan = await ambilPengaturanSitus();
   const params = await searchParams;
-  const wajibLengkapi = params.lengkapi === "1";
+  const wajibLengkapi =
+    params.lengkapi === "1" && !apakahProfilLengkap(profil);
   const inisial = dapatkanInisial(profil.nama_lengkap, profil.email);
 
   return (

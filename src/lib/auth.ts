@@ -32,10 +32,23 @@ export async function sinkronkanProfilPengguna(user: User): Promise<Profil> {
     .maybeSingle();
 
   if (profilAda) {
+    const pembaruan: Record<string, unknown> = {};
     // Sinkronkan email jika berubah (mis. setelah penautan)
     if (email && profilAda.email !== email) {
-      await adminDb.from("profil").update({ email }).eq("id", user.id);
+      pembaruan.email = email;
       profilAda.email = email;
+    }
+    // Jika nama sudah ada namun profil_lengkap masih false (karena sebelumnya wajib WA), aktifkan otomatis
+    if (
+      !profilAda.profil_lengkap &&
+      profilAda.nama_lengkap &&
+      profilAda.nama_lengkap.trim().length >= 2
+    ) {
+      pembaruan.profil_lengkap = true;
+      profilAda.profil_lengkap = true;
+    }
+    if (Object.keys(pembaruan).length > 0) {
+      await adminDb.from("profil").update(pembaruan).eq("id", user.id);
     }
     return profilAda as Profil;
   }
@@ -91,7 +104,8 @@ export async function sinkronkanProfilPengguna(user: User): Promise<Profil> {
     }
   }
 
-  // 3. Simpan baris profil baru
+  // 3. Simpan baris profil baru (WhatsApp opsional: cukup punya nama lengkap dari Google/input)
+  const sudahAdaNama = Boolean(namaAwal && namaAwal.trim().length >= 2);
   const { data: profilBaru, error } = await adminDb
     .from("profil")
     .insert({
@@ -100,7 +114,7 @@ export async function sinkronkanProfilPengguna(user: User): Promise<Profil> {
       nama_lengkap: namaAwal,
       nomor_whatsapp: null,
       peran: peranAwal,
-      profil_lengkap: false,
+      profil_lengkap: sudahAdaNama,
     })
     .select("*")
     .single();
@@ -134,18 +148,11 @@ export async function dapatkanPenggunaSaatIni(): Promise<{
 }
 
 /**
- * Memeriksa apakah profil sudah dianggap lengkap sesuai perannya.
- * Peserta wajib punya nama_lengkap + nomor_whatsapp; staf cukup nama_lengkap.
+ * Memeriksa apakah profil sudah dianggap lengkap.
+ * Cukup memiliki nama_lengkap (nomor_whatsapp bersifat opsional).
  */
 export function apakahProfilLengkap(profil: Profil): boolean {
-  const adaNama = Boolean(profil.nama_lengkap && profil.nama_lengkap.trim().length >= 2);
-  if (profil.peran === "peserta") {
-    const adaWa = Boolean(
-      profil.nomor_whatsapp && profil.nomor_whatsapp.trim().length >= 8
-    );
-    return adaNama && adaWa;
-  }
-  return adaNama;
+  return Boolean(profil.nama_lengkap && profil.nama_lengkap.trim().length >= 2);
 }
 
 /**

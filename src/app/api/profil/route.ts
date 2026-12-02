@@ -31,21 +31,14 @@ export async function POST(request: Request) {
     );
   }
 
-  // Normalisasi angka WhatsApp: boleh diawali +, hanya digit 8-16 karakter
+  // Normalisasi angka WhatsApp (opsional): jika diisi, validasi format 8-16 digit
   const waBersih = waRaw.replace(/[\s\-().]/g, "");
-  if (pengguna.profil.peran === "peserta") {
-    if (!/^\+?\d{8,16}$/.test(waBersih)) {
-      return NextResponse.json(
-        {
-          error:
-            "Nomor WhatsApp wajib diisi dengan format angka yang valid (8–16 digit, contoh: 081234567890).",
-        },
-        { status: 400 }
-      );
-    }
-  } else if (waBersih && !/^\+?\d{8,16}$/.test(waBersih)) {
+  if (waBersih && !/^\+?\d{8,16}$/.test(waBersih)) {
     return NextResponse.json(
-      { error: "Format nomor WhatsApp tidak valid." },
+      {
+        error:
+          "Format nomor WhatsApp tidak valid (gunakan 8–16 digit angka, contoh: 081234567890).",
+      },
       { status: 400 }
     );
   }

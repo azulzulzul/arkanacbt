@@ -256,11 +256,7 @@ export default function ProfilForm({
               className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
             >
               Nomor WhatsApp{" "}
-              {profil.peran === "peserta" ? (
-                <span className="text-rose-500">*</span>
-              ) : (
-                <span className="text-xs font-normal text-slate-400">(opsional untuk staf)</span>
-              )}
+              <span className="text-xs font-normal text-slate-400">(opsional)</span>
             </label>
             <div className="relative">
               <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -268,7 +264,6 @@ export default function ProfilForm({
                 id="nomor_whatsapp"
                 type="tel"
                 inputMode="tel"
-                required={profil.peran === "peserta"}
                 value={wa}
                 onChange={(e) => setWa(e.target.value)}
                 placeholder="Contoh: 081234567890"
