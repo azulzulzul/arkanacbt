@@ -71,7 +71,7 @@ export default function ModalShareUjian({
       });
 
     // Muat gambar pratinjau soal #1 (PNG) untuk preview & lampiran share medsos
-    fetch(`/ujian/${ujian.id}/opengraph-image`)
+    fetch(`/ujian/${ujian.id}/opengraph-image`, { cache: "no-store" })
       .then((res) => (res.ok ? res.blob() : null))
       .then((blob) => {
         if (!aktif) return;

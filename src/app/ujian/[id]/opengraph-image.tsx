@@ -75,6 +75,13 @@ function bersihkanHtml(html: string | null | undefined, maks: number): string {
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/gi, "'")
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const n = Number(dec);
+      return Number.isFinite(n) && n >= 32 && n < 0x10000 ? String.fromCharCode(n) : " ";
+    })
+    // Hapus zero-width chars & emoji non-BMP yang bisa memicu error Satori
+    .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, "")
+    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu, "")
     .replace(/\s+/g, " ")
     .trim();
   if (polos.length <= maks) return polos;
@@ -112,7 +119,7 @@ export default async function Image({
   const ujian = hasilUjian.data;
   const soalPertama = hasilSoal.data;
 
-  const judulUjian = ujian?.judul || "Ujian Online";
+  const judulUjian = bersihkanHtml(ujian?.judul || "Ujian Online", 80) || "Ujian Online";
   const teksPertanyaan = soalPertama
     ? bersihkanHtml(soalPertama.pertanyaan_html, 170)
     : bersihkanHtml(
@@ -255,9 +262,10 @@ export default async function Image({
           </div>
         </div>
 
-        {/* Kartu Cuplikan Soal #1 & Pilihan Jawaban */}
+        {/* Kartu Cuplikan Soal #1 & Pilihan Jawaban dengan Gradual Fade di Paruh Bawah */}
         <div
           style={{
+            position: "relative",
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
@@ -265,105 +273,111 @@ export default async function Image({
             marginTop: "24px",
             padding: "28px 34px",
             borderRadius: "28px",
-            backgroundColor: "rgba(255, 255, 255, 0.97)",
+            backgroundColor: "rgba(255, 255, 255, 0.98)",
             color: "#0f172a",
             boxShadow: "0 24px 50px rgba(0, 0, 0, 0.35)",
+            overflow: "hidden",
           }}
         >
           <div
             style={{
               display: "flex",
-              fontSize: "26px",
-              fontWeight: 700,
-              lineHeight: 1.4,
-              color: "#0f172a",
+              flexDirection: "column",
             }}
           >
-            {teksPertanyaan || "Kerjakan soal ujian ini sekarang."}
-          </div>
-
-          {daftarPilihan.length > 0 && (
             <div
               style={{
-                position: "relative",
                 display: "flex",
-                flexWrap: "wrap",
-                gap: "12px",
-                marginTop: "18px",
-                overflow: "hidden",
+                fontSize: "26px",
+                fontWeight: 700,
+                lineHeight: 1.4,
+                color: "#0f172a",
               }}
             >
-              {daftarPilihan.map((opsi, idx) => (
-                <div
-                  key={opsi.label}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    width: "49%",
-                    padding: "12px 16px",
-                    borderRadius: "16px",
-                    backgroundColor: "#f8fafc",
-                    border: "1.5px solid #e2e8f0",
-                    opacity: idx >= 2 ? 0.28 : 1,
-                  }}
-                >
+              {teksPertanyaan || "Kerjakan soal ujian ini sekarang."}
+            </div>
+
+            {daftarPilihan.length > 0 && (
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "12px",
+                  marginTop: "20px",
+                }}
+              >
+                {daftarPilihan.map((opsi, idx) => (
                   <div
+                    key={opsi.label}
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      justifyContent: "center",
-                      width: "34px",
-                      height: "34px",
-                      borderRadius: "10px",
-                      backgroundColor: "#2563eb",
-                      color: "#ffffff",
-                      fontSize: "18px",
-                      fontWeight: 700,
-                      flexShrink: 0,
+                      gap: "12px",
+                      width: "49%",
+                      padding: "12px 16px",
+                      borderRadius: "16px",
+                      backgroundColor: "#f8fafc",
+                      border: "1.5px solid #e2e8f0",
+                      opacity: idx >= 2 ? 0.3 : 1,
                     }}
                   >
-                    {opsi.label}
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: "34px",
+                        height: "34px",
+                        borderRadius: "10px",
+                        backgroundColor: "#2563eb",
+                        color: "#ffffff",
+                        fontSize: "18px",
+                        fontWeight: 700,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {opsi.label}
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        fontSize: "19px",
+                        fontWeight: 700,
+                        color: "#334155",
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      {opsi.teks}
+                    </div>
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      fontSize: "19px",
-                      fontWeight: 700,
-                      color: "#334155",
-                      lineHeight: 1.25,
-                    }}
-                  >
-                    {opsi.teks}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+          </div>
 
-              {/* Gradual Fade Teaser di Paruh Bawah Opsi */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: "58%",
-                  backgroundImage:
-                    "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.68) 45%, rgba(255,255,255,0.97) 100%)",
-                  display: "flex",
-                }}
-              />
-            </div>
-          )}
-
-          {/* Footer Ajakan */}
+          {/* Overlay Gradual Blur/Fade dari Tengah Kartu ke Bawah */}
           <div
             style={{
+              position: "absolute",
+              left: 0,
+              bottom: 0,
+              width: "100%",
+              height: "54%",
+              backgroundImage:
+                "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.62) 38%, rgba(255,255,255,0.94) 72%, rgba(255,255,255,1) 100%)",
+              display: "flex",
+            }}
+          />
+
+          {/* Footer Ajakan di Atas Gradual Fade */}
+          <div
+            style={{
+              position: "relative",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              marginTop: "18px",
+              marginTop: "14px",
               paddingTop: "14px",
-              borderTop: "1px solid #e2e8f0",
             }}
           >
             <div
@@ -371,7 +385,7 @@ export default async function Image({
                 display: "flex",
                 fontSize: "18px",
                 fontWeight: 700,
-                color: "#475569",
+                color: "#334155",
               }}
             >
               Buka tautan untuk menjawab soal ini dan lihat hasil langsung
@@ -379,12 +393,13 @@ export default async function Image({
             <div
               style={{
                 display: "flex",
-                padding: "8px 18px",
-                borderRadius: "12px",
+                padding: "10px 20px",
+                borderRadius: "14px",
                 backgroundImage: "linear-gradient(90deg, #2563eb, #4f46e5)",
                 color: "#ffffff",
                 fontSize: "17px",
                 fontWeight: 700,
+                boxShadow: "0 8px 20px rgba(37, 99, 235, 0.35)",
               }}
             >
               Kerjakan Sekarang

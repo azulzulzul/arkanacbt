@@ -217,7 +217,8 @@ function ukurLebarBaris(
   let total = 0;
   for (const seg of pecahSegmenArab(baris)) {
     const f = seg.arab ? fontArab : fontUtama;
-    total += f.widthOfTextAtSize(seg.teks, ukuranFont);
+    const t = seg.arab ? seg.teks.replace(/[\u064B-\u065F\u0670]/g, "") : seg.teks;
+    total += f.widthOfTextAtSize(t, ukuranFont);
   }
   return total;
 }
@@ -451,7 +452,7 @@ export async function GET(request: NextRequest) {
           italic,
         });
       }
-      daftarFontUnik.set("Amiri:700:n", { family: "Amiri", weight: 700, italic: false });
+      daftarFontUnik.set("Cairo:700:n", { family: "Cairo", weight: 700, italic: false });
 
       const aturanFontCss: string[] = [];
       await Promise.all(
@@ -516,7 +517,7 @@ export async function GET(request: NextRequest) {
             svgWidth;
           const weightNum = normalisasiBobotFont(el.font_weight);
           const fontStyle = (el.font_style || "normal").toLowerCase();
-          const familyAttr = `${escapeXml(el.font_family || "Inter")}, Amiri, sans-serif`;
+          const familyAttr = `${escapeXml(el.font_family || "Inter")}, Cairo, sans-serif`;
 
           // Bungkus baris panjang menggunakan estimasi lebar karakter jika word_wrap aktif
           const maksLebarPx = ((el.lebar_persen || 80) / 100) * svgWidth;
@@ -696,14 +697,14 @@ export async function GET(request: NextRequest) {
       return fallback;
     };
 
-    // Muat font Arab (Amiri) jika ada elemen yang memakai {{grade}} atau huruf Arab
+    // Muat font Arab (Cairo — kompatibel penuh dengan fontkit/pdf-lib tanpa GPOS offset)
     let fontArab: PDFFont | null = null;
     const perluFontArab = (template.elemen_json || []).some((el) => {
       const mentah = `${el.teks_kustom || ""} ${el.placeholder || ""}`;
       return /\{\{grade\}\}/i.test(mentah) || REGEX_ARAB.test(mentah);
     });
     if (perluFontArab) {
-      const bytesArab = await ambilBytesGoogleFont("Amiri", 700, false);
+      const bytesArab = await ambilBytesGoogleFont("Cairo", 700, false);
       if (bytesArab) {
         try {
           fontArab = await pdfDoc.embedFont(bytesArab);
@@ -834,14 +835,18 @@ export async function GET(request: NextRequest) {
             let kursorX = drawX;
             for (const seg of pecahSegmenArab(baris)) {
               const f = seg.arab ? fontArab : fontPakai;
-              page.drawText(seg.teks, {
+              // Hapus harakat kombinasi di PDF karena pdf-lib tidak menerapkan GPOS mark offset
+              const teksGambar = seg.arab
+                ? seg.teks.replace(/[\u064B-\u065F\u0670]/g, "")
+                : seg.teks;
+              page.drawText(teksGambar, {
                 x: kursorX,
                 y: drawY,
                 size: ukuranFont,
                 font: f,
                 color: warnaTeks,
               });
-              kursorX += f.widthOfTextAtSize(seg.teks, ukuranFont);
+              kursorX += f.widthOfTextAtSize(teksGambar, ukuranFont);
             }
           }
         });
