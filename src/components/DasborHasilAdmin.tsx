@@ -591,7 +591,7 @@ export default function DasborHasilAdmin() {
 
           <div className="rounded-2xl border border-orange-200/80 dark:border-orange-800/60 bg-orange-50/40 dark:bg-orange-950/40 p-4 transition-all hover:bg-orange-50/70 dark:hover:bg-orange-950/60">
             <span className="text-xs font-bold uppercase tracking-wider text-orange-800 dark:text-orange-400">
-              Total Pelanggaran
+              Pelanggaran
             </span>
             <p className="mt-1.5 text-2xl font-black text-[#ea580c] dark:text-orange-400">
               {statistik.total_pelanggaran}
