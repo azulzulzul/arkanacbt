@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, BookOpen, BarChart3, Settings, Menu } from "lucide-react";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopbar from "./AdminTopbar";
 import RippleGrid from "./ui/RippleGrid";
@@ -21,8 +24,10 @@ export default function AdminLayoutShell({
   email,
   children,
 }: AdminLayoutShellProps) {
+  const pathname = usePathname();
   const [mobileTerbuka, setMobileTerbuka] = useState(false);
   const [adalahModeGelap, setAdalahModeGelap] = useState(false);
+  const adalahAdmin = peran === "admin";
 
   useEffect(() => {
     const cekTema = () => {
@@ -86,10 +91,83 @@ export default function AdminLayoutShell({
           namaSitus={namaSitus}
           onBukaMobile={() => setMobileTerbuka(true)}
         />
-        <main className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 w-full max-w-7xl mx-auto p-3.5 sm:p-6 lg:p-8 pb-24 lg:pb-8">
           {children}
         </main>
       </div>
+
+      {/* Bottom Navbar Khusus Mobile Admin (< 1024px) */}
+      <nav
+        aria-label="Navigasi Bawah Admin Mobile"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-white/60 dark:border-white/[0.12] bg-white/70 dark:bg-slate-950/60 backdrop-blur-md backdrop-saturate-150 px-2 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_-8px_32px_rgba(0,0,0,0.5)]"
+      >
+        <div
+          className={`grid h-full items-center ${
+            adalahAdmin ? "grid-cols-5" : "grid-cols-3"
+          }`}
+        >
+          <Link
+            href="/admin"
+            className={`flex flex-col items-center justify-center gap-1 py-1 transition-colors ${
+              pathname === "/admin"
+                ? "text-blue-600 dark:text-blue-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 font-medium"
+            }`}
+          >
+            <LayoutDashboard className="h-5 w-5" />
+            <span className="text-[10px] tracking-tight">Dasbor</span>
+          </Link>
+
+          <Link
+            href="/admin/ujian"
+            className={`flex flex-col items-center justify-center gap-1 py-1 transition-colors ${
+              pathname.startsWith("/admin/ujian")
+                ? "text-blue-600 dark:text-blue-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 font-medium"
+            }`}
+          >
+            <BookOpen className="h-5 w-5" />
+            <span className="text-[10px] tracking-tight">Ujian</span>
+          </Link>
+
+          {adalahAdmin && (
+            <Link
+              href="/admin/hasil"
+              className={`flex flex-col items-center justify-center gap-1 py-1 transition-colors ${
+                pathname.startsWith("/admin/hasil")
+                  ? "text-blue-600 dark:text-blue-400 font-bold"
+                  : "text-slate-500 dark:text-slate-400 font-medium"
+              }`}
+            >
+              <BarChart3 className="h-5 w-5" />
+              <span className="text-[10px] tracking-tight">Hasil</span>
+            </Link>
+          )}
+
+          {adalahAdmin && (
+            <Link
+              href="/admin/pengaturan"
+              className={`flex flex-col items-center justify-center gap-1 py-1 transition-colors ${
+                pathname.startsWith("/admin/pengaturan")
+                  ? "text-blue-600 dark:text-blue-400 font-bold"
+                  : "text-slate-500 dark:text-slate-400 font-medium"
+              }`}
+            >
+              <Settings className="h-5 w-5" />
+              <span className="text-[10px] tracking-tight">Atur</span>
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileTerbuka(true)}
+            className="flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 font-medium cursor-pointer"
+          >
+            <Menu className="h-5 w-5" />
+            <span className="text-[10px] tracking-tight">Menu</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

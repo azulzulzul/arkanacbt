@@ -159,51 +159,51 @@ export default async function AdminDashboardPage() {
   ].filter((m) => m.tampil);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       {/* ============================================================== */}
       {/* 1. HERO BANNER MODERN DENGAN IDENTITAS & AKSI CEPAT            */}
       {/* ============================================================== */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#1e3a8a] p-6 sm:p-8 text-white shadow-xl shadow-slate-900/10 border border-slate-800">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#1e3a8a] p-4 sm:p-8 text-white shadow-xl shadow-slate-900/10 border border-slate-800">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-blue-500/15 blur-3xl" />
         <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl" />
 
-        <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-300 backdrop-blur-md border border-blue-400/30">
+        <div className="relative z-10 flex flex-col justify-between gap-4 sm:gap-6 md:flex-row md:items-center">
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-blue-300 backdrop-blur-md border border-blue-400/30">
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
-                Panel Kendali {adalahAdmin ? "Administrator" : "Editor Soal"}
+                {adalahAdmin ? "Administrator" : "Editor Soal"}
               </span>
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-slate-300">
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] sm:text-xs text-slate-300">
                 {pengaturan.nama_situs}
               </span>
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl text-white">
+            <h1 className="text-lg sm:text-3xl font-extrabold tracking-tight text-white">
               {sapaanWaktu},{" "}
               <span className="text-blue-300">
                 {profil.nama_lengkap || profil.email?.split("@")[0] || "Admin"}
               </span>
             </h1>
-            <p className="max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p className="hidden sm:block max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
               Kelola paket ujian, monitor kepatuhan peserta secara langsung, dan terbitkan sertifikat resmi secara otomatis.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3">
             <Link
               href="/admin/ujian"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 hover:shadow-blue-500/40 active:scale-[0.98]"
+              className="inline-flex min-h-[42px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-blue-600 px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 active:scale-[0.98]"
             >
-              <Plus className="h-4 w-4 stroke-[2.5]" />
-              <span>Buat Ujian Baru</span>
+              <Plus className="h-4 w-4 stroke-[2.5] shrink-0" />
+              <span>Buat Ujian</span>
             </Link>
             {adalahAdmin && (
               <Link
                 href="/admin/hasil"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md border border-white/15 transition-all hover:bg-white/20 active:scale-[0.98]"
+                className="inline-flex min-h-[42px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-white/10 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white backdrop-blur-md border border-white/15 transition-all hover:bg-white/20 active:scale-[0.98]"
               >
-                <BarChart3 className="h-4 w-4" />
+                <BarChart3 className="h-4 w-4 shrink-0" />
                 <span>Pantau Hasil</span>
               </Link>
             )}
@@ -212,169 +212,169 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* ============================================================== */}
-      {/* 2. KARTU METRIK KPI RINGKAS (DARK & LIGHT COHESIVE)            */}
+      {/* 2. KARTU METRIK KPI RINGKAS (2x2 KOMPAK DI MOBILE)             */}
       {/* ============================================================== */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {/* Metrik 1: Total Ujian */}
         <div
           style={{ animationDelay: "50ms" }}
-          className="animate-stagger glass-card hover:-translate-y-1 group relative overflow-hidden rounded-2xl p-5 transition-all duration-200"
+          className="animate-stagger glass-card stat-card-blue shadow-kartu-stat hover:-translate-y-1 group relative overflow-hidden rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="relative z-10 pr-8 sm:pr-12">
+            <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-blue-900/70 dark:text-slate-400">
               Total Ujian
             </span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800/60 transition-transform group-hover:scale-105">
-              <BookOpen className="h-5 w-5" />
+            <div className="mt-1.5 sm:mt-3 flex flex-wrap items-baseline gap-1.5">
+              <span className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+                {totalUjian}
+              </span>
+              <span className="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-white/75 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
+                {totalTerbit} Aktif
+              </span>
             </div>
+            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 truncate">
+              {totalUjian - totalTerbit} draf
+            </p>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
-              {totalUjian}
-            </span>
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
-              {totalTerbit} Aktif
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {totalUjian - totalTerbit} ujian masih dalam draf
-          </p>
+          <BookOpen
+            strokeWidth={1.6}
+            className="pointer-events-none absolute -right-2 -bottom-2 h-14 w-14 sm:h-20 sm:w-20 text-blue-500/70 dark:text-blue-400/20"
+          />
         </div>
 
         {/* Metrik 2: Total Peserta */}
         <div
           style={{ animationDelay: "100ms" }}
-          className="animate-stagger glass-card hover:-translate-y-1 group relative overflow-hidden rounded-2xl p-5 transition-all duration-200"
+          className="animate-stagger glass-card stat-card-emerald shadow-kartu-stat hover:-translate-y-1 group relative overflow-hidden rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Peserta Terdaftar
+          <div className="relative z-10 pr-8 sm:pr-12">
+            <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-900/70 dark:text-slate-400">
+              Peserta
             </span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60 transition-transform group-hover:scale-105">
-              <Users className="h-5 w-5" />
+            <div className="mt-1.5 sm:mt-3 flex flex-wrap items-baseline gap-1.5">
+              <span className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+                {totalPeserta}
+              </span>
+              <span className="text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400">
+                Akun
+              </span>
             </div>
+            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 truncate">
+              Terdaftar aktif
+            </p>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
-              {totalPeserta}
-            </span>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Akun Terdaftar
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Siap mengikuti ujian daring
-          </p>
+          <Users
+            strokeWidth={1.6}
+            className="pointer-events-none absolute -right-2 -bottom-2 h-14 w-14 sm:h-20 sm:w-20 text-emerald-500/70 dark:text-emerald-400/20"
+          />
         </div>
 
         {/* Metrik 3: Sesi Pengerjaan Selesai */}
         <div
           style={{ animationDelay: "150ms" }}
-          className="animate-stagger glass-card hover:-translate-y-1 group relative overflow-hidden rounded-2xl p-5 transition-all duration-200"
+          className="animate-stagger glass-card stat-card-indigo shadow-kartu-stat hover:-translate-y-1 group relative overflow-hidden rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="relative z-10 pr-8 sm:pr-12">
+            <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-indigo-900/70 dark:text-slate-400">
               Sesi Selesai
             </span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800/60 transition-transform group-hover:scale-105">
-              <FileCheck2 className="h-5 w-5" />
+            <div className="mt-1.5 sm:mt-3 flex flex-wrap items-baseline gap-1.5">
+              <span className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+                {totalSelesai}
+              </span>
             </div>
+            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 truncate">
+              {totalLulusCount} lulus
+            </p>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
-              {totalSelesai}
-            </span>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Terkumpul
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {totalLulusCount} sesi berhasil lulus
-          </p>
+          <FileCheck2
+            strokeWidth={1.6}
+            className="pointer-events-none absolute -right-2 -bottom-2 h-14 w-14 sm:h-20 sm:w-20 text-indigo-500/70 dark:text-indigo-400/20"
+          />
         </div>
 
-        {/* Metrik 4: Rasio Kelulusan (Orange Aksen - Bebas Kuning) */}
+        {/* Metrik 4: Rasio Kelulusan */}
         <div
           style={{ animationDelay: "200ms" }}
-          className="animate-stagger glass-card hover:-translate-y-1 group relative overflow-hidden rounded-2xl p-5 transition-all duration-200"
+          className="animate-stagger glass-card stat-card-orange shadow-kartu-stat hover:-translate-y-1 group relative overflow-hidden rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Tingkat Kelulusan
+          <div className="relative z-10 pr-8 sm:pr-12">
+            <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-orange-900/70 dark:text-slate-400">
+              Kelulusan
             </span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-100 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-800/60 transition-transform group-hover:scale-105">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
-              {totalSelesai > 0 ? `${rasioKelulusan}%` : "—"}
-            </span>
-            {totalSelesai > 0 && (
-              <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800/60">
-                {totalLulusCount}/{totalSelesai} Lulus
+            <div className="mt-1.5 sm:mt-3 flex flex-wrap items-baseline gap-1.5">
+              <span className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">
+                {totalSelesai > 0 ? `${rasioKelulusan}%` : "—"}
               </span>
-            )}
+            </div>
+            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 truncate">
+              {totalPelanggaranCount > 0
+                ? `${totalPelanggaranCount} insiden`
+                : "Anti-curang aman"}
+            </p>
           </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {totalPelanggaranCount > 0
-              ? `${totalPelanggaranCount} insiden terpantau`
-              : "Sistem anti-curang aktif normal"}
-          </p>
+          <GraduationCap
+            strokeWidth={1.6}
+            className="pointer-events-none absolute -right-2 -bottom-2 h-14 w-14 sm:h-20 sm:w-20 text-orange-500/70 dark:text-orange-400/20"
+          />
         </div>
       </div>
 
       {/* ============================================================== */}
-      {/* 3. GRID UTAMA: MODUL ADMINISTRASI & AKTIVITAS TERBARU         */}
+      {/* 3. GRID UTAMA: MODUL ADMINISTRASI (BENTO 2-KOLOM DI MOBILE)    */}
       {/* ============================================================== */}
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-5 sm:gap-8 lg:grid-cols-3">
         {/* KOLOM KIRI (2 Kolom): PUSAT MODUL ADMINISTRASI */}
-        <div className="space-y-4 lg:col-span-2">
+        <div className="space-y-3 sm:space-y-4 lg:col-span-2">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 Modul Manajemen
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400">
                 Pusat operasional ujian, pengguna, dan konfigurasi situs
               </p>
             </div>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {kartuMenu.length} Modul Tersedia
+              {kartuMenu.length} Modul
             </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             {kartuMenu.map((item, idx) => {
               const Ikon = item.ikon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  style={{ animationDelay: `${250 + idx * 50}ms` }}
-                  className="animate-stagger glass-card hover:-translate-y-1 group relative flex flex-col justify-between rounded-2xl p-5 transition-all duration-200 hover:border-blue-400 dark:hover:border-blue-500 shadow-sm"
+                  style={{ animationDelay: `${220 + idx * 40}ms` }}
+                  className="animate-stagger glass-card shadow-kartu-bawah hover:-translate-y-1 active:scale-[0.98] group relative flex flex-col justify-between rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-200 hover:border-blue-400 dark:hover:border-blue-500"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-slate-700/60">
+                    <div className="flex items-center justify-between mb-2.5 sm:mb-3">
+                      <span className="hidden sm:inline-flex text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-slate-700/60">
                         {item.kategori}
                       </span>
                       <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl border ${item.warnaAksen} transition-transform group-hover:scale-110 shadow-xs`}
+                        className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border ${item.warnaAksen} transition-transform group-hover:scale-110 shadow-xs`}
                       >
-                        <Ikon className="h-5 w-5" />
+                        <Ikon className="h-4 w-4 sm:h-5 sm:w-5" />
                       </div>
+                      <ArrowRight className="sm:hidden h-4 w-4 text-slate-400 group-hover:text-blue-600 transition-transform group-hover:translate-x-0.5" />
                     </div>
 
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    <h3 className="text-xs sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
                       {item.judul}
                     </h3>
-                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <p className="sm:hidden mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {item.kategori}
+                    </p>
+                    <p className="hidden sm:block mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                       {item.deskripsi}
                     </p>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300">
+                  <div className="hidden sm:flex mt-4 items-center gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300">
                     <span>Buka Modul</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </div>
