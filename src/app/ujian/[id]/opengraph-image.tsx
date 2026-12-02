@@ -169,259 +169,198 @@ export default async function Image({
     ? '"Inter", "Cairo", sans-serif'
     : '"Inter", sans-serif';
 
-  return new ImageResponse(
+  // Layer 1: Render dasar kartu soal #1 tajam penuh (tanpa blur palsu Satori)
+  const baseImageRes = new ImageResponse(
     (
       <div
         style={{
-          position: "relative",
           width: "1200px",
           height: "630px",
           display: "flex",
+          flexDirection: "column",
+          padding: "40px 52px",
           backgroundImage:
             "linear-gradient(135deg, #1e1b4b 0%, #1e3a8a 48%, #0f172a 100%)",
           color: "#ffffff",
           fontFamily,
         }}
       >
-        {/* Konten Utama dengan Padding */}
+        {/* Header: Brand & Judul Ujian */}
         <div
           style={{
-            width: "100%",
-            height: "100%",
             display: "flex",
-            flexDirection: "column",
-            padding: "40px 52px",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "24px",
           }}
         >
-          {/* Header: Brand & Judul Ujian */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "24px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "8px",
-                maxWidth: "880px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <div
-                  style={{
-                    display: "flex",
-                    padding: "6px 14px",
-                    borderRadius: "999px",
-                    backgroundColor: "rgba(96, 165, 250, 0.22)",
-                    border: "1px solid rgba(147, 197, 253, 0.45)",
-                    fontSize: "18px",
-                    fontWeight: 700,
-                    color: "#bfdbfe",
-                    letterSpacing: "0.06em",
-                  }}
-                >
-                  {pengaturan.nama_situs.toUpperCase()}
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    padding: "6px 14px",
-                    borderRadius: "999px",
-                    backgroundColor: "rgba(16, 185, 129, 0.22)",
-                    border: "1px solid rgba(110, 231, 183, 0.45)",
-                    fontSize: "17px",
-                    fontWeight: 700,
-                    color: "#a7f3d0",
-                  }}
-                >
-                  SOAL #1
-                </div>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "38px",
-                  fontWeight: 700,
-                  lineHeight: 1.15,
-                  color: "#ffffff",
-                }}
-              >
-                {judulUjian.length > 52 ? `${judulUjian.slice(0, 51)}...` : judulUjian}
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-end",
-                gap: "4px",
-                padding: "12px 18px",
-                borderRadius: "18px",
-                backgroundColor: "rgba(255, 255, 255, 0.12)",
-                border: "1px solid rgba(255, 255, 255, 0.22)",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "15px",
-                  color: "#cbd5e1",
-                  fontWeight: 700,
-                }}
-              >
-                {ujian?.timer_aktif ? `${ujian.durasi_menit} Menit` : "Bebas Waktu"}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "15px",
-                  color: "#93c5fd",
-                  fontWeight: 700,
-                }}
-              >
-                {`${ujian?.jumlah_soal_tampil ?? 10} Soal`}
-              </div>
-            </div>
-          </div>
-
-          {/* Kartu Cuplikan Soal #1 & Pilihan Jawaban */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              flex: 1,
-              marginTop: "22px",
-              padding: "28px 34px",
-              borderRadius: "28px",
-              backgroundColor: "rgba(255, 255, 255, 0.98)",
-              color: "#0f172a",
+              gap: "8px",
+              maxWidth: "880px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  padding: "6px 14px",
+                  borderRadius: "999px",
+                  backgroundColor: "rgba(96, 165, 250, 0.22)",
+                  border: "1px solid rgba(147, 197, 253, 0.45)",
+                  fontSize: "18px",
+                  fontWeight: 700,
+                  color: "#bfdbfe",
+                  letterSpacing: "0.06em",
+                }}
+              >
+                {pengaturan.nama_situs.toUpperCase()}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  padding: "6px 14px",
+                  borderRadius: "999px",
+                  backgroundColor: "rgba(16, 185, 129, 0.22)",
+                  border: "1px solid rgba(110, 231, 183, 0.45)",
+                  fontSize: "17px",
+                  fontWeight: 700,
+                  color: "#a7f3d0",
+                }}
+              >
+                SOAL #1
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                fontSize: "38px",
+                fontWeight: 700,
+                lineHeight: 1.15,
+                color: "#ffffff",
+              }}
+            >
+              {judulUjian.length > 52 ? `${judulUjian.slice(0, 51)}...` : judulUjian}
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-end",
+              gap: "4px",
+              padding: "12px 18px",
+              borderRadius: "18px",
+              backgroundColor: "rgba(255, 255, 255, 0.12)",
+              border: "1px solid rgba(255, 255, 255, 0.22)",
             }}
           >
             <div
               style={{
                 display: "flex",
-                fontSize: "26px",
+                fontSize: "15px",
+                color: "#cbd5e1",
                 fontWeight: 700,
-                lineHeight: 1.4,
-                color: "#0f172a",
               }}
             >
-              {teksPertanyaan || "Kerjakan soal ujian ini sekarang."}
+              {ujian?.timer_aktif ? `${ujian.durasi_menit} Menit` : "Bebas Waktu"}
             </div>
-
-            {daftarPilihan.length > 0 && (
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "12px",
-                  marginTop: "20px",
-                }}
-              >
-                {daftarPilihan.map((opsi, idx) => (
-                  <div
-                    key={opsi.label}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      width: "49%",
-                      padding: "12px 16px",
-                      borderRadius: "16px",
-                      backgroundColor: "#f8fafc",
-                      border: "1.5px solid #e2e8f0",
-                      opacity: idx >= 2 ? 0.28 : 0.96,
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: "34px",
-                        height: "34px",
-                        borderRadius: "10px",
-                        backgroundColor: "#2563eb",
-                        color: "#ffffff",
-                        fontSize: "18px",
-                        fontWeight: 700,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {opsi.label}
-                    </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        fontSize: "19px",
-                        fontWeight: 700,
-                        color: "#334155",
-                        lineHeight: 1.25,
-                      }}
-                    >
-                      {opsi.teks}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div
+              style={{
+                display: "flex",
+                fontSize: "15px",
+                color: "#93c5fd",
+                fontWeight: 700,
+              }}
+            >
+              {`${ujian?.jumlah_soal_tampil ?? 10} Soal`}
+            </div>
           </div>
         </div>
 
-        {/* Gradual Blur/Fade Penuh Se-lebar Gambar (1200px) Meluruhkan Tepi Card Putih */}
+        {/* Kartu Cuplikan Soal #1 & Pilihan Jawaban */}
         <div
           style={{
-            position: "absolute",
-            left: 0,
-            bottom: 0,
-            width: "1200px",
-            height: "310px",
-            backgroundImage:
-              "linear-gradient(180deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.55) 42%, rgba(15,23,42,0.92) 78%, #0f172a 100%)",
             display: "flex",
-          }}
-        />
-
-        {/* Teks Ajakan & Tombol Kerjakan Sekarang di Atas Gradual Blur */}
-        <div
-          style={{
-            position: "absolute",
-            left: 52,
-            bottom: 34,
-            width: "1096px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
+            flexDirection: "column",
+            flex: 1,
+            marginTop: "22px",
+            padding: "28px 34px",
+            borderRadius: "28px",
+            backgroundColor: "rgba(255, 255, 255, 0.98)",
+            color: "#0f172a",
           }}
         >
           <div
             style={{
               display: "flex",
-              fontSize: "19px",
+              fontSize: "26px",
               fontWeight: 700,
-              color: "#e2e8f0",
+              lineHeight: 1.4,
+              color: "#0f172a",
             }}
           >
-            Buka tautan untuk menjawab soal ini dan lihat hasil langsung
+            {teksPertanyaan || "Kerjakan soal ujian ini sekarang."}
           </div>
-          <div
-            style={{
-              display: "flex",
-              padding: "12px 24px",
-              borderRadius: "14px",
-              backgroundImage: "linear-gradient(90deg, #2563eb, #4f46e5)",
-              color: "#ffffff",
-              fontSize: "18px",
-              fontWeight: 700,
-            }}
-          >
-            Kerjakan Sekarang
-          </div>
+
+          {daftarPilihan.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "12px",
+                marginTop: "20px",
+              }}
+            >
+              {daftarPilihan.map((opsi) => (
+                <div
+                  key={opsi.label}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    width: "49%",
+                    padding: "12px 16px",
+                    borderRadius: "16px",
+                    backgroundColor: "#f8fafc",
+                    border: "1.5px solid #e2e8f0",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "34px",
+                      height: "34px",
+                      borderRadius: "10px",
+                      backgroundColor: "#2563eb",
+                      color: "#ffffff",
+                      fontSize: "18px",
+                      fontWeight: 700,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {opsi.label}
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      fontSize: "19px",
+                      fontWeight: 700,
+                      color: "#334155",
+                      lineHeight: 1.25,
+                    }}
+                  >
+                    {opsi.teks}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     ),
@@ -430,4 +369,105 @@ export default async function Image({
       ...(fonts.length > 0 ? { fonts } : {}),
     }
   );
+
+  try {
+    const { default: sharp } = await import("sharp");
+    const baseBuf = Buffer.from(await baseImageRes.arrayBuffer());
+
+    // Layer 2: Gaussian blur halus sungguhan (sigma 15) di-mask secara gradual dari tengah (36%) ke bawah (100%)
+    const blurredFull = await sharp(baseBuf).blur(15).ensureAlpha().toBuffer();
+    const maskSvg = Buffer.from(`
+      <svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gradBlur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="white" stop-opacity="0"/>
+            <stop offset="36%" stop-color="white" stop-opacity="0"/>
+            <stop offset="56%" stop-color="white" stop-opacity="0.72"/>
+            <stop offset="74%" stop-color="white" stop-opacity="1"/>
+            <stop offset="100%" stop-color="white" stop-opacity="1"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="630" fill="url(#gradBlur)"/>
+      </svg>
+    `);
+    const maskedBlur = await sharp(blurredFull)
+      .composite([{ input: maskSvg, blend: "dest-in" }])
+      .png()
+      .toBuffer();
+
+    // Layer 3: Teks ajakan & tombol Kerjakan Sekarang tajam di atas gradual blur
+    const ctaRes = new ImageResponse(
+      (
+        <div
+          style={{
+            width: "1200px",
+            height: "630px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-end",
+            backgroundColor: "transparent",
+            fontFamily,
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              width: "1200px",
+              padding: "32px 52px 34px 52px",
+              backgroundImage:
+                "linear-gradient(180deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.52) 55%, rgba(15,23,42,0.86) 100%)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                fontSize: "19px",
+                fontWeight: 700,
+                color: "#ffffff",
+              }}
+            >
+              Buka tautan untuk menjawab soal ini dan lihat hasil langsung
+            </div>
+            <div
+              style={{
+                display: "flex",
+                padding: "12px 24px",
+                borderRadius: "14px",
+                backgroundImage: "linear-gradient(90deg, #2563eb, #4f46e5)",
+                color: "#ffffff",
+                fontSize: "18px",
+                fontWeight: 700,
+              }}
+            >
+              Kerjakan Sekarang
+            </div>
+          </div>
+        </div>
+      ),
+      {
+        ...size,
+        ...(fonts.length > 0 ? { fonts } : {}),
+      }
+    );
+    const ctaBuf = Buffer.from(await ctaRes.arrayBuffer());
+
+    const finalPng = await sharp(baseBuf)
+      .composite([
+        { input: maskedBlur, blend: "over" },
+        { input: ctaBuf, blend: "over" },
+      ])
+      .png()
+      .toBuffer();
+
+    return new Response(new Uint8Array(finalPng), {
+      headers: {
+        "Content-Type": "image/png",
+        "Cache-Control": "public, max-age=60, s-maxage=300",
+      },
+    });
+  } catch {
+    return baseImageRes;
+  }
 }

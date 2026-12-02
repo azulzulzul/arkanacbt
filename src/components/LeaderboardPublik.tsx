@@ -207,98 +207,105 @@ export default function LeaderboardPublik({
       </div>
 
       {/* ==================================================================== *
-       *  PODIUM 3 BESAR (Visual Emas, Perak, Perunggu Non-Kuning)            *
+       *  PODIUM 3 BESAR COMPACT 3-KOLOM (2 — 1 — 3) MOBILE & DESKTOP          *
        * ==================================================================== */}
       {!sedangMuat && top3.length > 0 && !kataKunci && (
-        <div className="grid gap-4 sm:grid-cols-3 pt-2">
-          {/* Juara 2 (Perak / Slate Metallic) */}
-          {top3[1] && (
-            <div className="order-2 sm:order-1 glass-card rounded-3xl p-5 text-center border-2 border-slate-300/80 dark:border-slate-600/60 relative flex flex-col justify-between shadow-md">
-              <div className="space-y-2">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-600 text-white shadow-md">
-                  <Medal className="h-6 w-6" />
+        <div className="grid grid-cols-3 items-end gap-2 sm:gap-4 pt-2">
+          {/* Juara 2 (Kiri — Perak / Slate Metallic) */}
+          {top3[1] ? (
+            <div className="min-w-0 glass-card rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 min-h-[164px] sm:min-h-[236px] text-center border-2 border-slate-300/80 dark:border-slate-600/60 relative flex flex-col justify-between shadow-md">
+              <div className="space-y-1 sm:space-y-2">
+                <div className="mx-auto flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-xl sm:rounded-2xl bg-slate-600 text-white shadow-md">
+                  <Medal className="h-4 w-4 sm:h-6 sm:w-6" />
                 </div>
-                <span className="inline-block rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Peringkat 2 • Perak
+                <span className="inline-block rounded-full bg-slate-100 dark:bg-slate-800 px-2 sm:px-3 py-0.5 text-[10px] sm:text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <span className="sm:hidden">#2 Perak</span>
+                  <span className="hidden sm:inline">Peringkat 2 • Perak</span>
                 </span>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                <h3 className="text-[11px] sm:text-base font-bold text-slate-900 dark:text-white truncate">
                   {top3[1].nama_tampilan}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
                   {top3[1].ujian_judul}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              <div className="mt-2 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-200 dark:border-slate-800">
+                <div className="text-base sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white leading-tight">
                   {top3[1].nilai}
                 </div>
-                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                  <span>{formatDurasiSingkat(top3[1].durasi_detik)}</span>
+                <div className="flex items-center justify-center gap-1 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 font-medium">
+                  <Clock className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <span className="truncate">{formatDurasiSingkat(top3[1].durasi_detik)}</span>
                 </div>
               </div>
             </div>
+          ) : (
+            <div aria-hidden="true" />
           )}
 
-          {/* Juara 1 (Emas / Amber Elegan #ea580c) */}
+          {/* Juara 1 (Tengah Lebih Tinggi — Emas / Amber Elegan #ea580c) */}
           {top3[0] && (
-            <div className="order-1 sm:order-2 glass-card rounded-3xl p-6 text-center border-2 border-orange-500 bg-orange-50/60 dark:bg-orange-950/40 relative sm:-mt-2 flex flex-col justify-between shadow-xl">
-              <div className="space-y-2">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ea580c] text-white shadow-lg">
-                  <Trophy className="h-7 w-7" />
+            <div className="min-w-0 glass-card rounded-2xl sm:rounded-3xl p-2.5 sm:p-6 min-h-[188px] sm:min-h-[264px] text-center border-2 border-orange-500 bg-gradient-to-b from-orange-50/80 via-white/90 to-orange-50/40 dark:from-orange-950/55 dark:via-slate-900/90 dark:to-orange-950/30 relative flex flex-col justify-between shadow-xl shadow-orange-500/10">
+              <div className="space-y-1 sm:space-y-2">
+                <div className="mx-auto flex h-10 w-10 sm:h-14 sm:w-14 items-center justify-center rounded-xl sm:rounded-2xl bg-[#ea580c] text-white shadow-lg shadow-orange-600/30">
+                  <Trophy className="h-5 w-5 sm:h-7 sm:w-7" />
                 </div>
-                <span className="inline-block rounded-full bg-orange-100 dark:bg-orange-900/60 px-3 py-0.5 text-xs font-black text-[#c2410c] dark:text-orange-300 border border-orange-200 dark:border-orange-800/60">
-                  Peringkat 1 • Emas
+                <span className="inline-block rounded-full bg-orange-100 dark:bg-orange-900/60 px-2 sm:px-3 py-0.5 text-[10px] sm:text-xs font-black text-[#c2410c] dark:text-orange-300 border border-orange-200 dark:border-orange-800/60">
+                  <span className="sm:hidden">#1 Emas</span>
+                  <span className="hidden sm:inline">Peringkat 1 • Emas</span>
                 </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white truncate">
+                <h3 className="text-xs sm:text-lg font-black text-slate-900 dark:text-white truncate">
                   {top3[0].nama_tampilan}
                 </h3>
-                <p className="text-xs text-[#ea580c] dark:text-orange-400 font-semibold truncate">
+                <p className="text-[10px] sm:text-xs text-[#ea580c] dark:text-orange-400 font-semibold truncate">
                   {top3[0].ujian_judul}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-orange-200 dark:border-orange-900/60">
-                <div className="text-3xl font-black text-[#ea580c] dark:text-orange-400">
+              <div className="mt-2 sm:mt-4 pt-2 sm:pt-3 border-t border-orange-200 dark:border-orange-900/60">
+                <div className="text-xl sm:text-3xl font-black tabular-nums text-[#ea580c] dark:text-orange-400 leading-tight">
                   {top3[0].nilai}
                 </div>
-                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 mt-1 font-semibold">
-                  <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                  <span>{formatDurasiSingkat(top3[0].durasi_detik)}</span>
+                <div className="flex items-center justify-center gap-1 text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5 sm:mt-1 font-semibold">
+                  <Clock className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <span className="truncate">{formatDurasiSingkat(top3[0].durasi_detik)}</span>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Juara 3 (Perunggu / Bronze Tembaga #9a3412) */}
-          {top3[2] && (
-            <div className="order-3 glass-card rounded-3xl p-5 text-center border-2 border-amber-700/60 dark:border-amber-700/50 relative flex flex-col justify-between shadow-md">
-              <div className="space-y-2">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#9a3412] text-white shadow-md">
-                  <Medal className="h-6 w-6" />
+          {/* Juara 3 (Kanan — Perunggu / Bronze Tembaga #9a3412) */}
+          {top3[2] ? (
+            <div className="min-w-0 glass-card rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 min-h-[152px] sm:min-h-[224px] text-center border-2 border-amber-700/60 dark:border-amber-700/50 relative flex flex-col justify-between shadow-md">
+              <div className="space-y-1 sm:space-y-2">
+                <div className="mx-auto flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-xl sm:rounded-2xl bg-[#9a3412] text-white shadow-md">
+                  <Medal className="h-4 w-4 sm:h-6 sm:w-6" />
                 </div>
-                <span className="inline-block rounded-full bg-amber-100 dark:bg-amber-950/60 px-3 py-0.5 text-xs font-bold text-[#7c2d12] dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
-                  Peringkat 3 • Perunggu
+                <span className="inline-block rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 sm:px-3 py-0.5 text-[10px] sm:text-xs font-bold text-[#7c2d12] dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
+                  <span className="sm:hidden">#3 Perunggu</span>
+                  <span className="hidden sm:inline">Peringkat 3 • Perunggu</span>
                 </span>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                <h3 className="text-[11px] sm:text-base font-bold text-slate-900 dark:text-white truncate">
                   {top3[2].nama_tampilan}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
                   {top3[2].ujian_judul}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              <div className="mt-2 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-200 dark:border-slate-800">
+                <div className="text-base sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white leading-tight">
                   {top3[2].nilai}
                 </div>
-                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                  <span>{formatDurasiSingkat(top3[2].durasi_detik)}</span>
+                <div className="flex items-center justify-center gap-1 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 font-medium">
+                  <Clock className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <span className="truncate">{formatDurasiSingkat(top3[2].durasi_detik)}</span>
                 </div>
               </div>
             </div>
+          ) : (
+            <div aria-hidden="true" />
           )}
         </div>
       )}
