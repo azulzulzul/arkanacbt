@@ -1,5 +1,8 @@
-import webpush from "web-push";
+import * as webpushNS from "web-push";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+
+const webpush =
+  (webpushNS as unknown as { default?: typeof webpushNS }).default ?? webpushNS;
 
 function bersihkanEnv(nilai: string | undefined): string {
   return (nilai || "").trim().replace(/^["']|["']$/g, "").trim();

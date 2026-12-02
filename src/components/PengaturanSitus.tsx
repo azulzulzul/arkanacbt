@@ -1085,6 +1085,20 @@ export default function PengaturanSitusForm({
               />
             </div>
 
+            {pesanError && (
+              <div className="flex items-center gap-2.5 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/50 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{pesanError}</span>
+              </div>
+            )}
+
+            {pesanSukses && (
+              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 p-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{pesanSukses}</span>
+              </div>
+            )}
+
             <div className="flex justify-end">
               <button
                 type="submit"
