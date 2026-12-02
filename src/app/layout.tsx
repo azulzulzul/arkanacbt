@@ -6,7 +6,10 @@ import DaftarkanServiceWorker from "@/components/DaftarkanServiceWorker";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://arkana-lms.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "https://arkana-lms.vercel.app")
   ),
   title: "Arkana-LMS — Sistem Ulangan Online",
   description:

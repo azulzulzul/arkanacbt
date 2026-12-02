@@ -44,6 +44,44 @@ function buatTeksUcapan(cert: ItemSertifikat, origin: string): string {
   return `Alhamdulillah, ujian "${cert.judul_ujian}" telah dikerjakan. Semoga Allah mudahkan mengamalkan ilmunya.\n\nIkut kerjakan soal ujian "${cert.judul_ujian}" di sini:\n${urlUjian}`;
 }
 
+async function konversiSvgKePngBlob(blob: Blob): Promise<Blob | null> {
+  if (blob.type === "image/png") return blob;
+  try {
+    const svgText = await blob.text();
+    const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = (e) => reject(e);
+      el.src = url;
+    });
+
+    const lebar = img.naturalWidth || 1754;
+    const tinggi = img.naturalHeight || 1240;
+    const canvas = document.createElement("canvas");
+    canvas.width = lebar;
+    canvas.height = tinggi;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      URL.revokeObjectURL(url);
+      return null;
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, lebar, tinggi);
+    ctx.drawImage(img, 0, 0, lebar, tinggi);
+    URL.revokeObjectURL(url);
+
+    return await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((hasil) => resolve(hasil), "image/png", 0.95);
+    });
+  } catch {
+    return null;
+  }
+}
+
 export default function DaftarSertifikatPeserta({
   daftarSertifikat,
 }: {
@@ -53,10 +91,11 @@ export default function DaftarSertifikatPeserta({
   const [certDibagikan, setCertDibagikan] = useState<ItemSertifikat | null>(null);
   const [blobSertifikat, setBlobSertifikat] = useState<Blob | null>(null);
   const [sedangSiapkanGambar, setSedangSiapkanGambar] = useState(false);
+  const [sedangUnduhPngId, setSedangUnduhPngId] = useState<string | null>(null);
   const [statusShare, setStatusShare] = useState<string | null>(null);
 
-  // Pra-muat gambar PNG sertifikat saat modal dibuka agar Web Share API
-  // dapat dipanggil langsung di dalam klik pengguna (wajib di Safari iOS).
+  // Pra-muat & konversi SVG sertifikat menjadi PNG biner asli saat modal dibuka
+  // agar Web Share API & unduhan gambar tidak pernah korup.
   useEffect(() => {
     if (!certDibagikan) {
       setBlobSertifikat(null);
@@ -67,9 +106,10 @@ export default function DaftarSertifikatPeserta({
     setSedangSiapkanGambar(true);
     fetch(`/api/sertifikat/unduh?percobaan_id=${certDibagikan.percobaan_id}&format=png`)
       .then((res) => (res.ok ? res.blob() : null))
-      .then((blob) => {
+      .then((rawBlob) => (rawBlob ? konversiSvgKePngBlob(rawBlob) : null))
+      .then((pngBlob) => {
         if (!batal) {
-          setBlobSertifikat(blob);
+          setBlobSertifikat(pngBlob);
           setSedangSiapkanGambar(false);
         }
       })
@@ -328,13 +368,39 @@ export default function DaftarSertifikatPeserta({
                     <span>PDF</span>
                   </a>
 
-                  <a
-                    href={`/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=png`}
-                    className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all active:scale-[0.98]"
+                  <button
+                    type="button"
+                    disabled={sedangUnduhPngId === cert.id}
+                    onClick={async () => {
+                      setSedangUnduhPngId(cert.id);
+                      try {
+                        const res = await fetch(
+                          `/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=png`
+                        );
+                        if (!res.ok) return;
+                        const pngBlob = await konversiSvgKePngBlob(await res.blob());
+                        if (pngBlob) {
+                          const slug = cert.judul_ujian
+                            .replace(/[^a-zA-Z0-9]+/g, "-")
+                            .replace(/^-+|-+$/g, "");
+                          picuDownloadBlob(
+                            pngBlob,
+                            `Sertifikat_${slug || cert.kode_verifikasi}.png`
+                          );
+                        }
+                      } finally {
+                        setSedangUnduhPngId(null);
+                      }
+                    }}
+                    className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    {sedangUnduhPngId === cert.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
                     <span>PNG</span>
-                  </a>
+                  </button>
 
                   <button
                     type="button"

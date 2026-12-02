@@ -54,7 +54,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const apakahPratinjauUjianPublik =
-    /^\/ujian\/[^/]+(?:\/opengraph-image)?\/?$/.test(pathname);
+    /^\/ujian\/[^/]+(?:\/opengraph-image[^/]*)?\/?$/.test(pathname);
   const perluLogin =
     !apakahPratinjauUjianPublik &&
     RUTE_TERLINDUNGI.some(

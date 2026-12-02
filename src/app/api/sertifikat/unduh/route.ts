@@ -59,6 +59,15 @@ function formatTanggalIndo(isoString: string): string {
   });
 }
 
+function escapeXml(teks: string): string {
+  return (teks || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
 function buatKodeSertifikat(): string {
   const acak = Math.random().toString(36).substring(2, 7).toUpperCase();
   const waktu = Date.now().toString(36).slice(-4).toUpperCase();
@@ -461,7 +470,7 @@ export async function GET(request: NextRequest) {
             (el.font_size_pt * FAKTOR_SKALA_FONT_SERTIFIKAT / LEBAR_PDF_SERTIFIKAT) *
             svgWidth;
 
-          return `<text x="${x}" y="${y}" dominant-baseline="middle" text-anchor="${anchor}" font-family="${el.font_family}, sans-serif" font-size="${fontPx.toFixed(1)}px" font-weight="${el.font_weight}" fill="${el.warna || "#0f172a"}">${teks}</text>`;
+          return `<text x="${x}" y="${y}" dominant-baseline="middle" text-anchor="${anchor}" font-family="${escapeXml(el.font_family)}, sans-serif" font-size="${fontPx.toFixed(1)}px" font-weight="${el.font_weight}" fill="${el.warna || "#0f172a"}">${escapeXml(teks)}</text>`;
         })
         .join("\n");
 

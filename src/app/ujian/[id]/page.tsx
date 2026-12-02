@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import LayarUjian from "@/components/LayarUjian";
 import PratinjauUjianTamu, {
@@ -100,20 +101,42 @@ export async function generateMetadata({
 
   const deskripsi =
     ujian.deskripsi?.trim() ||
-    `Kerjakan ${ujian.jumlah_soal_tampil} soal ujian "${ujian.judul}" di ${pengaturan.nama_situs}.`;
+    `Uji pemahamanmu di ${ujian.jumlah_soal_tampil} soal "${ujian.judul}" di ${pengaturan.nama_situs}. Langsung intip soal #1 gratis!`;
+
+  const h = await headers();
+  const host = h.get("x-forwarded-host") || h.get("host");
+  const proto = h.get("x-forwarded-proto") || "https";
+  const origin = host
+    ? `${proto}://${host}`
+    : process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "https://arkana-lms.vercel.app");
+
+  const ogImageUrl = `${origin}/ujian/${id}/opengraph-image`;
 
   return {
     title: `${ujian.judul} — ${pengaturan.nama_situs}`,
     description: deskripsi,
     openGraph: {
-      title: ujian.judul,
+      title: `${ujian.judul} — ${pengaturan.nama_situs}`,
       description: deskripsi,
       type: "website",
+      url: `${origin}/ujian/${id}`,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `Pratinjau Soal #1 — ${ujian.judul}`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
-      title: ujian.judul,
+      title: `${ujian.judul} — ${pengaturan.nama_situs}`,
       description: deskripsi,
+      images: [ogImageUrl],
     },
   };
 }
