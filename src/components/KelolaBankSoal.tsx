@@ -375,10 +375,10 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
         </div>
       )}
 
-      {/* Modal / Bottom-Sheet Editor Soal (Ramah Mobile & Menjaga Posisi Scroll) */}
+      {/* Modal / Bottom-Sheet Editor Soal (Ramah Mobile & Tengah Area Konten Desktop) */}
       <AnimatePresence>
         {editorTerbuka && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6">
+          <div className="fixed inset-0 lg:pl-64 z-50 flex items-end sm:items-center justify-center sm:p-6">
             {/* Backdrop Gelap & Blur */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -711,7 +711,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
           type="button"
           onClick={bukaTambahSoal}
           aria-label="Tulis Soal Baru"
-          className="fixed right-4 bottom-20 lg:right-8 lg:bottom-8 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-4 text-xs sm:text-sm font-bold text-white shadow-[0_14px_34px_-6px_rgba(37,99,235,0.6)] ring-2 ring-white/85 dark:ring-slate-900/90 transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+          className="pointer-events-auto fixed right-4 bottom-20 lg:right-8 lg:bottom-8 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-4 text-xs sm:text-sm font-bold text-white shadow-[0_14px_34px_-6px_rgba(37,99,235,0.6)] ring-2 ring-white/85 dark:ring-slate-900/90 transition-transform hover:scale-105 active:scale-95 cursor-pointer"
         >
           <Plus className="h-4 w-4 stroke-[2.5]" />
           <span>Tulis Soal</span>
