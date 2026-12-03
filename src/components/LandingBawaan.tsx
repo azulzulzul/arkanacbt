@@ -317,71 +317,98 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   const heroTextY = useTransform(progresCurtain, [0, 0.5], ["0%", "18%"]);
   const heroTextOpacity = useTransform(progresCurtain, [0, 0.42], [1, 0.12]);
 
-  // 1B. HORIZONTAL SCROLL DECK (BAGIAN 01 — PINNED DI HP & DESKTOP + VERTICAL DEPTH PARALLAX)
+  // 1B. HORIZONTAL SCROLL DECK (BAGIAN 01 — PINNED DI HP & DESKTOP + CONTINUOUS SOFT PARALLAX)
   const deckRef = useRef<HTMLElement>(null);
   const { scrollYProgress: progresDeckRaw } = useScroll({
     target: deckRef,
     offset: ["start start", "end end"],
   });
-  const { scrollYProgress: progresDeckVert } = useScroll({
+  const { scrollYProgress: progresDeckVertRaw } = useScroll({
     target: deckRef,
     offset: ["start end", "end start"],
   });
   const progresDeck = useSpring(progresDeckRaw, {
-    stiffness: 115,
+    stiffness: 110,
     damping: 26,
     mass: 0.35,
   });
+  // Soft velvet spring untuk semua parallax PNG agar gerak sejak awal masuk hingga benar-benar keluar layar
+  const progresDeckVert = useSpring(progresDeckVertRaw, {
+    stiffness: 52,
+    damping: 20,
+    mass: 0.6,
+  });
   // Track 180vw (2 slide @ 90vw): Slide 2 mengintip 10vw di kanan, lalu bergeser mulus ke Slide 2 di HP & Desktop
   const deckX = useTransform(progresDeck, [0.06, 0.92], ["0%", "-44.44%"]);
-  // Depth Parallax Vertikal: PNG di BELAKANG card (z-0, lambat) & di DEPAN card (z-30, cepat)
-  const deckBgPngY = useTransform(progresDeckVert, [0, 1], [120, -140]);
-  const deckBgPngRotate = useTransform(progresDeckVert, [0, 1], [-10, 10]);
-  const deckFgPngY = useTransform(progresDeckVert, [0, 1], [150, -170]);
-  const deckFgPngRotate = useTransform(progresDeckVert, [0, 1], [14, -12]);
-  const segelX = useTransform(progresDeck, [0.15, 0.95], [40, -12]);
-  const segelY = useTransform(progresDeckVert, [0, 1], [35, -45]);
-  const segelRotate = useTransform(progresDeck, [0.15, 0.95], [-10, 6]);
+  // Depth Parallax Vertikal Kontinu: PNG di BELAKANG card (z-0, lambat) & di DEPAN card (z-30, cepat)
+  const deckBgPngY = useTransform(progresDeckVert, [0, 1], [150, -170]);
+  const deckBgPngRotate = useTransform(progresDeckVert, [0, 1], [-12, 12]);
+  const deckFgPngY = useTransform(progresDeckVert, [0, 1], [190, -220]);
+  const deckFgPngRotate = useTransform(progresDeckVert, [0, 1], [16, -16]);
+  const segelX = useTransform(progresDeckVert, [0, 1], [48, -24]);
+  const segelY = useTransform(progresDeckVert, [0, 1], [55, -65]);
+  const segelRotate = useTransform(progresDeckVert, [0, 1], [-14, 10]);
   const [slideDeck, setSlideDeck] = useState<1 | 2>(1);
   useMotionValueEvent(progresDeckRaw, "change", (v) => {
     const target: 1 | 2 = v > 0.48 ? 2 : 1;
     if (target !== slideDeck) setSlideDeck(target);
   });
 
-  // 2. PINNED SCROLL TEXT REVEAL (BAGIAN 02 — MINIMALIS + FLOATING PNG KITAB)
+  // 2. PINNED SCROLL TEXT REVEAL (BAGIAN 02 — MINIMALIS + CONTINUOUS SOFT PNG KITAB)
   const jipingRef = useRef<HTMLElement>(null);
   const { scrollYProgress: progresJiping } = useScroll({
     target: jipingRef,
     offset: ["start start", "end end"],
   });
-  const jipingBgY = useTransform(progresJiping, [0, 1], ["-12%", "12%"]);
-  const kitabY = useTransform(progresJiping, [0, 1], [65, -55]);
-  const kitabRotate = useTransform(progresJiping, [0, 1], [-5, 5]);
+  const { scrollYProgress: progresJipingVertRaw } = useScroll({
+    target: jipingRef,
+    offset: ["start end", "end start"],
+  });
+  const progresJipingVert = useSpring(progresJipingVertRaw, {
+    stiffness: 52,
+    damping: 20,
+    mass: 0.6,
+  });
+  const jipingBgY = useTransform(progresJipingVert, [0, 1], ["-14%", "14%"]);
+  const kitabY = useTransform(progresJipingVert, [0, 1], [110, -110]);
+  const kitabRotate = useTransform(progresJipingVert, [0, 1], [-8, 8]);
   const jipingTakeawayOpacity = useTransform(progresJiping, [0.76, 0.9], [0, 1]);
   const jipingTakeawayY = useTransform(progresJiping, [0.76, 0.9], [16, 0]);
   const jipingHintOpacity = useTransform(progresJiping, [0, 0.72, 0.85], [0.8, 0.8, 0]);
 
-  // 3. STACKED 3D DEPTH CARDS (BAGIAN 03 — STICKY CARD STACK DI HP & DESKTOP)
+  // 3. STACKED 3D DEPTH CARDS (BAGIAN 03 — STICKY CARD STACK RAPI & DEEP DI HP & DESKTOP)
   const stackRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: progresStack } = useScroll({
+  const { scrollYProgress: progresStackRaw } = useScroll({
     target: stackRef,
     offset: ["start start", "end end"],
   });
-  const card1Scale = useTransform(progresStack, [0, 0.5, 1], [1, 0.94, 0.89]);
-  const card1Dim = useTransform(progresStack, [0, 0.55, 1], [0, 0.22, 0.42]);
-  const card2Scale = useTransform(progresStack, [0.35, 1], [1, 0.94]);
-  const card2Dim = useTransform(progresStack, [0.45, 1], [0, 0.25]);
+  const progresStack = useSpring(progresStackRaw, {
+    stiffness: 100,
+    damping: 24,
+    mass: 0.35,
+  });
+  const card1Scale = useTransform(progresStack, [0.02, 0.5, 0.96], [1, 0.91, 0.83]);
+  const card1Y = useTransform(progresStack, [0.02, 0.5, 0.96], [0, -14, -28]);
+  const card1Dim = useTransform(progresStack, [0.02, 0.5, 0.96], [0, 0.3, 0.55]);
+  const card2Scale = useTransform(progresStack, [0.46, 0.96], [1, 0.91]);
+  const card2Y = useTransform(progresStack, [0.46, 0.96], [0, -14]);
+  const card2Dim = useTransform(progresStack, [0.46, 0.96], [0, 0.32]);
 
-  // 4. EPILOG — TRUE MULTI-LAYER PARALLAX (offset ["start end", "end end"] agar penuh 0→1 di dasar halaman!)
+  // 4. EPILOG — TRUE MULTI-LAYER SOFT PARALLAX
   const epilogRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: progresEpilog } = useScroll({
+  const { scrollYProgress: progresEpilogRaw } = useScroll({
     target: epilogRef,
     offset: ["start end", "end end"],
   });
+  const progresEpilog = useSpring(progresEpilogRaw, {
+    stiffness: 52,
+    damping: 20,
+    mass: 0.6,
+  });
   const epilogBgY = useTransform(progresEpilog, [0, 1], ["-20%", "20%"]);
   const epilogBgScale = useTransform(progresEpilog, [0, 1], [1.16, 1.0]);
-  const lenteraY = useTransform(progresEpilog, [0, 1], [85, -45]);
-  const lenteraRotate = useTransform(progresEpilog, [0, 1], [-6, 5]);
+  const lenteraY = useTransform(progresEpilog, [0, 1], [100, -55]);
+  const lenteraRotate = useTransform(progresEpilog, [0, 1], [-8, 6]);
 
   const analisis = DATA_ANALISIS[tabAnalisis];
 
@@ -1055,15 +1082,15 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               </h2>
             </div>
 
-            {/* CONTAINER 3 KARTU BERTUMPUK STICKY (HP & DESKTOP) */}
-            <div ref={stackRef} className="relative space-y-8 sm:space-y-12 pb-6">
+            {/* CONTAINER 3 KARTU BERTUMPUK STICKY (HP & DESKTOP — TINGGI SERAGAM & DEPTH JELAS) */}
+            <div ref={stackRef} className="relative space-y-14 sm:space-y-20 pb-14">
               {/* ============================================================ *
                *  KARTU 1 — RUANG BACA TENANG (HP MOCKUP AUTO-CHOREOGRAPHY)    *
                * ============================================================ */}
               <div className="sticky top-20 sm:top-24 z-10">
                 <motion.div
-                  style={{ scale: card1Scale }}
-                  className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#0b1120] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.55)] origin-top will-change-transform"
+                  style={{ scale: card1Scale, y: card1Y }}
+                  className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#0b1120] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.55)] origin-top will-change-transform"
                 >
                   {/* Dim overlay halus saat Kartu 2 & 3 naik menutupi */}
                   <motion.div
@@ -1149,7 +1176,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                           </div>
 
                           <div className="p-3.5 space-y-3">
-                            <div className="flex items-center justify-between text-[10px]">
+                            <div className="flex h-4 items-center justify-between text-[10px] overflow-hidden">
                               <span className="font-mono text-slate-400">
                                 SOAL 04 / 20
                               </span>
@@ -1171,10 +1198,10 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                               </motion.span>
                             </div>
 
-                            <div className="space-y-1">
+                            <div className="h-[82px] flex flex-col justify-center space-y-1 overflow-hidden">
                               <p
                                 dir="rtl"
-                                className={`font-serif text-slate-900 dark:text-white leading-relaxed transition-all duration-500 ${
+                                className={`font-serif text-slate-900 dark:text-white leading-tight transition-all duration-500 ${
                                   skalaFontAuto === "besar"
                                     ? "text-2xl"
                                     : "text-lg"
@@ -1183,7 +1210,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                                 قَيِّدُوا الْعِلْمَ بِالْكِتَابِ
                               </p>
                               <p
-                                className={`font-medium leading-snug text-slate-700 dark:text-slate-200 transition-all duration-500 ${
+                                className={`font-medium leading-snug text-slate-700 dark:text-slate-200 transition-all duration-500 line-clamp-2 ${
                                   skalaFontAuto === "besar"
                                     ? "text-[13px]"
                                     : "text-xs"
@@ -1234,8 +1261,8 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                * ============================================================ */}
               <div className="sticky top-24 sm:top-28 z-20">
                 <motion.div
-                  style={{ scale: card2Scale }}
-                  className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0c1222] via-[#111c36] to-[#080d1a] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.65)] origin-top will-change-transform"
+                  style={{ scale: card2Scale, y: card2Y }}
+                  className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0c1222] via-[#111c36] to-[#080d1a] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_-18px_55px_rgba(0,0,0,0.4),0_32px_90px_-24px_rgba(15,23,42,0.65)] origin-top will-change-transform"
                 >
                   <motion.div
                     aria-hidden="true"
@@ -1286,7 +1313,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                                 stiffness: 240,
                                 damping: 24,
                               }}
-                              className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0f172a]/90 px-4 py-3 shadow-md"
+                              className="flex h-[58px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0f172a]/90 px-4 shadow-md"
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2563eb]/20 border border-blue-400/30 font-mono text-[11px] font-bold text-blue-300">
@@ -1317,7 +1344,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                *  KARTU 3 — PENGAWASAN SENYAP (LIVE PROCTOR AUTO-CHOREOGRAPHY) *
                * ============================================================ */}
               <div className="sticky top-28 sm:top-32 z-30">
-                <div className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#1a132b] to-[#090d16] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.75)]">
+                <div className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#1a132b] to-[#090d16] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_-22px_65px_rgba(0,0,0,0.5),0_32px_90px_-24px_rgba(15,23,42,0.75)]">
                   <div className="relative z-10 grid gap-8 lg:grid-cols-12 items-center">
                     {/* Kiri: Narasi Ringkas */}
                     <div className="lg:col-span-5 space-y-4">
@@ -1433,41 +1460,43 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                             })}
                           </div>
 
-                          {/* Live Audit Status Banner (Auto-Transition) */}
-                          <AnimatePresence mode="wait">
-                            <motion.div
-                              key={demoStep}
-                              initial={{ opacity: 0, y: 6 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -6 }}
-                              transition={{ duration: 0.25 }}
-                              className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-[11px] ${
-                                proctorAlertAktif
-                                  ? "bg-orange-500/15 border-orange-500/40 text-orange-200"
-                                  : proctorResetAktif
-                                  ? "bg-blue-500/15 border-blue-500/40 text-blue-200"
-                                  : "bg-emerald-500/10 border-emerald-500/30 text-emerald-200"
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                {proctorAlertAktif ? (
-                                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-orange-400" />
-                                ) : (
-                                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                                )}
-                                <span className="truncate">
-                                  {proctorAlertAktif
-                                    ? "Rizki Pratama berpindah tab (1/3 batas)"
+                          {/* Live Audit Status Banner (Fixed Height agar Card Tidak Kedut-Kedut) */}
+                          <div className="h-[42px] overflow-hidden flex items-center">
+                            <AnimatePresence mode="wait">
+                              <motion.div
+                                key={demoStep}
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{ duration: 0.25 }}
+                                className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-[11px] ${
+                                  proctorAlertAktif
+                                    ? "bg-orange-500/15 border-orange-500/40 text-orange-200"
                                     : proctorResetAktif
-                                    ? "Sesi Rizki Pratama di-reset 1 klik oleh pengajar"
-                                    : "Seluruh 42 peserta dalam sesi bersih & fokus"}
+                                    ? "bg-blue-500/15 border-blue-500/40 text-blue-200"
+                                    : "bg-emerald-500/10 border-emerald-500/30 text-emerald-200"
+                                }`}
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  {proctorAlertAktif ? (
+                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                                  ) : (
+                                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                                  )}
+                                  <span className="truncate">
+                                    {proctorAlertAktif
+                                      ? "Rizki Pratama berpindah tab (1/3 batas)"
+                                      : proctorResetAktif
+                                      ? "Sesi Rizki Pratama di-reset 1 klik oleh pengajar"
+                                      : "Seluruh 42 peserta dalam sesi bersih & fokus"}
+                                  </span>
+                                </div>
+                                <span className="font-mono text-[10px] shrink-0 opacity-80">
+                                  20:14 WIB
                                 </span>
-                              </div>
-                              <span className="font-mono text-[10px] shrink-0 opacity-80">
-                                20:14 WIB
-                              </span>
-                            </motion.div>
-                          </AnimatePresence>
+                              </motion.div>
+                            </AnimatePresence>
+                          </div>
                         </div>
                       </div>
                     </div>
