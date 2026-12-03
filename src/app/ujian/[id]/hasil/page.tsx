@@ -15,6 +15,7 @@ import {
   FileCheck2,
 } from "lucide-react";
 import AppShellPeserta from "@/components/AppShellPeserta";
+import Velaris from "@/components/ui/velaris";
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
@@ -187,51 +188,67 @@ export default async function HasilUjianPage({
 
         {/* Kartu Skor Utama */}
         <div className="glass-card rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/[0.08]">
-          <div
-            className={`relative overflow-hidden rounded-t-2xl sm:rounded-t-3xl p-5 sm:p-8 text-center text-white ${
-              adalahLulus ? "bg-aurora-lulus" : "bg-aurora-gagal"
-            }`}
-          >
-            {/* Lapisan Cahaya Aurora Animasi */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-white/15 blur-3xl animate-pulse"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-white/15 blur-3xl animate-pulse"
-            />
-
-            <div className="relative z-10 space-y-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3.5 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-wider backdrop-blur-md border border-white/25 shadow-xs">
-                {adalahLulus ? (
+          {adalahLulus ? (
+            <Velaris className="rounded-t-2xl sm:rounded-t-3xl bg-aurora-lulus p-5 sm:p-8 text-center text-white">
+              {/* Scrim tipis agar teks putih & badge tetap kontras di atas green living gradient */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-emerald-950/20"
+              />
+              <div className="relative z-10 space-y-2.5">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3.5 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-wider backdrop-blur-md border border-white/25 shadow-xs">
                   <CheckCircle2 className="h-3.5 w-3.5 text-white shrink-0" />
-                ) : (
-                  <XCircle className="h-3.5 w-3.5 text-white shrink-0" />
-                )}
-                <span>{adalahLulus ? "Selamat, Anda Lulus!" : "Belum Lulus"}</span>
-              </div>
-
-              <h1 className="text-3xl font-black sm:text-5xl tracking-tight tabular-nums drop-shadow-xs">
-                Nilai: {percobaan.nilai}
-              </h1>
-
-              {adalahLulus && infoGrade.grade && (
-                <div className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-3.5 py-1 backdrop-blur-md text-white border border-white/20 shadow-xs">
-                  <span className="text-base sm:text-xl font-bold font-arabic-amiri">
-                    {infoGrade.arab}
-                  </span>
-                  <span className="text-xs sm:text-sm font-semibold">
-                    • {infoGrade.label} ({infoGrade.arti})
-                  </span>
+                  <span>Selamat, Anda Lulus!</span>
                 </div>
-              )}
 
-              <p className="text-xs sm:text-sm text-white/90 font-medium">
-                KKM {nilaiKelulusan} • {ujian.judul}
-              </p>
+                <h1 className="text-3xl font-black sm:text-5xl tracking-tight tabular-nums drop-shadow-xs">
+                  Nilai: {percobaan.nilai}
+                </h1>
+
+                {infoGrade.grade && (
+                  <div className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-3.5 py-1 backdrop-blur-md text-white border border-white/20 shadow-xs">
+                    <span className="text-base sm:text-xl font-bold font-arabic-amiri">
+                      {infoGrade.arab}
+                    </span>
+                    <span className="text-xs sm:text-sm font-semibold">
+                      • {infoGrade.label} ({infoGrade.arti})
+                    </span>
+                  </div>
+                )}
+
+                <p className="text-xs sm:text-sm text-white/95 font-medium">
+                  KKM {nilaiKelulusan} • {ujian.judul}
+                </p>
+              </div>
+            </Velaris>
+          ) : (
+            <div className="relative overflow-hidden rounded-t-2xl sm:rounded-t-3xl p-5 sm:p-8 text-center text-white bg-aurora-gagal">
+              {/* Lapisan Cahaya Aurora Animasi */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-white/15 blur-3xl animate-pulse"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-white/15 blur-3xl animate-pulse"
+              />
+
+              <div className="relative z-10 space-y-2.5">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3.5 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-wider backdrop-blur-md border border-white/25 shadow-xs">
+                  <XCircle className="h-3.5 w-3.5 text-white shrink-0" />
+                  <span>Belum Lulus</span>
+                </div>
+
+                <h1 className="text-3xl font-black sm:text-5xl tracking-tight tabular-nums drop-shadow-xs">
+                  Nilai: {percobaan.nilai}
+                </h1>
+
+                <p className="text-xs sm:text-sm text-white/90 font-medium">
+                  KKM {nilaiKelulusan} • {ujian.judul}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Rincian Metrik Kompak */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 p-3.5 sm:p-5 bg-white/60 dark:bg-transparent border-b border-slate-200/80 dark:border-white/[0.08]">

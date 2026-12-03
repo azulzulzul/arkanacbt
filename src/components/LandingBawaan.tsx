@@ -30,6 +30,7 @@ import {
   Wifi,
 } from "lucide-react";
 import SakelarTema from "@/components/SakelarTema";
+import GatewayFlow from "@/components/ui/gateway-flow";
 import type { LandingSection, PengaturanSitus } from "@/types/database";
 
 interface Props {
@@ -1062,9 +1063,19 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
          * ================================================================== */}
         <section
           id="cara-kerja"
-          className="relative z-20 scroll-mt-16 bg-[#f8f9fb] dark:bg-[#090e1a] py-24 sm:py-36"
+          className="relative z-20 scroll-mt-16 bg-[#f4f6fa] dark:bg-[#070b14] py-24 sm:py-36"
         >
-          <div className="mx-auto max-w-6xl px-5 sm:px-10 space-y-14 sm:space-y-20">
+          {/* Latar Gateway Flow Sticky (Dominan Terang di Light Mode, Dominan Gelap di Dark Mode) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0"
+          >
+            <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
+              <GatewayFlow mode="auto" speed={1.05} density={0.95} />
+            </div>
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-10 space-y-14 sm:space-y-20">
             {/* Header Editorial Lega */}
             <div className="max-w-2xl space-y-4">
               <span className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2563eb] dark:text-blue-400">
@@ -1099,9 +1110,9 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                     className="pointer-events-none absolute inset-0 z-30 bg-black"
                   />
 
-                  <div className="relative z-10 grid gap-8 lg:grid-cols-12 items-center">
+                  <div className="relative z-10 grid w-full gap-8 lg:grid-cols-12 items-center">
                     {/* Kiri: Narasi Ringkas */}
-                    <div className="lg:col-span-5 space-y-4">
+                    <div className="lg:col-span-5 min-w-0 space-y-4">
                       <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-blue-300">
                         03.01 · Ruang Baca Peserta
                       </span>
@@ -1129,7 +1140,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                     </div>
 
                     {/* Kanan: Mockup HP Auto-Animating */}
-                    <div className="lg:col-span-7 flex justify-center">
+                    <div className="lg:col-span-7 min-w-0 flex justify-center">
                       <div className="w-full max-w-[330px] rounded-[2.25rem] bg-[#060a14] p-2.5 shadow-2xl ring-1 ring-white/15">
                         <div className="overflow-hidden rounded-[1.75rem] bg-white dark:bg-[#0f172a] text-slate-900 dark:text-white">
                           <div className="flex items-center justify-between px-4 pt-2.5 pb-2 text-[10px] font-semibold text-slate-400">
@@ -1270,9 +1281,9 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                     className="pointer-events-none absolute inset-0 z-30 bg-black"
                   />
 
-                  <div className="relative z-10 grid gap-8 lg:grid-cols-12 items-center">
+                  <div className="relative z-10 grid w-full gap-8 lg:grid-cols-12 items-center">
                     {/* Kiri: Narasi Ringkas */}
-                    <div className="lg:col-span-5 space-y-4">
+                    <div className="lg:col-span-5 min-w-0 space-y-4">
                       <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-300">
                         03.02 · Acak Soal &amp; Opsi
                       </span>
@@ -1296,14 +1307,14 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                     </div>
 
                     {/* Kanan: Kartu-Kartu Soal yang Otomatis Mengacak Posisi (Framer Layout Spring!) */}
-                    <div className="lg:col-span-7">
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-2.5">
-                        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pb-1">
-                          <span>SIMULASI PENGACAKAN LIVE</span>
-                          <span className="text-emerald-300">● Acak Otomatis</span>
+                    <div className="lg:col-span-7 min-w-0 w-full">
+                      <div className="w-full rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:p-5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400 pb-1">
+                          <span className="truncate">SIMULASI PENGACAKAN LIVE</span>
+                          <span className="shrink-0 text-emerald-300">● Acak Otomatis</span>
                         </div>
 
-                        <div className="grid gap-2.5">
+                        <div className="grid w-full min-w-0 gap-2.5">
                           {soalAcakAktif.map((item, idx) => (
                             <motion.div
                               key={item.id}
@@ -1345,9 +1356,9 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                * ============================================================ */}
               <div className="sticky top-28 sm:top-32 z-30">
                 <div className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#1a132b] to-[#090d16] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_-22px_65px_rgba(0,0,0,0.5),0_32px_90px_-24px_rgba(15,23,42,0.75)]">
-                  <div className="relative z-10 grid gap-8 lg:grid-cols-12 items-center">
+                  <div className="relative z-10 grid w-full gap-8 lg:grid-cols-12 items-center">
                     {/* Kiri: Narasi Ringkas */}
-                    <div className="lg:col-span-5 space-y-4">
+                    <div className="lg:col-span-5 min-w-0 space-y-4">
                       <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-orange-300">
                         03.03 · Pengawasan Senyap
                       </span>
@@ -1376,7 +1387,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                     </div>
 
                     {/* Kanan: Live Proctor Monitor Auto-Animating */}
-                    <div className="lg:col-span-7">
+                    <div className="lg:col-span-7 min-w-0 w-full">
                       <div className="overflow-hidden rounded-2xl bg-[#0b1120] border border-white/10 shadow-2xl">
                         {/* Top Bar */}
                         <div className="flex items-center justify-between border-b border-white/10 bg-[#070b14] px-4 py-2.5 text-[11px]">
