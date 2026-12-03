@@ -485,25 +485,38 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
         )}
       </AnimatePresence>
 
-      {/* Bar Pencarian & Filter */}
-      <div className="glass-card shadow-kartu-bawah rounded-2xl p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative flex-1 max-w-md">
+      {/* Bar Pencarian & Filter (Compact di Mobile & Desktop) */}
+      <div className="glass-card shadow-kartu-bawah rounded-2xl p-3 sm:p-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 sm:flex-1 max-w-md">
+            <div className="relative flex-1 min-w-0">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={kataKunci}
                 onChange={(e) => setKataKunci(e.target.value)}
-                placeholder="Cari isi pertanyaan, pilihan, atau kategori..."
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-2.5 pl-9 pr-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                placeholder="Cari pertanyaan atau kategori..."
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-9 pr-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
 
+            <button
+              type="button"
+              onClick={muatData}
+              disabled={sedangMuat}
+              aria-label="Muat Ulang Soal"
+              title="Muat Ulang"
+              className="sm:hidden inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <RefreshCw className={`h-4 w-4 ${sedangMuat ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             <select
               value={filterKategori}
               onChange={(e) => setFilterKategori(e.target.value)}
-              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full sm:w-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="semua">Semua Kategori</option>
               <option value="__tanpa_kategori__">Tanpa Kategori</option>
@@ -517,24 +530,24 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full sm:w-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="semua">Semua Status</option>
               <option value="aktif">Aktif</option>
               <option value="draf">Draf</option>
               <option value="arsip">Arsip</option>
             </select>
-          </div>
 
-          <button
-            type="button"
-            onClick={muatData}
-            disabled={sedangMuat}
-            className="tombol-sekunder !min-h-[42px] !px-3 !text-sm"
-          >
-            <RefreshCw className={`h-4 w-4 ${sedangMuat ? "animate-spin" : ""}`} />
-            <span>Muat Ulang</span>
-          </button>
+            <button
+              type="button"
+              onClick={muatData}
+              disabled={sedangMuat}
+              className="hidden sm:inline-flex tombol-sekunder !min-h-[38px] !px-3 !text-xs sm:!text-sm"
+            >
+              <RefreshCw className={`h-4 w-4 ${sedangMuat ? "animate-spin" : ""}`} />
+              <span>Muat Ulang</span>
+            </button>
+          </div>
         </div>
       </div>
 
