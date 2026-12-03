@@ -65,18 +65,50 @@ export default function SakelarTema({
     }
   };
 
+  const putarTema = () => {
+    const urutan: PilihanTema[] = ["sistem", "terang", "gelap"];
+    const idxBerikut = (urutan.indexOf(tema) + 1) % urutan.length;
+    terapkanTema(urutan[idxBerikut]);
+  };
+
   if (!terpasang) {
     return (
-      <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200/60 dark:border-slate-700/60 w-[108px] h-9 animate-pulse" />
+      <div
+        className={`flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200/60 dark:border-slate-700/60 h-9 animate-pulse ${
+          ringkas ? "w-9 sm:w-[108px]" : "w-[108px]"
+        }`}
+      />
     );
   }
 
   return (
-    <div
-      role="group"
-      aria-label="Pilihan Tema Tampilan"
-      className="inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-xl border border-slate-200/70 dark:border-slate-700/60 shadow-xs backdrop-blur-sm"
-    >
+    <>
+      {/* Mode Ringkas Mobile: 1 tombol compact (default Sistem, tap untuk ganti) */}
+      {ringkas && (
+        <button
+          type="button"
+          onClick={putarTema}
+          title={`Tema: ${tema === "sistem" ? "Ikuti Sistem" : tema === "terang" ? "Terang" : "Gelap"} (ketuk untuk ganti)`}
+          aria-label="Ganti tema tampilan"
+          className="sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 shadow-xs backdrop-blur-sm transition-transform active:scale-95"
+        >
+          {tema === "terang" ? (
+            <Sun className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          ) : tema === "gelap" ? (
+            <Moon className="w-4 h-4 text-blue-500 dark:text-blue-300" />
+          ) : (
+            <Monitor className="w-4 h-4 text-blue-600 dark:text-blue-300" />
+          )}
+        </button>
+      )}
+
+      <div
+        role="group"
+        aria-label="Pilihan Tema Tampilan"
+        className={`${
+          ringkas ? "hidden sm:inline-flex" : "inline-flex"
+        } items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-xl border border-slate-200/70 dark:border-slate-700/60 shadow-xs backdrop-blur-sm`}
+      >
       <button
         type="button"
         onClick={() => terapkanTema("terang")}
@@ -121,6 +153,7 @@ export default function SakelarTema({
         <Monitor className="w-3.5 h-3.5" />
         {!ringkas && <span>Sistem</span>}
       </button>
-    </div>
+      </div>
+    </>
   );
 }

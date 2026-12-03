@@ -346,9 +346,6 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   const deckBgPngRotate = useTransform(progresDeckVert, [0, 1], [-12, 12]);
   const deckFgPngY = useTransform(progresDeckVert, [0, 1], [190, -220]);
   const deckFgPngRotate = useTransform(progresDeckVert, [0, 1], [16, -16]);
-  const segelX = useTransform(progresDeckVert, [0, 1], [48, -24]);
-  const segelY = useTransform(progresDeckVert, [0, 1], [55, -65]);
-  const segelRotate = useTransform(progresDeckVert, [0, 1], [-14, 10]);
   const [slideDeck, setSlideDeck] = useState<1 | 2>(1);
   useMotionValueEvent(progresDeckRaw, "change", (v) => {
     const target: 1 | 2 = v > 0.48 ? 2 : 1;
@@ -417,10 +414,10 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
    *  SLIDE 01 & SLIDE 02 UNTUK HORIZONTAL SCROLL DECK (BAGIAN 01)            *
    * ======================================================================== */
   const slideAnalisis = (
-    <div className="relative h-full w-full flex items-center rounded-[1.5rem] sm:rounded-[2.25rem] backdrop-blur-2xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 p-4 sm:p-8 lg:p-10 shadow-[0_28px_80px_-24px_rgba(15,23,42,0.16)]">
-      <div className="grid w-full gap-5 lg:gap-8 lg:grid-cols-12 items-center">
+    <div className="relative h-full w-full overflow-hidden flex items-center rounded-[1.5rem] sm:rounded-[2.25rem] backdrop-blur-2xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 p-4 sm:p-8 lg:p-10 shadow-[0_28px_80px_-24px_rgba(15,23,42,0.16)]">
+      <div className="grid w-full min-w-0 gap-5 lg:gap-8 lg:grid-cols-12 items-center">
         {/* Kiri: Judul & Penjelasan Ringkas (Sama Seperti Slide 02) */}
-        <div className="lg:col-span-4 space-y-2.5 sm:space-y-4">
+        <div className="lg:col-span-4 min-w-0 w-full space-y-2.5 sm:space-y-4">
           <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.26em] text-[#2563eb] dark:text-blue-400">
             01.A · Untuk Pengajar
           </span>
@@ -440,9 +437,9 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
         </div>
 
         {/* Kanan: Preview Real UI Panel Admin Arkana-LMS (/admin/hasil → Analisis Soal) */}
-        <div className="lg:col-span-8 relative">
-          <div className="overflow-hidden rounded-2xl bg-[#070d1f] border border-slate-800/90 text-white shadow-[0_24px_65px_-16px_rgba(15,23,42,0.55)]">
-            <div className="flex">
+        <div className="lg:col-span-8 min-w-0 w-full relative">
+          <div className="w-full overflow-hidden rounded-2xl bg-[#070d1f] border border-slate-800/90 text-white shadow-[0_24px_65px_-16px_rgba(15,23,42,0.55)]">
+            <div className="flex w-full min-w-0">
               {/* Mini Sidebar Real UI Admin (Desktop/Tablet) */}
               <aside className="hidden sm:flex w-36 shrink-0 flex-col justify-between border-r border-white/10 bg-[#050915] p-3 text-[10px]">
                 <div className="space-y-4">
@@ -475,7 +472,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
 
               {/* Area Konten Utama Real UI Analisis Soal */}
               <div
-                className="flex-1 p-3 sm:p-4 space-y-3"
+                className="flex-1 min-w-0 p-3 sm:p-4 space-y-3"
                 style={{
                   backgroundImage:
                     "linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)",
@@ -679,11 +676,8 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
             </div>
           </div>
 
-          {/* FLOATING CUTOUT PNG — SEGEL VERIFIKASI 3D (VERTICAL + HORIZONTAL PARALLAX) */}
-          <motion.div
-            style={{ x: segelX, y: segelY, rotate: segelRotate }}
-            className="pointer-events-none absolute -top-3 right-0 sm:right-2 z-30 w-20 sm:w-28 drop-shadow-[0_20px_28px_rgba(15,23,42,0.35)] will-change-transform"
-          >
+          {/* CUTOUT PNG — SEGEL VERIFIKASI 3D (NEMPEL IKUT SCROLL TANPA PARALLAX) */}
+          <div className="pointer-events-none absolute -top-3 right-0 sm:right-2 z-30 w-20 sm:w-28 drop-shadow-[0_20px_28px_rgba(15,23,42,0.35)]">
             <Image
               src="/landing/obj-segel-verifikasi.png"
               alt="Segel verifikasi sertifikat"
@@ -691,7 +685,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               height={285}
               className="h-auto w-full object-contain"
             />
-          </motion.div>
+          </div>
 
           {/* Floating Mini Podium Pill */}
           <div className="relative sm:absolute sm:-bottom-1 sm:left-4 z-20 mt-4 sm:mt-0 inline-flex items-center gap-2.5 rounded-full backdrop-blur-2xl bg-white/95 dark:bg-[#0f172a]/95 border border-slate-200/80 dark:border-white/15 px-4 py-2 shadow-xl text-xs">
@@ -744,7 +738,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
             )}
             <span
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-              className="text-lg sm:text-xl font-semibold tracking-[0.02em]"
+              className="whitespace-nowrap text-base sm:text-xl font-semibold tracking-[0.02em]"
             >
               {pengaturan.nama_situs}
             </span>
@@ -937,8 +931,8 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                 </div>
               </div>
 
-              {/* MIDGROUND: PINNED HORIZONTAL TRACK (z-10, Aktif di HP & Desktop, Slide 2 Peeking 10vw di Kanan!) */}
-              <div className="relative z-10 w-full overflow-hidden">
+              {/* MIDGROUND: PINNED HORIZONTAL TRACK (py-14 -my-14 agar shadow card tidak kepotong) */}
+              <div className="relative z-10 w-full overflow-x-clip py-14 -my-14">
                 <motion.div
                   style={{ x: deckX }}
                   className="flex w-[180%] items-stretch will-change-transform"
@@ -1063,7 +1057,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
          * ================================================================== */}
         <section
           id="cara-kerja"
-          className="relative z-20 scroll-mt-16 bg-[#f4f6fa] dark:bg-[#070b14] py-24 sm:py-36"
+          className="relative z-20 scroll-mt-16 bg-[#f4f6fa] dark:bg-[#070b14] pt-24 sm:pt-36 pb-8 sm:pb-12"
         >
           {/* Latar Gateway Flow Sticky (Dominan Terang di Light Mode, Dominan Gelap di Dark Mode) */}
           <div
@@ -1093,8 +1087,8 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               </h2>
             </div>
 
-            {/* CONTAINER 3 KARTU BERTUMPUK STICKY (HP & DESKTOP — TINGGI SERAGAM & DEPTH JELAS) */}
-            <div ref={stackRef} className="relative space-y-14 sm:space-y-20 pb-14">
+            {/* CONTAINER 3 KARTU BERTUMPUK STICKY (pb-[36dvh] agar Kartu 3 tertahan ~1x scroll sebelum Epilog) */}
+            <div ref={stackRef} className="relative space-y-14 sm:space-y-20 pb-[36dvh] sm:pb-[42dvh]">
               {/* ============================================================ *
                *  KARTU 1 — RUANG BACA TENANG (HP MOCKUP AUTO-CHOREOGRAPHY)    *
                * ============================================================ */}
@@ -1324,9 +1318,9 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                                 stiffness: 240,
                                 damping: 24,
                               }}
-                              className="flex h-[58px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0f172a]/90 px-4 shadow-md"
+                              className="flex w-full min-w-0 overflow-hidden h-[58px] items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-white/10 bg-[#0f172a]/90 px-3 sm:px-4 shadow-md"
                             >
-                              <div className="flex items-center gap-3 min-w-0">
+                              <div className="flex flex-1 items-center gap-2.5 sm:gap-3 min-w-0">
                                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2563eb]/20 border border-blue-400/30 font-mono text-[11px] font-bold text-blue-300">
                                   #{idx + 1}
                                 </span>
