@@ -22,14 +22,12 @@ import {
   Clock,
   FileSpreadsheet,
   GraduationCap,
-  Monitor,
   QrCode,
   RotateCcw,
   ShieldCheck,
-  Smartphone,
+  Shuffle,
   Trophy,
   Wifi,
-  WifiOff,
 } from "lucide-react";
 import SakelarTema from "@/components/SakelarTema";
 import type { LandingSection, PengaturanSitus } from "@/types/database";
@@ -235,6 +233,27 @@ const OPSI_DEMO = [
   { label: "C", teks: "Menyimpan rekaman kajian tanpa pernah dibuka kembali" },
 ];
 
+const SOAL_ACAK_URUTAN = [
+  [
+    { id: "s1", kode: "Q-01", judul: "Syarat sah shalat berjamaah", tag: "Fikih" },
+    { id: "s2", kode: "Q-02", judul: "Pembatal wudhu menurut jumhur", tag: "Thaharah" },
+    { id: "s3", kode: "Q-03", judul: "Dua syarat diterimanya amal", tag: "Aqidah" },
+    { id: "s4", kode: "Q-04", judul: "Tata cara sujud sahwi", tag: "Ibadah" },
+  ],
+  [
+    { id: "s3", kode: "Q-03", judul: "Dua syarat diterimanya amal", tag: "Aqidah" },
+    { id: "s1", kode: "Q-01", judul: "Syarat sah shalat berjamaah", tag: "Fikih" },
+    { id: "s4", kode: "Q-04", judul: "Tata cara sujud sahwi", tag: "Ibadah" },
+    { id: "s2", kode: "Q-02", judul: "Pembatal wudhu menurut jumhur", tag: "Thaharah" },
+  ],
+  [
+    { id: "s4", kode: "Q-04", judul: "Tata cara sujud sahwi", tag: "Ibadah" },
+    { id: "s2", kode: "Q-02", judul: "Pembatal wudhu menurut jumhur", tag: "Thaharah" },
+    { id: "s1", kode: "Q-01", judul: "Syarat sah shalat berjamaah", tag: "Fikih" },
+    { id: "s3", kode: "Q-03", judul: "Dua syarat diterimanya amal", tag: "Aqidah" },
+  ],
+];
+
 const PESERTA_PROCTOR = [
   { inisial: "AF", nama: "Ahmad Fauzan", progres: "10/10", status: "selesai" as const },
   { inisial: "NR", nama: "Nadia Rahma", progres: "08/10", status: "fokus" as const },
@@ -260,85 +279,30 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   // Interaktif Bagian 01 (Preview Real UI Analisis Butir Soal)
   const [tabAnalisis, setTabAnalisis] = useState<"fikih" | "aqidah">("fikih");
 
-  // Interaktif Bagian 03 (Live Connected Sandbox: Aksi Peserta ↔ Reaksi Pengajar)
-  const [tabSistem, setTabSistem] = useState<"peserta" | "pengajar">("peserta");
-  const [skalaFont, setSkalaFont] = useState<"kecil" | "normal" | "besar">("normal");
-  const [opsiAktif, setOpsiAktif] = useState("A");
-  const [tersimpan, setTersimpan] = useState(false);
-  const [isOffline, setIsOffline] = useState(false);
-  const [sinkronBaru, setSinkronBaru] = useState(false);
-  const [pelanggaran, setPelanggaran] = useState(0);
-  const [soalTerjawab, setSoalTerjawab] = useState(7);
-  const [eksporSukses, setEksporSukses] = useState(false);
-  const [logAudit, setLogAudit] = useState<
-    Array<{ id: number; waktu: string; pesan: string; tipe: "normal" | "peringatan" | "sukses" }>
-  >([
-    {
-      id: 1,
-      waktu: "20:12",
-      pesan: "Ahmad Fauzan memulai sesi · Urutan soal diacak otomatis",
-      tipe: "normal",
-    },
-  ]);
+  // Auto-Choreography Bagian 03 (Stacked 3D Depth Cards — Auto-Play Show-Off di HP & Desktop)
+  const [demoStep, setDemoStep] = useState(0);
   const [detikTimer, setDetikTimer] = useState(872); // 14:32
 
   useEffect(() => {
-    const id = setInterval(() => {
+    const idTimer = setInterval(() => {
       setDetikTimer((s) => (s > 60 ? s - 1 : 872));
     }, 1000);
-    return () => clearInterval(id);
+    const idDemo = setInterval(() => {
+      setDemoStep((s) => (s + 1) % 3);
+    }, 2600);
+    return () => {
+      clearInterval(idTimer);
+      clearInterval(idDemo);
+    };
   }, []);
 
   const menitStr = String(Math.floor(detikTimer / 60)).padStart(2, "0");
   const detikStr = String(detikTimer % 60).padStart(2, "0");
-
-  function waktuSekarang() {
-    const d = new Date();
-    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  }
-
-  function tambahLog(pesan: string, tipe: "normal" | "peringatan" | "sukses") {
-    setLogAudit((prev) => [
-      { id: Date.now() + Math.random(), waktu: waktuSekarang(), pesan, tipe },
-      ...prev.slice(0, 3),
-    ]);
-  }
-
-  function toggleOffline() {
-    setIsOffline((prev) => {
-      const next = !prev;
-      if (next) {
-        tambahLog("Koneksi Ahmad Fauzan terputus · Mode cadangan offline aktif", "peringatan");
-      } else {
-        setSinkronBaru(true);
-        setTimeout(() => setSinkronBaru(false), 2200);
-        tambahLog("Koneksi pulih · Jawaban lokal tersinkron otomatis ke server", "sukses");
-      }
-      return next;
-    });
-  }
-
-  function picuPindahTab() {
-    setPelanggaran((prev) => {
-      const next = Math.min(prev + 1, 3);
-      tambahLog(
-        `Ahmad Fauzan berpindah tab (${next}/3 batas toleransi)`,
-        "peringatan"
-      );
-      return next;
-    });
-  }
-
-  function resetSesiDemo() {
-    setPelanggaran(0);
-    setIsOffline(false);
-    tambahLog("Sesi Ahmad Fauzan di-reset pengajar · Status kembali bersih", "sukses");
-  }
-
-  function eksporDemo() {
-    setEksporSukses(true);
-    setTimeout(() => setEksporSukses(false), 2200);
-  }
+  const skalaFontAuto = demoStep === 1 ? "besar" : "normal";
+  const opsiAktifAuto = demoStep === 0 ? "A" : demoStep === 1 ? "A" : "A";
+  const soalAcakAktif = SOAL_ACAK_URUTAN[demoStep];
+  const proctorAlertAktif = demoStep === 1;
+  const proctorResetAktif = demoStep === 2;
 
   // 1. HERO + CURTAIN STACKING
   const curtainRef = useRef<HTMLDivElement>(null);
@@ -397,7 +361,18 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   const jipingTakeawayY = useTransform(progresJiping, [0.76, 0.9], [16, 0]);
   const jipingHintOpacity = useTransform(progresJiping, [0, 0.72, 0.85], [0.8, 0.8, 0]);
 
-  // 3. EPILOG — TRUE MULTI-LAYER PARALLAX (offset ["start end", "end end"] agar penuh 0→1 di dasar halaman!)
+  // 3. STACKED 3D DEPTH CARDS (BAGIAN 03 — STICKY CARD STACK DI HP & DESKTOP)
+  const stackRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: progresStack } = useScroll({
+    target: stackRef,
+    offset: ["start start", "end end"],
+  });
+  const card1Scale = useTransform(progresStack, [0, 0.5, 1], [1, 0.94, 0.89]);
+  const card1Dim = useTransform(progresStack, [0, 0.55, 1], [0, 0.22, 0.42]);
+  const card2Scale = useTransform(progresStack, [0.35, 1], [1, 0.94]);
+  const card2Dim = useTransform(progresStack, [0.45, 1], [0, 0.25]);
+
+  // 4. EPILOG — TRUE MULTI-LAYER PARALLAX (offset ["start end", "end end"] agar penuh 0→1 di dasar halaman!)
   const epilogRef = useRef<HTMLElement>(null);
   const { scrollYProgress: progresEpilog } = useScroll({
     target: epilogRef,
@@ -409,19 +384,6 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   const lenteraRotate = useTransform(progresEpilog, [0, 1], [-6, 5]);
 
   const analisis = DATA_ANALISIS[tabAnalisis];
-
-  function pilihOpsi(label: string) {
-    setOpsiAktif(label);
-    setTersimpan(true);
-    setSoalTerjawab((prev) => (prev < 10 ? prev + 1 : 10));
-    tambahLog(
-      isOffline
-        ? `Jawaban opsi ${label} disimpan di cache offline browser`
-        : `Jawaban opsi ${label} tersinkron real-time ke server`,
-      isOffline ? "peringatan" : "sukses"
-    );
-    setTimeout(() => setTersimpan(false), 1600);
-  }
 
   /* ======================================================================== *
    *  SLIDE 01 & SLIDE 02 UNTUK HORIZONTAL SCROLL DECK (BAGIAN 01)            *
@@ -1068,473 +1030,444 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
         </section>
 
         {/* ================================================================== *
-         *  BAGIAN 03 — LIVE CONNECTED SANDBOX (AKSI PESERTA ↔ REAKSI PENGAJAR)*
-         *  (Interaktif penuh di HP & Desktop tanpa sticky-scroll yg patah)    *
+         *  BAGIAN 03 — STACKED 3D DEPTH CARDS (APPLE KEYNOTE STICKY STACK)    *
+         *  (Jalan Identik di HP & Desktop + Auto-Choreography Show-Off)       *
          * ================================================================== */}
         <section
           id="cara-kerja"
           className="relative z-20 scroll-mt-16 bg-[#f8f9fb] dark:bg-[#090e1a] py-24 sm:py-36"
         >
-          <div className="mx-auto max-w-6xl px-5 sm:px-10 space-y-10 sm:space-y-14">
-            {/* Header + Bar Tombol Skenario Interaktif */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-7">
-              <div className="space-y-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2563eb] dark:text-blue-400">
-                  03 — Simulasi Cara Kerja
+          <div className="mx-auto max-w-6xl px-5 sm:px-10 space-y-14 sm:space-y-20">
+            {/* Header Editorial Lega */}
+            <div className="max-w-2xl space-y-4">
+              <span className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2563eb] dark:text-blue-400">
+                03 — Cara Kerja Sistem
+              </span>
+              <h2
+                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                className="text-3xl sm:text-5xl font-normal leading-[1.2] text-slate-900 dark:text-white"
+              >
+                Tenang di Genggaman.
+                <br />
+                <span className="italic text-slate-400 dark:text-slate-500">
+                  Jujur dalam Pengawasan.
                 </span>
-                <h2
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  className="text-3xl sm:text-5xl font-normal leading-[1.2] text-slate-900 dark:text-white"
-                >
-                  Coba Langsung.{" "}
-                  <span className="italic text-slate-400 dark:text-slate-500">
-                    Lihat Reaksi Sistem.
-                  </span>
-                </h2>
-                <p className="max-w-xl text-xs sm:text-sm leading-[1.85] text-slate-600 dark:text-slate-300">
-                  Klik jawaban atau tekan tombol skenario di bawah — setiap aksi
-                  di layar peserta langsung terpantau real-time di monitor
-                  pengajar.
-                </p>
-              </div>
-
-              {/* 3 Tombol Skenario Nyata (Bisa Dicoba Langsung di HP & Desktop) */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={toggleOffline}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold border transition-all cursor-pointer ${
-                    isOffline
-                      ? "bg-[#ea580c] text-white border-[#ea580c] shadow-md"
-                      : "bg-white dark:bg-white/[0.06] text-slate-800 dark:text-slate-100 border-slate-200 dark:border-white/15 hover:border-slate-400"
-                  }`}
-                >
-                  {isOffline ? (
-                    <>
-                      <Wifi className="h-3.5 w-3.5" />
-                      <span>Sambungkan Sinyal</span>
-                    </>
-                  ) : (
-                    <>
-                      <WifiOff className="h-3.5 w-3.5 text-[#ea580c]" />
-                      <span>Simulasi Sinyal Putus</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={picuPindahTab}
-                  className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-white/[0.06] hover:bg-orange-50 dark:hover:bg-orange-500/15 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-white/15 hover:border-orange-400 px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer"
-                >
-                  <AlertTriangle className="h-3.5 w-3.5 text-[#ea580c]" />
-                  <span>
-                    Simulasi Pindah Tab{pelanggaran > 0 ? ` (${pelanggaran}/3)` : ""}
-                  </span>
-                </button>
-
-                {(pelanggaran > 0 || isOffline) && (
-                  <button
-                    type="button"
-                    onClick={resetSesiDemo}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer hover:opacity-90"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Reset Sesi</span>
-                  </button>
-                )}
-              </div>
+              </h2>
             </div>
 
-            {/* Mobile Thumb-Zone Switcher (< lg): Pindah Cepat HP Peserta ↔ Monitor Pengajar */}
-            <div className="lg:hidden grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-200/80 dark:bg-white/[0.07] p-1.5 border border-slate-300/60 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setTabSistem("peserta")}
-                className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-all cursor-pointer ${
-                  tabSistem === "peserta"
-                    ? "bg-white text-slate-950 shadow-sm"
-                    : "text-slate-600 dark:text-slate-300"
-                }`}
-              >
-                <Smartphone className="h-3.5 w-3.5" />
-                <span>Layar Peserta</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTabSistem("pengajar")}
-                className={`relative flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-all cursor-pointer ${
-                  tabSistem === "pengajar"
-                    ? "bg-white text-slate-950 shadow-sm"
-                    : "text-slate-600 dark:text-slate-300"
-                }`}
-              >
-                <Monitor className="h-3.5 w-3.5" />
-                <span>Monitor Pengajar</span>
-                {pelanggaran > 0 && (
-                  <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ea580c] px-1 font-mono text-[9px] font-bold text-white animate-pulse">
-                    {pelanggaran}
-                  </span>
-                )}
-              </button>
-            </div>
-
-            {/* PANGGUNG DUAL TERHUBUNG: Desktop (Berdampingan), HP (Sesuai Tab Aktif) */}
-            <div className="relative rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-slate-200/65 via-white to-blue-50/60 dark:from-white/[0.04] dark:via-[#0d1426] dark:to-blue-950/20 border border-slate-200/80 dark:border-white/10 p-5 sm:p-8 lg:p-10">
-              <div className="grid gap-8 lg:grid-cols-12 items-center">
-                {/* === KIRI: MOCKUP LAYAR HP PESERTA === */}
-                <div
-                  className={`${
-                    tabSistem === "peserta" ? "flex" : "hidden lg:flex"
-                  } lg:col-span-5 flex-col items-center gap-3`}
+            {/* CONTAINER 3 KARTU BERTUMPUK STICKY (HP & DESKTOP) */}
+            <div ref={stackRef} className="relative space-y-8 sm:space-y-12 pb-6">
+              {/* ============================================================ *
+               *  KARTU 1 — RUANG BACA TENANG (HP MOCKUP AUTO-CHOREOGRAPHY)    *
+               * ============================================================ */}
+              <div className="sticky top-20 sm:top-24 z-10">
+                <motion.div
+                  style={{ scale: card1Scale }}
+                  className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#0b1120] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.55)] origin-top will-change-transform"
                 >
-                  <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                    <Smartphone className="h-3.5 w-3.5 text-[#2563eb]" />
-                    <span>Layar Peserta · Ahmad Fauzan</span>
-                  </div>
+                  {/* Dim overlay halus saat Kartu 2 & 3 naik menutupi */}
+                  <motion.div
+                    aria-hidden="true"
+                    style={{ opacity: card1Dim }}
+                    className="pointer-events-none absolute inset-0 z-30 bg-black"
+                  />
 
-                  {/* Frame Smartphone */}
-                  <div className="w-full max-w-[335px] rounded-[2.4rem] bg-[#0b1120] p-2.5 shadow-[0_28px_70px_-18px_rgba(15,23,42,0.5)] ring-1 ring-white/15">
-                    <div className="overflow-hidden rounded-[1.85rem] bg-white dark:bg-[#0f172a] text-slate-900 dark:text-white">
-                      {/* Status Bar HP + Dynamic Island */}
-                      <div className="flex items-center justify-between px-5 pt-2.5 pb-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                        <span>20:14</span>
-                        <span className="h-3.5 w-16 rounded-full bg-slate-950" />
-                        <span
-                          className={`flex items-center gap-1 ${
-                            isOffline
-                              ? "text-[#ea580c]"
-                              : "text-emerald-600 dark:text-emerald-400"
-                          }`}
-                        >
-                          {isOffline ? (
-                            <WifiOff className="h-3 w-3" />
-                          ) : (
-                            <Wifi className="h-3 w-3" />
-                          )}
-                          {isOffline ? "Offline" : "5G"}
+                  <div className="relative z-10 grid gap-8 lg:grid-cols-12 items-center">
+                    {/* Kiri: Narasi Ringkas */}
+                    <div className="lg:col-span-5 space-y-4">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-blue-300">
+                        03.01 · Ruang Baca Peserta
+                      </span>
+                      <h3
+                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                        className="text-2xl sm:text-4xl font-normal leading-[1.22] text-white"
+                      >
+                        Nyaman di Genggaman,{" "}
+                        <span className="italic text-blue-200/80">
+                          Aman Tanpa Sinyal.
+                        </span>
+                      </h3>
+                      <p className="text-xs sm:text-sm leading-[1.85] text-slate-300">
+                        Teks Arab-Latin jernih dengan pengatur huruf A-/A+ dan
+                        cadangan jawaban offline otomatis di browser.
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-medium">
+                        <span className="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-emerald-300">
+                          ● Auto-save Offline
+                        </span>
+                        <span className="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-blue-200">
+                          A- / A+ Dinamis
                         </span>
                       </div>
+                    </div>
 
-                      {/* Header Ruang Ujian HP */}
-                      <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 px-4 py-2.5">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#1e3a8a] dark:text-blue-300">
-                          <Clock className="h-3.5 w-3.5" />
-                          {menitStr}:{detikStr}
-                        </div>
-
-                        <div className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 dark:bg-white/10 p-0.5">
-                          {(
-                            [
-                              ["kecil", "A-"],
-                              ["normal", "A"],
-                              ["besar", "A+"],
-                            ] as const
-                          ).map(([k, l]) => (
-                            <button
-                              key={k}
-                              type="button"
-                              onClick={() => setSkalaFont(k)}
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer ${
-                                skalaFont === k
-                                  ? "bg-white text-slate-950 shadow-xs"
-                                  : "text-slate-500 dark:text-slate-300"
+                    {/* Kanan: Mockup HP Auto-Animating */}
+                    <div className="lg:col-span-7 flex justify-center">
+                      <div className="w-full max-w-[330px] rounded-[2.25rem] bg-[#060a14] p-2.5 shadow-2xl ring-1 ring-white/15">
+                        <div className="overflow-hidden rounded-[1.75rem] bg-white dark:bg-[#0f172a] text-slate-900 dark:text-white">
+                          <div className="flex items-center justify-between px-4 pt-2.5 pb-2 text-[10px] font-semibold text-slate-400">
+                            <span>20:14</span>
+                            <span className="h-3.5 w-16 rounded-full bg-slate-950" />
+                            <span
+                              className={`flex items-center gap-1 transition-colors ${
+                                demoStep === 2
+                                  ? "text-orange-500"
+                                  : "text-emerald-600 dark:text-emerald-400"
                               }`}
                             >
-                              {l}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Banner Dinamis: Peringatan Pelanggaran atau Offline */}
-                      <AnimatePresence>
-                        {pelanggaran > 0 && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="overflow-hidden bg-orange-500/15 border-b border-orange-500/30 px-4 py-2 text-[11px] font-medium text-[#ea580c] dark:text-orange-300 flex items-center justify-between gap-2"
-                          >
-                            <span className="flex items-center gap-1.5">
-                              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                              Pindah tab tercatat ({pelanggaran}/3)
+                              <Wifi className="h-3 w-3" />
+                              {demoStep === 2 ? "Offline" : "Online"}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => setTabSistem("pengajar")}
-                              className="lg:hidden underline font-semibold shrink-0 cursor-pointer"
-                            >
-                              Cek Monitor →
-                            </button>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                          </div>
 
-                      <AnimatePresence>
-                        {isOffline && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="overflow-hidden bg-slate-900 dark:bg-orange-950/60 px-4 py-2 text-[11px] text-orange-200 flex items-center gap-1.5"
-                          >
-                            <WifiOff className="h-3.5 w-3.5 shrink-0 text-orange-400" />
-                            <span>Sinyal putus · Jawaban aman di cache lokal</span>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      {/* Konten Soal di Layar HP */}
-                      <div className="p-4 space-y-3.5">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-mono text-slate-400">
-                            TERJAWAB {String(soalTerjawab).padStart(2, "0")} / 10
-                          </span>
-                          <span
-                            className={`font-medium ${
-                              isOffline
-                                ? "text-[#ea580c]"
-                                : "text-emerald-600 dark:text-emerald-400"
-                            }`}
-                          >
-                            {sinkronBaru
-                              ? "✓ Tersinkron ke server"
-                              : tersimpan
-                              ? isOffline
-                                ? "✓ Disimpan offline"
-                                : "✓ Tersimpan barusan"
-                              : isOffline
-                              ? "● Cache offline"
-                              : "● Auto-save"}
-                          </span>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <p
-                            dir="rtl"
-                            className={`font-serif text-slate-900 dark:text-white leading-loose ${
-                              skalaFont === "kecil"
-                                ? "text-base"
-                                : skalaFont === "besar"
-                                ? "text-2xl"
-                                : "text-xl"
-                            }`}
-                          >
-                            قَيِّدُوا الْعِلْمَ بِالْكِتَابِ
-                          </p>
-                          <p
-                            className={`font-medium leading-relaxed text-slate-700 dark:text-slate-200 ${
-                              skalaFont === "kecil"
-                                ? "text-xs"
-                                : skalaFont === "besar"
-                                ? "text-[15px]"
-                                : "text-[13px]"
-                            }`}
-                          >
-                            Langkah terbaik agar faidah kajian tidak mudah
-                            menguap adalah...
-                          </p>
-                        </div>
-
-                        <div className="space-y-2">
-                          {OPSI_DEMO.map((o) => {
-                            const aktif = opsiAktif === o.label;
-                            return (
-                              <button
-                                key={o.label}
-                                type="button"
-                                onClick={() => pilihOpsi(o.label)}
-                                className={`w-full text-left flex items-center gap-2.5 rounded-xl p-2.5 border transition-all cursor-pointer ${
-                                  aktif
-                                    ? "border-[#2563eb] bg-blue-50/80 dark:bg-blue-500/15"
-                                    : "border-slate-200/80 dark:border-white/10 hover:border-slate-300"
+                          <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 px-4 py-2">
+                            <span className="flex items-center gap-1 font-mono text-[11px] font-semibold text-[#1e3a8a] dark:text-blue-300">
+                              <Clock className="h-3 w-3" />
+                              {menitStr}:{detikStr}
+                            </span>
+                            <div className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 dark:bg-white/10 p-0.5 text-[10px] font-semibold">
+                              <span className="px-1.5 py-0.5 text-slate-400">A-</span>
+                              <span
+                                className={`rounded-full px-1.5 py-0.5 transition-all ${
+                                  skalaFontAuto === "normal"
+                                    ? "bg-white text-slate-950 shadow-xs"
+                                    : "text-slate-400"
                                 }`}
                               >
-                                <span
-                                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
-                                    aktif
-                                      ? "bg-[#2563eb] text-white"
-                                      : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
-                                  }`}
-                                >
-                                  {aktif ? <Check className="h-3 w-3" /> : o.label}
-                                </span>
-                                <span className="text-xs leading-snug text-slate-700 dark:text-slate-200">
-                                  {o.teks}
-                                </span>
-                              </button>
-                            );
-                          })}
+                                A
+                              </span>
+                              <span
+                                className={`rounded-full px-1.5 py-0.5 transition-all ${
+                                  skalaFontAuto === "besar"
+                                    ? "bg-[#2563eb] text-white shadow-xs"
+                                    : "text-slate-400"
+                                }`}
+                              >
+                                A+
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="p-3.5 space-y-3">
+                            <div className="flex items-center justify-between text-[10px]">
+                              <span className="font-mono text-slate-400">
+                                SOAL 04 / 20
+                              </span>
+                              <motion.span
+                                key={demoStep}
+                                initial={{ opacity: 0, y: 4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className={`font-semibold ${
+                                  demoStep === 2
+                                    ? "text-orange-600 dark:text-orange-400"
+                                    : "text-emerald-600 dark:text-emerald-400"
+                                }`}
+                              >
+                                {demoStep === 2
+                                  ? "✓ Cadangan Offline Aman"
+                                  : demoStep === 1
+                                  ? "✓ Teks Diperbesar (A+)"
+                                  : "✓ Tersimpan Otomatis"}
+                              </motion.span>
+                            </div>
+
+                            <div className="space-y-1">
+                              <p
+                                dir="rtl"
+                                className={`font-serif text-slate-900 dark:text-white leading-relaxed transition-all duration-500 ${
+                                  skalaFontAuto === "besar"
+                                    ? "text-2xl"
+                                    : "text-lg"
+                                }`}
+                              >
+                                قَيِّدُوا الْعِلْمَ بِالْكِتَابِ
+                              </p>
+                              <p
+                                className={`font-medium leading-snug text-slate-700 dark:text-slate-200 transition-all duration-500 ${
+                                  skalaFontAuto === "besar"
+                                    ? "text-[13px]"
+                                    : "text-xs"
+                                }`}
+                              >
+                                Langkah terbaik agar faidah kajian tidak menguap...
+                              </p>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              {OPSI_DEMO.slice(0, 2).map((o) => {
+                                const aktif = opsiAktifAuto === o.label;
+                                return (
+                                  <div
+                                    key={o.label}
+                                    className={`flex items-center gap-2 rounded-xl p-2.5 border transition-all ${
+                                      aktif
+                                        ? "border-[#2563eb] bg-blue-50/80 dark:bg-blue-500/15"
+                                        : "border-slate-200/80 dark:border-white/10"
+                                    }`}
+                                  >
+                                    <span
+                                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+                                        aktif
+                                          ? "bg-[#2563eb] text-white"
+                                          : "bg-slate-100 dark:bg-white/10 text-slate-500"
+                                      }`}
+                                    >
+                                      {aktif ? <Check className="h-3 w-3" /> : o.label}
+                                    </span>
+                                    <span className="text-[11px] leading-snug text-slate-700 dark:text-slate-200 line-clamp-1">
+                                      {o.teks}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                </motion.div>
+              </div>
 
-                {/* === KANAN: MONITOR PROCTOR PENGAJAR (TERHUBUNG REAL-TIME) === */}
-                <div
-                  className={`${
-                    tabSistem === "pengajar" ? "flex" : "hidden lg:flex"
-                  } lg:col-span-7 flex-col gap-3`}
+              {/* ============================================================ *
+               *  KARTU 2 — ACAK SOAL ANTI-CONTEK (AUTO-SHUFFLE SPRING LOOP)   *
+               * ============================================================ */}
+              <div className="sticky top-24 sm:top-28 z-20">
+                <motion.div
+                  style={{ scale: card2Scale }}
+                  className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0c1222] via-[#111c36] to-[#080d1a] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.65)] origin-top will-change-transform"
                 >
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                    <span className="flex items-center gap-2">
-                      <Monitor className="h-3.5 w-3.5 text-[#ea580c]" />
-                      <span>Monitor Pengajar · Sinkron Live</span>
-                    </span>
-                    <span className="hidden sm:inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
-                      Terhubung
-                    </span>
-                  </div>
+                  <motion.div
+                    aria-hidden="true"
+                    style={{ opacity: card2Dim }}
+                    className="pointer-events-none absolute inset-0 z-30 bg-black"
+                  />
 
-                  <div className="rounded-2xl bg-[#0c1222] p-2 sm:p-2.5 shadow-[0_28px_70px_-18px_rgba(15,23,42,0.5)] ring-1 ring-white/15">
-                    <div className="overflow-hidden rounded-xl bg-[#0f172a] border border-white/10 text-white">
-                      {/* Top Bar Monitor dengan Tombol Interaktif Sungguhan */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0b1120] px-4 py-3 text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span className="font-mono text-[11px] text-slate-300">
-                            Live Proctor · 42 Aktif
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={resetSesiDemo}
-                            className="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1 text-[11px] text-slate-100 transition-colors cursor-pointer"
-                          >
-                            <RotateCcw className="h-3 w-3" />
-                            Reset Sesi
-                          </button>
-                          <button
-                            type="button"
-                            onClick={eksporDemo}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors cursor-pointer"
-                          >
-                            <FileSpreadsheet className="h-3 w-3" />
-                            {eksporSukses ? "✓ Siap (.xlsx)" : ".xlsx"}
-                          </button>
-                        </div>
+                  <div className="relative z-10 grid gap-8 lg:grid-cols-12 items-center">
+                    {/* Kiri: Narasi Ringkas */}
+                    <div className="lg:col-span-5 space-y-4">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-300">
+                        03.02 · Acak Soal &amp; Opsi
+                      </span>
+                      <h3
+                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                        className="text-2xl sm:text-4xl font-normal leading-[1.22] text-white"
+                      >
+                        Setiap Peserta Dapat{" "}
+                        <span className="italic text-emerald-200/80">
+                          Urutan Berbeda.
+                        </span>
+                      </h3>
+                      <p className="text-xs sm:text-sm leading-[1.85] text-slate-300">
+                        Nomor soal dan pilihan jawaban otomatis teracak unik per
+                        peserta untuk menjaga kemurnian evaluasi.
+                      </p>
+                      <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-1.5 text-[11px] font-mono text-emerald-300">
+                        <Shuffle className="h-3.5 w-3.5" />
+                        <span>Peserta #{14 + demoStep} · Urutan Unik</span>
                       </div>
+                    </div>
 
-                      <div className="p-4 sm:p-5 space-y-4">
-                        {/* Grid Peserta Live — Kartu #1 (Ahmad Fauzan) Bereaksi Real-Time! */}
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                          {PESERTA_PROCTOR.map((p, idx) => {
-                            const adalahDemo = idx === 0;
-                            const statusAktual = adalahDemo
-                              ? pelanggaran > 0
-                                ? "peringatan"
-                                : isOffline
-                                ? "offline"
-                                : "fokus"
-                              : p.status;
-                            const progresAktual = adalahDemo
-                              ? `${String(soalTerjawab).padStart(2, "0")}/10`
-                              : p.progres;
+                    {/* Kanan: Kartu-Kartu Soal yang Otomatis Mengacak Posisi (Framer Layout Spring!) */}
+                    <div className="lg:col-span-7">
+                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-2.5">
+                        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pb-1">
+                          <span>SIMULASI PENGACAKAN LIVE</span>
+                          <span className="text-emerald-300">● Acak Otomatis</span>
+                        </div>
 
-                            return (
-                              <div
-                                key={p.nama}
-                                className={`rounded-xl border p-2.5 sm:p-3 space-y-1.5 transition-all duration-300 ${
-                                  adalahDemo
-                                    ? statusAktual === "peringatan"
-                                      ? "bg-orange-500/15 border-orange-500/60 ring-1 ring-orange-400/40"
-                                      : statusAktual === "offline"
-                                      ? "bg-slate-800/80 border-orange-400/40"
-                                      : "bg-blue-500/10 border-blue-400/50 ring-1 ring-blue-400/30"
-                                    : statusAktual === "peringatan"
-                                    ? "bg-orange-500/10 border-orange-500/35"
-                                    : "bg-white/[0.03] border-white/10"
-                                }`}
-                              >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">
-                                    {p.inisial}
-                                  </span>
-                                  {adalahDemo && (
-                                    <span className="rounded bg-blue-500/20 px-1.5 py-0.5 text-[8.5px] font-mono font-semibold text-blue-300">
-                                      DEMO ANDA
-                                    </span>
-                                  )}
-                                  <span
-                                    className={`h-2 w-2 rounded-full ${
-                                      statusAktual === "peringatan"
-                                        ? "bg-[#ea580c] animate-ping"
-                                        : statusAktual === "offline"
-                                        ? "bg-orange-400"
-                                        : statusAktual === "selesai"
-                                        ? "bg-blue-400"
-                                        : "bg-emerald-400"
-                                    }`}
-                                  />
-                                </div>
-                                <div>
-                                  <p className="text-[11px] sm:text-xs font-semibold truncate">
-                                    {p.nama}
+                        <div className="grid gap-2.5">
+                          {soalAcakAktif.map((item, idx) => (
+                            <motion.div
+                              key={item.id}
+                              layout
+                              transition={{
+                                type: "spring",
+                                stiffness: 240,
+                                damping: 24,
+                              }}
+                              className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0f172a]/90 px-4 py-3 shadow-md"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2563eb]/20 border border-blue-400/30 font-mono text-[11px] font-bold text-blue-300">
+                                  #{idx + 1}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs sm:text-sm font-medium text-white">
+                                    {item.judul}
                                   </p>
-                                  <p className="font-mono text-[9.5px] sm:text-[10px] text-slate-400">
-                                    {progresAktual} ·{" "}
-                                    <span
-                                      className={
-                                        statusAktual === "peringatan"
-                                          ? "text-orange-300 font-semibold"
-                                          : statusAktual === "offline"
-                                          ? "text-orange-300"
-                                          : statusAktual === "selesai"
-                                          ? "text-blue-300"
-                                          : "text-emerald-300"
-                                      }
-                                    >
-                                      {adalahDemo && pelanggaran > 0
-                                        ? `${pelanggaran}/3 Tab`
-                                        : statusAktual === "offline"
-                                        ? "Offline"
-                                        : statusAktual === "peringatan"
-                                        ? "1x Tab"
-                                        : statusAktual === "selesai"
-                                        ? "Selesai"
-                                        : "Fokus"}
-                                    </span>
+                                  <p className="font-mono text-[10px] text-slate-400">
+                                    Bank Soal {item.kode}
                                   </p>
                                 </div>
                               </div>
-                            );
-                          })}
+                              <span className="shrink-0 rounded-full bg-white/[0.07] px-2.5 py-0.5 text-[10px] font-medium text-slate-300">
+                                {item.tag}
+                              </span>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+
+              {/* ============================================================ *
+               *  KARTU 3 — PENGAWASAN SENYAP (LIVE PROCTOR AUTO-CHOREOGRAPHY) *
+               * ============================================================ */}
+              <div className="sticky top-28 sm:top-32 z-30">
+                <div className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#1a132b] to-[#090d16] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.75)]">
+                  <div className="relative z-10 grid gap-8 lg:grid-cols-12 items-center">
+                    {/* Kiri: Narasi Ringkas */}
+                    <div className="lg:col-span-5 space-y-4">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-orange-300">
+                        03.03 · Pengawasan Senyap
+                      </span>
+                      <h3
+                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                        className="text-2xl sm:text-4xl font-normal leading-[1.22] text-white"
+                      >
+                        Audit Otomatis &amp;{" "}
+                        <span className="italic text-orange-200/85">
+                          Kendali 1 Klik.
+                        </span>
+                      </h3>
+                      <p className="text-xs sm:text-sm leading-[1.85] text-slate-300">
+                        Perpindahan tab tercatat berstempel waktu tanpa
+                        mengganggu peserta lain, lengkap dengan Reset sesi dan
+                        ekspor Excel (.xlsx).
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-medium">
+                        <span className="rounded-full bg-orange-500/15 border border-orange-500/30 px-3 py-1 text-orange-300">
+                          Deteksi Pindah Tab
+                        </span>
+                        <span className="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-slate-200">
+                          Ekspor .xlsx
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Kanan: Live Proctor Monitor Auto-Animating */}
+                    <div className="lg:col-span-7">
+                      <div className="overflow-hidden rounded-2xl bg-[#0b1120] border border-white/10 shadow-2xl">
+                        {/* Top Bar */}
+                        <div className="flex items-center justify-between border-b border-white/10 bg-[#070b14] px-4 py-2.5 text-[11px]">
+                          <div className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="font-mono text-slate-300">
+                              Live Proctor · 42 Aktif
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-all ${
+                                proctorResetAktif
+                                  ? "bg-[#2563eb] text-white ring-2 ring-blue-400/50"
+                                  : "bg-white/10 text-slate-300"
+                              }`}
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              Reset
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600/90 px-2 py-1 text-[10px] font-semibold text-white">
+                              <FileSpreadsheet className="h-3 w-3" />
+                              .xlsx
+                            </span>
+                          </div>
                         </div>
 
-                        {/* Live Audit Log Feed (Masuk Otomatis Saat Tombol Skenario Diklik) */}
-                        <div className="space-y-1.5">
-                          <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-400">
-                            Audit Log Real-Time
-                          </p>
-                          <div className="space-y-1.5">
-                            <AnimatePresence initial={false}>
-                              {logAudit.slice(0, 3).map((item) => (
-                                <motion.div
-                                  key={item.id}
-                                  initial={{ opacity: 0, y: -8 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  exit={{ opacity: 0 }}
-                                  transition={{ duration: 0.22 }}
-                                  className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-[11px] ${
-                                    item.tipe === "peringatan"
-                                      ? "bg-orange-500/15 border-orange-500/35 text-orange-200"
-                                      : item.tipe === "sukses"
-                                      ? "bg-emerald-500/12 border-emerald-500/30 text-emerald-200"
-                                      : "bg-white/[0.04] border-white/10 text-slate-300"
+                        <div className="p-4 space-y-3.5">
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            {PESERTA_PROCTOR.map((p) => {
+                              const kenaPeringatan =
+                                p.status === "peringatan" && proctorAlertAktif;
+                              return (
+                                <div
+                                  key={p.nama}
+                                  className={`rounded-xl border p-2.5 space-y-1.5 transition-all duration-500 ${
+                                    kenaPeringatan
+                                      ? "bg-orange-500/15 border-orange-500/50 shadow-[0_0_20px_rgba(234,88,12,0.2)]"
+                                      : "bg-white/[0.03] border-white/10"
                                   }`}
                                 >
-                                  <span className="truncate">{item.pesan}</span>
-                                  <span className="font-mono text-[10px] opacity-75 shrink-0">
-                                    {item.waktu} WIB
-                                  </span>
-                                </motion.div>
-                              ))}
-                            </AnimatePresence>
+                                  <div className="flex items-center justify-between">
+                                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">
+                                      {p.inisial}
+                                    </span>
+                                    <span
+                                      className={`h-2 w-2 rounded-full ${
+                                        kenaPeringatan
+                                          ? "bg-[#ea580c] animate-ping"
+                                          : p.status === "selesai"
+                                          ? "bg-blue-400"
+                                          : "bg-emerald-400"
+                                      }`}
+                                    />
+                                  </div>
+                                  <div>
+                                    <p className="text-[11px] font-semibold truncate">
+                                      {p.nama}
+                                    </p>
+                                    <p className="font-mono text-[9.5px] text-slate-400">
+                                      {p.progres} ·{" "}
+                                      <span
+                                        className={
+                                          kenaPeringatan
+                                            ? "text-orange-300 font-semibold"
+                                            : p.status === "selesai"
+                                            ? "text-blue-300"
+                                            : "text-emerald-300"
+                                        }
+                                      >
+                                        {kenaPeringatan
+                                          ? "1x Tab"
+                                          : p.status === "selesai"
+                                          ? "Selesai"
+                                          : "Fokus"}
+                                      </span>
+                                    </p>
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
+
+                          {/* Live Audit Status Banner (Auto-Transition) */}
+                          <AnimatePresence mode="wait">
+                            <motion.div
+                              key={demoStep}
+                              initial={{ opacity: 0, y: 6 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -6 }}
+                              transition={{ duration: 0.25 }}
+                              className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-[11px] ${
+                                proctorAlertAktif
+                                  ? "bg-orange-500/15 border-orange-500/40 text-orange-200"
+                                  : proctorResetAktif
+                                  ? "bg-blue-500/15 border-blue-500/40 text-blue-200"
+                                  : "bg-emerald-500/10 border-emerald-500/30 text-emerald-200"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                {proctorAlertAktif ? (
+                                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                                ) : (
+                                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                                )}
+                                <span className="truncate">
+                                  {proctorAlertAktif
+                                    ? "Rizki Pratama berpindah tab (1/3 batas)"
+                                    : proctorResetAktif
+                                    ? "Sesi Rizki Pratama di-reset 1 klik oleh pengajar"
+                                    : "Seluruh 42 peserta dalam sesi bersih & fokus"}
+                                </span>
+                              </div>
+                              <span className="font-mono text-[10px] shrink-0 opacity-80">
+                                20:14 WIB
+                              </span>
+                            </motion.div>
+                          </AnimatePresence>
                         </div>
                       </div>
                     </div>
