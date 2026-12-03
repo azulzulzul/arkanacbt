@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Plus,
   Search,
@@ -119,6 +120,24 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
   useEffect(() => {
     muatData();
   }, [muatData]);
+
+  // Kunci scroll latar & dukung tombol Escape saat modal editor terbuka
+  useEffect(() => {
+    if (!editorTerbuka) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const tanganiKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setEditorTerbuka(false);
+        setSoalDiedit(null);
+      }
+    };
+    window.addEventListener("keydown", tanganiKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", tanganiKey);
+    };
+  }, [editorTerbuka]);
 
   const bukaTambahSoal = () => {
     setSoalDiedit(null);
@@ -356,72 +375,115 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
         </div>
       )}
 
-      {/* Panel Editor Soal */}
-      {editorTerbuka && (
-        <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-2 border-blue-500 shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              {soalDiedit ? "Edit Soal" : "Tambah Soal Baru"}
-            </h2>
-            <button
-              type="button"
+      {/* Modal / Bottom-Sheet Editor Soal (Ramah Mobile & Menjaga Posisi Scroll) */}
+      <AnimatePresence>
+        {editorTerbuka && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6">
+            {/* Backdrop Gelap & Blur */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => {
                 setEditorTerbuka(false);
                 setSoalDiedit(null);
               }}
-              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors"
+              aria-hidden="true"
+              className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+            />
+
+            {/* Kontainer Sheet (Mobile 94dvh) / Modal Lebar (Desktop max-w-4xl) */}
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={soalDiedit ? "Edit Soal" : "Tambah Soal Baru"}
+              initial={{ opacity: 0, y: 40, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 40, scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+              className="relative z-10 flex h-[94dvh] sm:h-auto sm:max-h-[90dvh] w-full sm:max-w-4xl flex-col overflow-hidden rounded-t-[1.75rem] sm:rounded-3xl bg-white dark:bg-[#0b1120] border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl"
             >
-              <X className="h-4 w-4" />
-              <span>Tutup Editor</span>
-            </button>
+              {/* Handle Indicator Khusus Mobile */}
+              <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+                <span className="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
+              </div>
+
+              {/* Sticky Header Modal */}
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 shrink-0 bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-md">
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+                    {soalDiedit ? "Edit Soal" : "Tambah Soal Baru"}
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {infoUjian?.judul || "Bank Soal Ujian"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditorTerbuka(false);
+                    setSoalDiedit(null);
+                  }}
+                  aria-label="Tutup Editor"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="h-4 w-4" />
+                  <span className="hidden sm:inline">Tutup</span>
+                </button>
+              </div>
+
+              {/* Body Scrollable Mandiri */}
+              <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5 pb-10 space-y-5">
+                {/* Metadata Kategori & Status Soal */}
+                <div className="grid gap-3.5 sm:gap-4 sm:grid-cols-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-3.5 sm:p-4">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
+                      Kategori Soal (Opsional)
+                    </label>
+                    <input
+                      type="text"
+                      list="daftar-kategori-soal"
+                      value={kategoriInput}
+                      onChange={(e) => setKategoriInput(e.target.value)}
+                      placeholder="Contoh: Nahwu, Fiqih, Kosakata..."
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    />
+                    <datalist id="daftar-kategori-soal">
+                      {daftarKategori.map((kat) => (
+                        <option key={kat} value={kat} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
+                      Status Soal
+                    </label>
+                    <select
+                      value={statusInput}
+                      onChange={(e) => setStatusInput(e.target.value as StatusSoal)}
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    >
+                      <option value="aktif">Aktif (Masuk ke ujian)</option>
+                      <option value="draf">Draf (Disimpan sementara)</option>
+                      <option value="arsip">Arsip (Disembunyikan)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <EditorSoal
+                  key={soalDiedit ? soalDiedit.id : `baru-${ujianId}`}
+                  dataSoalAwal={soalDiedit ? soalKeDataSoal(soalDiedit) : undefined}
+                  kunciDraft={`arkana_draft_soal_${ujianId}_${soalDiedit?.id || "baru"}`}
+                  onSimpan={tanganiSimpanDariEditor}
+                  onDuplikat={tanganiDuplikatDariEditor}
+                />
+              </div>
+            </motion.div>
           </div>
-
-          {/* Metadata Kategori & Status Soal */}
-          <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 p-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Kategori Soal (Opsional)
-              </label>
-              <input
-                type="text"
-                list="daftar-kategori-soal"
-                value={kategoriInput}
-                onChange={(e) => setKategoriInput(e.target.value)}
-                placeholder="Contoh: Nahwu, Fiqih, Kosakata..."
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-              />
-              <datalist id="daftar-kategori-soal">
-                {daftarKategori.map((kat) => (
-                  <option key={kat} value={kat} />
-                ))}
-              </datalist>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Status Soal
-              </label>
-              <select
-                value={statusInput}
-                onChange={(e) => setStatusInput(e.target.value as StatusSoal)}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-              >
-                <option value="aktif">Aktif (Masuk ke ujian)</option>
-                <option value="draf">Draf (Disimpan sementara)</option>
-                <option value="arsip">Arsip (Disembunyikan)</option>
-              </select>
-            </div>
-          </div>
-
-          <EditorSoal
-            key={soalDiedit ? soalDiedit.id : `baru-${ujianId}`}
-            dataSoalAwal={soalDiedit ? soalKeDataSoal(soalDiedit) : undefined}
-            kunciDraft={`arkana_draft_soal_${ujianId}_${soalDiedit?.id || "baru"}`}
-            onSimpan={tanganiSimpanDariEditor}
-            onDuplikat={tanganiDuplikatDariEditor}
-          />
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Bar Pencarian & Filter */}
       <div className="glass-card shadow-kartu-bawah rounded-2xl p-4">
@@ -643,6 +705,19 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
           </div>
         </div>
       )}
+      {/* Floating Action Button Tambah Soal (Kanan Bawah — Siap Klik Kapan Saja) */}
+      {!editorTerbuka && !modalImporTerbuka && !soalAkanDihapus && (
+        <button
+          type="button"
+          onClick={bukaTambahSoal}
+          aria-label="Tulis Soal Baru"
+          className="fixed right-4 bottom-20 lg:right-8 lg:bottom-8 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-4 text-xs sm:text-sm font-bold text-white shadow-[0_14px_34px_-6px_rgba(37,99,235,0.6)] ring-2 ring-white/85 dark:ring-slate-900/90 transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+        >
+          <Plus className="h-4 w-4 stroke-[2.5]" />
+          <span>Tulis Soal</span>
+        </button>
+      )}
+
       {/* Modal Impor Excel / CSV */}
       <ModalImporSoal
         ujianId={ujianId}
