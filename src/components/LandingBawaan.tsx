@@ -61,23 +61,24 @@ function KataReveal({
   );
 }
 
-function NarasiJipingReveal({ teks }: { teks: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 0.88", "end 0.45"],
-  });
+function NarasiJipingReveal({
+  teks,
+  progres,
+}: {
+  teks: string;
+  progres: MotionValue<number>;
+}) {
   const daftarKata = teks.split(" ");
 
   return (
     <p
-      ref={ref}
       style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-      className="flex flex-wrap text-2xl sm:text-4xl lg:text-[2.75rem] leading-[1.45] tracking-[0.005em]"
+      className="flex flex-wrap text-xl sm:text-3xl lg:text-[2.55rem] leading-[1.45] tracking-[0.005em]"
     >
       {daftarKata.map((kata, i) => {
-        const mulai = i / daftarKata.length;
-        const akhir = mulai + 1 / daftarKata.length;
+        // Seluruh kata selesai terungkap pada 72% progres sticky agar user sempat membaca sebelum turun
+        const mulai = 0.04 + (i / daftarKata.length) * 0.66;
+        const akhir = mulai + 0.66 / daftarKata.length;
         const bersih = kata.toLowerCase().replace(/[^a-z']/g, "");
         const aksen =
           bersih === "'jiping'" ||
@@ -88,7 +89,7 @@ function NarasiJipingReveal({ teks }: { teks: string }) {
           <KataReveal
             key={`${kata}-${i}`}
             kata={kata}
-            progres={scrollYProgress}
+            progres={progres}
             rentang={[mulai, akhir]}
             aksen={aksen}
           />
@@ -178,7 +179,6 @@ const OPSI_DEMO = [
  * ========================================================================== */
 export default function LandingBawaan({
   pengaturan,
-  ujianPublik,
   sudahLogin,
 }: Props) {
   const tujuanUtama = sudahLogin ? "/ujian" : "/login";
@@ -206,21 +206,38 @@ export default function LandingBawaan({
     offset: ["start start", "end start"],
   });
   const heroScale = useSpring(
-    useTransform(progresCurtain, [0, 0.55], [1, 1.08]),
+    useTransform(progresCurtain, [0, 0.55], [1, 0.92]),
     { stiffness: 90, damping: 24 }
   );
-  const heroTextY = useTransform(progresCurtain, [0, 0.55], ["0%", "22%"]);
-  const heroTextOpacity = useTransform(progresCurtain, [0, 0.42], [1, 0]);
+  const heroTextY = useTransform(progresCurtain, [0, 0.55], ["0%", "18%"]);
+  const heroTextOpacity = useTransform(progresCurtain, [0, 0.45], [1, 0.15]);
 
-  // 2. FULL-BLEED PARALLAX SECTION 02 (Jebakan Jiping)
+  // 2. PINNED SCROLL TEXT REVEAL SECTION 02 (Sticky 100dvh sampai semua teks terungkap, baru turun)
   const jipingRef = useRef<HTMLElement>(null);
   const { scrollYProgress: progresJiping } = useScroll({
     target: jipingRef,
-    offset: ["start end", "end start"],
+    offset: ["start start", "end end"],
   });
-  const jipingBgY = useTransform(progresJiping, [0, 1], ["-18%", "18%"]);
+  const jipingBgY = useTransform(progresJiping, [0, 1], ["-12%", "12%"]);
+  const jipingSubOpacity = useTransform(progresJiping, [0.68, 0.85], [0, 1]);
+  const jipingSubY = useTransform(progresJiping, [0.68, 0.85], [22, 0]);
+  const jipingHintOpacity = useTransform(progresJiping, [0, 0.72, 0.86], [0.85, 0.85, 0]);
 
-  // 3. FULL-BLEED CINEMATIC PARALLAX OUTRO (Epilog)
+  // 3. PINNED SPLIT-STORY SECTION 03 (Kanan sticky, otomatis ganti Peserta ↔ Pengajar saat scroll)
+  const splitStoryRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: progresSplit } = useScroll({
+    target: splitStoryRef,
+    offset: ["start center", "end center"],
+  });
+  useMotionValueEvent(progresSplit, "change", (v) => {
+    if (v > 0.5 && tabSistem !== "pengajar") {
+      setTabSistem("pengajar");
+    } else if (v <= 0.5 && tabSistem !== "peserta") {
+      setTabSistem("peserta");
+    }
+  });
+
+  // 4. FULL-BLEED CINEMATIC PARALLAX OUTRO (Epilog)
   const epilogRef = useRef<HTMLElement>(null);
   const { scrollYProgress: progresEpilog } = useScroll({
     target: epilogRef,
@@ -595,101 +612,119 @@ export default function LandingBawaan({
         </div>
 
         {/* ================================================================== *
-         *  BAGIAN 02 — FULL-BLEED 100VW PARALLAX: JEBAKAN "JIPING"            *
-         *  (GAMBAR 3D KACA JADI LATAR PENUH SELAYAR + SHEET GLASS FROSTED)    *
+         *  BAGIAN 02 — PINNED SCROLL TEXT REVEAL: JEBAKAN "JIPING"            *
+         *  (Layar sticky 100dvh hingga semua kata terungkap, baru lanjut)     *
          * ================================================================== */}
         <section
           id="jebakan-jiping"
           ref={jipingRef}
-          className="relative z-20 min-h-[95dvh] w-full overflow-hidden flex items-center py-24 sm:py-36 bg-[#070b14]"
+          className="relative z-20 h-[250dvh] w-full bg-[#070b14]"
         >
-          {/* Gambar Latar Penuh 100vw dengan Real Scroll Parallax */}
-          <motion.div
-            aria-hidden="true"
-            style={{ y: jipingBgY }}
-            className="pointer-events-none absolute -inset-y-28 inset-x-0 will-change-transform"
-          >
-            <Image
-              src="/landing/story-jiping.jpg"
-              alt=""
-              fill
-              loading="lazy"
-              sizes="100vw"
-              className="object-cover object-center opacity-80"
+          <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex items-center py-16 sm:py-20">
+            {/* Gambar Latar Penuh 100vw dengan Real Scroll Parallax */}
+            <motion.div
+              aria-hidden="true"
+              style={{ y: jipingBgY }}
+              className="pointer-events-none absolute -inset-y-24 inset-x-0 will-change-transform"
+            >
+              <Image
+                src="/landing/story-jiping.jpg"
+                alt=""
+                fill
+                loading="lazy"
+                sizes="100vw"
+                className="object-cover object-center opacity-80"
+              />
+            </motion.div>
+
+            {/* Scrim Gelap Halus agar Teks & Frosted Glass Terbaca Nyaman */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b14]/92 via-[#070b14]/68 to-[#070b14]/45"
             />
-          </motion.div>
 
-          {/* Scrim Gelap Halus agar Teks & Frosted Glass Terbaca Nyaman */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b14]/90 via-[#070b14]/65 to-[#070b14]/45"
-          />
-
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-10 space-y-16">
-            {/* Panel Kaca Transparan Besar Memuat Narasi Scroll Reveal */}
-            <div className="max-w-4xl rounded-[2rem] backdrop-blur-2xl bg-slate-950/40 border border-white/15 p-8 sm:p-14 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_30px_80px_rgba(0,0,0,0.5)] space-y-8">
-              <span className="inline-block text-xs font-semibold uppercase tracking-[0.26em] text-orange-300">
-                02 — Mengapa Ini Dibutuhkan
-              </span>
-
-              <NarasiJipingReveal teks="Hadir di majelis, duduk menyimak, lalu pulang tanpa sebaris catatan. Kebiasaan 'jiping' — ngaji kuping — membuat faidah ilmu yang disampaikan ustadz perlahan menguap sebelum sempat diamalkan." />
-
-              <p className="max-w-2xl text-sm sm:text-base leading-[1.9] text-slate-300">
-                Evaluasi online bukan untuk menghakimi, melainkan menjaga amanah
-                ilmu. Saat peserta tahu akan ada ulangan ringkas setelah kajian,
-                semangat mencatat dan bermuroja&apos;ah tumbuh dengan sendirinya.
-              </p>
-            </div>
-
-            {/* 3 Poin Editorial Berbingkai Garis Halus (Tanpa Kotak Ikon Ramai) */}
-            <div className="grid gap-6 sm:grid-cols-3">
-              {[
-                {
-                  no: "01",
-                  judul: "Tanpa catatan, muroja'ah terputus",
-                  desc: "Materi pekan lalu cepat kabur sebelum pertemuan berikutnya dimulai.",
-                },
-                {
-                  no: "02",
-                  judul: "Merasa paham saat mendengar",
-                  desc: "Tampak mengangguk di majelis, namun ragu ketika diuji dengan studi kasus.",
-                },
-                {
-                  no: "03",
-                  judul: "Pengajar tanpa peta pemahaman",
-                  desc: "Sulit mengetahui bagian mana yang sudah mengakar dan mana yang masih keliru.",
-                },
-              ].map((item) => (
-                <div
-                  key={item.no}
-                  className="rounded-2xl backdrop-blur-xl bg-white/[0.07] border border-white/15 p-6 sm:p-7 space-y-3 text-white"
-                >
-                  <span className="font-mono text-xs tracking-widest text-blue-300">
-                    {item.no}
+            <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-10 space-y-6 sm:space-y-10">
+              {/* Panel Kaca Transparan Besar Memuat Narasi Scroll Reveal */}
+              <div className="max-w-4xl rounded-[2rem] backdrop-blur-2xl bg-slate-950/45 border border-white/15 p-6 sm:p-12 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_30px_80px_rgba(0,0,0,0.5)] space-y-5 sm:space-y-7">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-block text-xs font-semibold uppercase tracking-[0.26em] text-orange-300">
+                    02 — Mengapa Ini Dibutuhkan
                   </span>
-                  <h3
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                    className="text-xl font-normal leading-snug text-white"
+                  <motion.span
+                    style={{ opacity: jipingHintOpacity }}
+                    className="text-[11px] font-medium text-slate-300"
                   >
-                    {item.judul}
-                  </h3>
-                  <p className="text-xs sm:text-sm leading-[1.8] text-slate-300">
-                    {item.desc}
-                  </p>
+                    Terus scroll untuk membaca ↓
+                  </motion.span>
                 </div>
-              ))}
+
+                <NarasiJipingReveal
+                  progres={progresJiping}
+                  teks="Hadir di majelis, duduk menyimak, lalu pulang tanpa sebaris catatan. Kebiasaan 'jiping' — ngaji kuping — membuat faidah ilmu yang disampaikan ustadz perlahan menguap sebelum sempat diamalkan."
+                />
+
+                {/* Garis Progres Tipis */}
+                <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+                  <motion.div
+                    style={{ scaleX: progresJiping, transformOrigin: "0% 50%" }}
+                    className="h-full w-full bg-gradient-to-r from-orange-400 via-blue-400 to-emerald-400"
+                  />
+                </div>
+              </div>
+
+              {/* 3 Poin Editorial Muncul Setelah Semua Teks Terungkap */}
+              <motion.div
+                style={{ opacity: jipingSubOpacity, y: jipingSubY }}
+                className="grid gap-3.5 sm:gap-6 sm:grid-cols-3"
+              >
+                {[
+                  {
+                    no: "01",
+                    judul: "Tanpa catatan, muroja'ah terputus",
+                    desc: "Materi pekan lalu cepat kabur sebelum pertemuan berikutnya dimulai.",
+                  },
+                  {
+                    no: "02",
+                    judul: "Merasa paham saat mendengar",
+                    desc: "Tampak mengangguk di majelis, namun ragu ketika diuji dengan studi kasus.",
+                  },
+                  {
+                    no: "03",
+                    judul: "Pengajar tanpa peta pemahaman",
+                    desc: "Sulit mengetahui bagian mana yang sudah mengakar dan mana yang masih keliru.",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.no}
+                    className="rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-4 sm:p-6 space-y-1.5 sm:space-y-2.5 text-white"
+                  >
+                    <span className="font-mono text-[11px] tracking-widest text-blue-300">
+                      {item.no}
+                    </span>
+                    <h3
+                      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                      className="text-base sm:text-xl font-normal leading-snug text-white"
+                    >
+                      {item.judul}
+                    </h3>
+                    <p className="text-xs sm:text-sm leading-[1.7] text-slate-300">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </motion.div>
             </div>
           </div>
         </section>
 
         {/* ================================================================== *
-         *  BAGIAN 03 — CARA KERJA: SPLIT EDITORIAL + SANDBOX INTERAKTIF       *
+         *  BAGIAN 03 — PINNED SPLIT-STORY (KANAN DIAM, KIRI BERGULIR)         *
          * ================================================================== */}
         <section
           id="cara-kerja"
           className="relative z-20 bg-[#f6f7f9] dark:bg-[#090e1a] py-24 sm:py-36"
         >
-          <div className="mx-auto max-w-7xl px-5 sm:px-10 space-y-16">
+          <div className="mx-auto max-w-7xl px-5 sm:px-10 space-y-12 sm:space-y-16">
             <div className="grid gap-8 lg:grid-cols-12 items-end">
               <div className="lg:col-span-7 space-y-5">
                 <span className="text-xs font-semibold uppercase tracking-[0.26em] text-[#2563eb] dark:text-blue-400">
@@ -707,6 +742,7 @@ export default function LandingBawaan({
                 </h2>
               </div>
 
+              {/* Pemilih Cepat (Terutama untuk Mobile, di Desktop juga otomatis berganti saat scroll) */}
               <div className="lg:col-span-5 flex lg:justify-end">
                 <div className="inline-flex rounded-full backdrop-blur-xl bg-slate-200/80 dark:bg-white/[0.07] p-1.5 border border-slate-300/60 dark:border-white/10 text-xs sm:text-sm font-medium">
                   <button
@@ -735,85 +771,96 @@ export default function LandingBawaan({
               </div>
             </div>
 
-            <div className="grid gap-10 lg:grid-cols-12 items-center">
-              {/* Kiri: Narasi Bersih & Lapang */}
-              <div className="lg:col-span-5 space-y-8">
-                <AnimatePresence mode="wait">
-                  {tabSistem === "peserta" ? (
-                    <motion.div
-                      key="info-peserta"
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.3 }}
-                      className="space-y-6"
+            <div
+              ref={splitStoryRef}
+              className="grid gap-10 lg:grid-cols-12 lg:items-start"
+            >
+              {/* Kolom Kiri: 2 Babak Narasi Vertikal (Scroll memicu pergantian panel kanan) */}
+              <div className="lg:col-span-5 space-y-6 lg:space-y-12">
+                {/* Babak A: Sisi Peserta */}
+                <div
+                  onClick={() => setTabSistem("peserta")}
+                  className={`cursor-pointer lg:min-h-[58dvh] flex flex-col justify-center rounded-3xl p-6 sm:p-8 border transition-all duration-500 ${
+                    tabSistem === "peserta"
+                      ? "backdrop-blur-2xl bg-white/80 dark:bg-white/[0.06] border-blue-300/80 dark:border-blue-500/40 shadow-lg opacity-100"
+                      : "bg-transparent border-slate-200/60 dark:border-white/10 opacity-45 hover:opacity-80"
+                  }`}
+                >
+                  <div className="space-y-5">
+                    <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#2563eb] dark:text-blue-400">
+                      03.A · Sisi Peserta
+                    </span>
+                    <h3
+                      style={{
+                        fontFamily: "'Playfair Display', Georgia, serif",
+                      }}
+                      className="text-2xl sm:text-3xl font-normal leading-snug text-slate-900 dark:text-white"
                     >
-                      <h3
-                        style={{
-                          fontFamily: "'Playfair Display', Georgia, serif",
-                        }}
-                        className="text-2xl sm:text-3xl font-normal leading-snug text-slate-900 dark:text-white"
-                      >
-                        Ruang Muroja&apos;ah yang Nyaman di Genggaman.
-                      </h3>
-                      <p className="text-sm sm:text-base leading-[1.85] text-slate-600 dark:text-slate-300">
-                        Dirancang untuk ketenangan membaca di HP maupun laptop.
-                        Setiap jawaban tersimpan otomatis dengan cadangan
-                        offline agar koneksi lemah tidak pernah mengganggu fokus.
+                      Ruang Muroja&apos;ah yang Nyaman di Genggaman.
+                    </h3>
+                    <p className="text-sm sm:text-base leading-[1.85] text-slate-600 dark:text-slate-300">
+                      Dirancang untuk ketenangan membaca di HP maupun laptop.
+                      Setiap jawaban tersimpan otomatis dengan cadangan offline
+                      agar koneksi lemah tidak pernah mengganggu fokus.
+                    </p>
+                    <div className="divide-y divide-slate-200/80 dark:divide-white/10 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                      <p className="py-3">
+                        Auto-save real-time &amp; cadangan offline di browser
                       </p>
-                      <div className="divide-y divide-slate-200/80 dark:divide-white/10 text-sm text-slate-700 dark:text-slate-200">
-                        <p className="py-3.5">
-                          Auto-save real-time &amp; cadangan offline di browser
-                        </p>
-                        <p className="py-3.5">
-                          Pengatur ukuran huruf (A- / A / A+) &amp; teks Arab-Latin
-                          jernih
-                        </p>
-                        <p className="py-3.5">
-                          Screen Wake Lock menjaga layar tetap menyala
-                        </p>
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="info-pengajar"
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.3 }}
-                      className="space-y-6"
+                      <p className="py-3">
+                        Pengatur ukuran huruf (A- / A / A+) &amp; teks Arab-Latin
+                        jernih
+                      </p>
+                      <p className="py-3">
+                        Screen Wake Lock menjaga layar tetap menyala
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Babak B: Sisi Pengajar */}
+                <div
+                  onClick={() => setTabSistem("pengajar")}
+                  className={`cursor-pointer lg:min-h-[58dvh] flex flex-col justify-center rounded-3xl p-6 sm:p-8 border transition-all duration-500 ${
+                    tabSistem === "pengajar"
+                      ? "backdrop-blur-2xl bg-white/80 dark:bg-white/[0.06] border-orange-300/80 dark:border-orange-500/40 shadow-lg opacity-100"
+                      : "bg-transparent border-slate-200/60 dark:border-white/10 opacity-45 hover:opacity-80"
+                  }`}
+                >
+                  <div className="space-y-5">
+                    <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#ea580c] dark:text-orange-400">
+                      03.B · Sisi Pengajar
+                    </span>
+                    <h3
+                      style={{
+                        fontFamily: "'Playfair Display', Georgia, serif",
+                      }}
+                      className="text-2xl sm:text-3xl font-normal leading-snug text-slate-900 dark:text-white"
                     >
-                      <h3
-                        style={{
-                          fontFamily: "'Playfair Display', Georgia, serif",
-                        }}
-                        className="text-2xl sm:text-3xl font-normal leading-snug text-slate-900 dark:text-white"
-                      >
-                        Kejujuran Terjaga Tanpa Aplikasi Tambahan.
-                      </h3>
-                      <p className="text-sm sm:text-base leading-[1.85] text-slate-600 dark:text-slate-300">
-                        Sistem menjaga ketertiban evaluasi secara senyap dan
-                        objektif agar skor benar-benar mencerminkan penguasaan
-                        ilmu masing-masing peserta.
+                      Kejujuran Terjaga Tanpa Aplikasi Tambahan.
+                    </h3>
+                    <p className="text-sm sm:text-base leading-[1.85] text-slate-600 dark:text-slate-300">
+                      Sistem menjaga ketertiban evaluasi secara senyap dan
+                      objektif agar skor benar-benar mencerminkan penguasaan
+                      ilmu masing-masing peserta.
+                    </p>
+                    <div className="divide-y divide-slate-200/80 dark:divide-white/10 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                      <p className="py-3">
+                        Acak urutan soal &amp; opsi jawaban per peserta
                       </p>
-                      <div className="divide-y divide-slate-200/80 dark:divide-white/10 text-sm text-slate-700 dark:text-slate-200">
-                        <p className="py-3.5">
-                          Acak urutan soal &amp; opsi jawaban per peserta
-                        </p>
-                        <p className="py-3.5">
-                          Deteksi pindah tab &amp; keluar layar penuh otomatis
-                        </p>
-                        <p className="py-3.5">
-                          Audit log berstempel waktu, fitur Reset &amp; Anulir
-                        </p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      <p className="py-3">
+                        Deteksi pindah tab &amp; keluar layar penuh otomatis
+                      </p>
+                      <p className="py-3">
+                        Audit log berstempel waktu, fitur Reset &amp; Anulir
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              {/* Kanan: Panel Kaca Interaktif (Coba Langsung) */}
-              <div className="lg:col-span-7">
+              {/* Kolom Kanan: PINNED Interactive Glass Stage (Tetap Diam di Layar Saat Kiri Di-scroll) */}
+              <div className="lg:col-span-7 lg:sticky lg:top-28">
                 <div className="rounded-3xl backdrop-blur-2xl bg-white/80 dark:bg-white/[0.04] border border-white dark:border-white/10 p-6 sm:p-10 shadow-[0_28px_70px_-24px_rgba(15,23,42,0.14)]">
                   <AnimatePresence mode="wait">
                     {tabSistem === "peserta" ? (
@@ -989,67 +1036,7 @@ export default function LandingBawaan({
         </section>
 
         {/* ================================================================== *
-         *  DAFTAR UJIAN TERBUKA (JIKA ADA)                                    *
-         * ================================================================== */}
-        {ujianPublik.length > 0 && (
-          <section className="relative z-20 bg-[#f6f7f9] dark:bg-[#090e1a] border-t border-slate-200/80 dark:border-white/10 py-20 sm:py-28">
-            <div className="mx-auto max-w-7xl px-5 sm:px-10 space-y-10">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-2">
-                  <span className="text-xs font-semibold uppercase tracking-[0.26em] text-emerald-700 dark:text-emerald-400">
-                    Sedang Dibuka
-                  </span>
-                  <h2
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                    className="text-2xl sm:text-4xl font-normal text-slate-900 dark:text-white"
-                  >
-                    Ujian &amp; Muroja&apos;ah Aktif
-                  </h2>
-                </div>
-                <Link
-                  href={tujuanUtama}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563eb] dark:text-blue-400 hover:underline"
-                >
-                  <span>Masuk ke semua ujian</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {ujianPublik.map((u) => (
-                  <Link
-                    key={u.id}
-                    href={`/ujian/${u.id}`}
-                    className="group rounded-2xl backdrop-blur-xl bg-white/75 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 p-6 sm:p-7 flex flex-col justify-between space-y-6 hover:border-[#2563eb]/60 transition-all"
-                  >
-                    <div className="space-y-2.5">
-                      <h3
-                        style={{
-                          fontFamily: "'Playfair Display', Georgia, serif",
-                        }}
-                        className="text-xl font-normal text-slate-900 dark:text-white group-hover:text-[#2563eb] dark:group-hover:text-blue-400 transition-colors"
-                      >
-                        {u.judul}
-                      </h3>
-                      {u.deskripsi && (
-                        <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-2">
-                          {u.deskripsi}
-                        </p>
-                      )}
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-white">
-                      <span>Intip Soal #1 &amp; Mulai</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ================================================================== *
-         *  EPILOG — FULL-BLEED 100VW × 90DVH CINEMATIC PARALLAX OUTRO         *
+         *  EPILOG — FULL-BLEED 100VW × 85DVH CINEMATIC PARALLAX OUTRO         *
          * ================================================================== */}
         <section
           id="mulai"
