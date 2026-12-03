@@ -14,6 +14,7 @@ import {
   Lock,
   Sparkles,
   Loader2,
+  LogOut,
 } from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
 import SakelarTema from "./SakelarTema";
@@ -38,6 +39,7 @@ export default function ProfilForm({
   const [nama, setNama] = useState(profil.nama_lengkap ?? "");
   const [wa, setWa] = useState(profil.nomor_whatsapp ?? "");
   const [memuat, setMemuat] = useState(false);
+  const [sedangKeluar, setSedangKeluar] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sukses, setSukses] = useState<string | null>(null);
 
@@ -366,7 +368,7 @@ export default function ProfilForm({
 
       {/* Pengaturan Preferensi Tema */}
       <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl border border-slate-200/80 dark:border-slate-800/80">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-black text-slate-900 dark:text-white">
               Tema Tampilan Layar
@@ -376,6 +378,43 @@ export default function ProfilForm({
             </p>
           </div>
           <SakelarTema ringkas />
+        </div>
+      </div>
+
+      {/* Tombol Keluar Akun (Sangat penting untuk pengguna Mobile) */}
+      <div className="glass-card rounded-3xl p-5 sm:p-6 shadow-xl border border-rose-200/70 dark:border-rose-900/50">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+              Sesi Akun
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Keluar dari akun Anda di perangkat ini
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={sedangKeluar}
+            onClick={async () => {
+              setSedangKeluar(true);
+              await supabase.auth.signOut();
+              router.push("/login");
+              router.refresh();
+            }}
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/50 px-5 py-2.5 text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors cursor-pointer disabled:opacity-60"
+          >
+            {sedangKeluar ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Keluar...</span>
+              </>
+            ) : (
+              <>
+                <LogOut className="h-4 w-4" />
+                <span>Keluar dari Akun</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
       </div>
