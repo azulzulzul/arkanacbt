@@ -254,32 +254,33 @@ export default function AdminSidebar({
         {renderKontenNav(false)}
       </aside>
 
-      {/* 2. Mobile Icon-Grid Floating Menu (Khusus Mobile, Bukan Sidebar) */}
+      {/* 2. Mobile Icon-Grid Floating Menu (Muncul di Atas Bottom Navbar, Navbar Tetap Terlihat) */}
       <AnimatePresence>
         {mobileTerbuka && (
-          <div className="fixed inset-0 z-50 lg:hidden flex items-end sm:items-center justify-center p-4 pb-20 sm:pb-4">
-            {/* Backdrop Blur */}
+          <>
+            {/* Backdrop Gelap & Blur di Belakang Navbar (z-30 < z-40 navbar) */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
+              className="fixed inset-0 z-30 lg:hidden bg-slate-950/55 backdrop-blur-sm"
               onClick={onTutupMobile}
               aria-hidden="true"
             />
 
-            {/* Floating Icon-Grid Card (4 Kolom ala Referensi) */}
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Menu Navigasi Admin"
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 20 }}
-              transition={{ type: "spring", stiffness: 360, damping: 28 }}
-              className="relative z-10 w-full max-w-[360px] rounded-[2rem] bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 p-5 shadow-[0_24px_70px_-16px_rgba(15,23,42,0.45)]"
-            >
+            {/* Floating Icon-Grid Card di Atas Navbar (bottom-20, z-50) */}
+            <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 lg:hidden flex justify-center px-4">
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Menu Navigasi Admin"
+                initial={{ opacity: 0, scale: 0.9, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: 16 }}
+                transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                className="pointer-events-auto origin-bottom w-full max-w-[360px] rounded-[2rem] bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 p-5 shadow-[0_24px_70px_-16px_rgba(15,23,42,0.5)]"
+              >
               {/* Grid 4 Kolom Squircle Icon + 1 Kata Label */}
               <div className="grid grid-cols-4 gap-x-2.5 gap-y-4">
                 {daftarMenu.map((item) => {
@@ -349,8 +350,9 @@ export default function AdminSidebar({
                   </span>
                 </button>
               </div>
-            </motion.div>
-          </div>
+              </motion.div>
+            </div>
+          </>
         )}
       </AnimatePresence>
     </>

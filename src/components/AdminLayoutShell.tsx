@@ -160,8 +160,13 @@ export default function AdminLayoutShell({
 
           <button
             type="button"
-            onClick={() => setMobileTerbuka(true)}
-            className="flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 font-medium cursor-pointer"
+            onClick={() => setMobileTerbuka((v) => !v)}
+            aria-expanded={mobileTerbuka}
+            className={`flex flex-col items-center justify-center gap-1 py-1 font-medium cursor-pointer transition-colors ${
+              mobileTerbuka
+                ? "text-blue-600 dark:text-blue-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
+            }`}
           >
             <Menu className="h-5 w-5" />
             <span className="text-[10px] tracking-tight">Menu</span>
