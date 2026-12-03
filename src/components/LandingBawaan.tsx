@@ -1057,7 +1057,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
          * ================================================================== */}
         <section
           id="cara-kerja"
-          className="relative z-20 scroll-mt-16 bg-[#f4f6fa] dark:bg-[#070b14] pt-24 sm:pt-36 pb-8 sm:pb-12"
+          className="relative z-20 scroll-mt-16 bg-[#f4f6fa] dark:bg-[#070b14] pt-24 sm:pt-36 pb-0"
         >
           {/* Latar Gateway Flow Sticky (Dominan Terang di Light Mode, Dominan Gelap di Dark Mode) */}
           <div
@@ -1087,8 +1087,8 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               </h2>
             </div>
 
-            {/* CONTAINER 3 KARTU BERTUMPUK STICKY (pb-[36dvh] agar Kartu 3 tertahan ~1x scroll sebelum Epilog) */}
-            <div ref={stackRef} className="relative space-y-14 sm:space-y-20 pb-[36dvh] sm:pb-[42dvh]">
+            {/* CONTAINER 3 KARTU BERTUMPUK STICKY (pb-32 sm:pb-40 = ~1x scroll ketahan tanpa area kosong berlebih) */}
+            <div ref={stackRef} className="relative space-y-14 sm:space-y-20 pb-32 sm:pb-40">
               {/* ============================================================ *
                *  KARTU 1 — RUANG BACA TENANG (HP MOCKUP AUTO-CHOREOGRAPHY)    *
                * ============================================================ */}
