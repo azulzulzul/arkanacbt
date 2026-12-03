@@ -1,5 +1,9 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import type { LandingSection, PengaturanSitus } from "@/types/database";
+
+export const TAG_CACHE_PENGATURAN = "pengaturan-situs";
 
 export const PENGATURAN_BAWAAN: PengaturanSitus = {
   id: 1,
@@ -28,10 +32,9 @@ export const PENGATURAN_BAWAAN: PengaturanSitus = {
 };
 
 /**
- * Mengambil pengaturan situs dari Supabase.
- * Jika belum terkonfigurasi, mengembalikan nilai bawaan yang aman.
+ * Mengambil pengaturan situs langsung dari Supabase tanpa cache (untuk API admin).
  */
-export async function ambilPengaturanSitus(): Promise<PengaturanSitus> {
+export async function ambilPengaturanSitusSegar(): Promise<PengaturanSitus> {
   try {
     const adminDb = buatKlienSupabaseAdmin();
     const { data } = await adminDb
@@ -47,20 +50,53 @@ export async function ambilPengaturanSitus(): Promise<PengaturanSitus> {
   }
 }
 
+const muatPengaturanTerCache = unstable_cache(
+  async () => ambilPengaturanSitusSegar(),
+  ["arkana-pengaturan-situs-v1"],
+  { revalidate: 60, tags: [TAG_CACHE_PENGATURAN] }
+);
+
+/**
+ * Mengambil pengaturan situs dengan deduplikasi per-request + cache ringan (otomatis di-revalidate saat admin menyimpan).
+ */
+export const ambilPengaturanSitus = cache(
+  async (): Promise<PengaturanSitus> => {
+    try {
+      return await muatPengaturanTerCache();
+    } catch {
+      return ambilPengaturanSitusSegar();
+    }
+  }
+);
+
+const muatLandingSectionsTerCache = unstable_cache(
+  async (): Promise<LandingSection[]> => {
+    try {
+      const adminDb = buatKlienSupabaseAdmin();
+      const { data } = await adminDb
+        .from("landing_sections")
+        .select("*")
+        .eq("aktif", true)
+        .order("urutan", { ascending: true });
+
+      return (data ?? []) as LandingSection[];
+    } catch {
+      return [];
+    }
+  },
+  ["arkana-landing-sections-v1"],
+  { revalidate: 60, tags: [TAG_CACHE_PENGATURAN] }
+);
+
 /**
  * Mengambil daftar bagian (sections) aktif untuk Landing Page Bawaan.
  */
-export async function ambilLandingSections(): Promise<LandingSection[]> {
-  try {
-    const adminDb = buatKlienSupabaseAdmin();
-    const { data } = await adminDb
-      .from("landing_sections")
-      .select("*")
-      .eq("aktif", true)
-      .order("urutan", { ascending: true });
-
-    return (data ?? []) as LandingSection[];
-  } catch {
-    return [];
+export const ambilLandingSections = cache(
+  async (): Promise<LandingSection[]> => {
+    try {
+      return await muatLandingSectionsTerCache();
+    } catch {
+      return [];
+    }
   }
-}
+);

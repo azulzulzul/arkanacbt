@@ -9,12 +9,13 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, profil } = await wajibLogin({
-    peranDiizinkan: ["admin", "editor_soal"],
-    wajibProfilLengkap: true,
-  });
-
-  const pengaturan = await ambilPengaturanSitus();
+  const [{ user, profil }, pengaturan] = await Promise.all([
+    wajibLogin({
+      peranDiizinkan: ["admin", "editor_soal"],
+      wajibProfilLengkap: true,
+    }),
+    ambilPengaturanSitus(),
+  ]);
 
   return (
     <AdminLayoutShell

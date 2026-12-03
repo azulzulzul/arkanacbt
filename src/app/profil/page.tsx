@@ -25,9 +25,11 @@ export default async function ProfilPage({
 }: {
   searchParams: Promise<{ lengkapi?: string }>;
 }) {
-  const { profil } = await wajibLogin();
-  const pengaturan = await ambilPengaturanSitus();
-  const params = await searchParams;
+  const [{ profil }, pengaturan, params] = await Promise.all([
+    wajibLogin(),
+    ambilPengaturanSitus(),
+    searchParams,
+  ]);
   const wajibLengkapi =
     params.lengkapi === "1" && !apakahProfilLengkap(profil);
   const inisial = dapatkanInisial(profil.nama_lengkap, profil.email);

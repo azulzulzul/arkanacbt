@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { buatKlienSupabaseServer } from "@/lib/supabase/server";
@@ -130,22 +132,31 @@ export async function sinkronkanProfilPengguna(user: User): Promise<Profil> {
 
 /**
  * Mengambil sesi pengguna saat ini beserta profil dari basis data.
- * Mengembalikan null jika belum login.
+ * Dibungkus React.cache() agar dalam 1 request render (misal Layout + Page)
+ * tidak melakukan query berulang ke Supabase Auth & tabel profil.
  */
-export async function dapatkanPenggunaSaatIni(): Promise<{
-  user: User;
-  profil: Profil;
-} | null> {
-  const supabase = await buatKlienSupabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+export const dapatkanPenggunaSaatIni = cache(
+  async (): Promise<{
+    user: User;
+    profil: Profil;
+  } | null> => {
+    const cookieStore = await cookies();
+    const punyaCookieAuth = cookieStore
+      .getAll()
+      .some((c) => c.name.startsWith("sb-"));
+    if (!punyaCookieAuth) return null;
 
-  if (!user) return null;
+    const supabase = await buatKlienSupabaseServer();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  const profil = await sinkronkanProfilPengguna(user);
-  return { user, profil };
-}
+    if (!user) return null;
+
+    const profil = await sinkronkanProfilPengguna(user);
+    return { user, profil };
+  }
+);
 
 /**
  * Memeriksa apakah profil sudah dianggap lengkap.

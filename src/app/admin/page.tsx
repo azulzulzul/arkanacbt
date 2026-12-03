@@ -24,63 +24,62 @@ import { dapatkanInfoGrade } from "@/lib/grade";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
-  const { profil } = await wajibLogin({
-    peranDiizinkan: ["admin", "editor_soal"],
-    wajibProfilLengkap: true,
-  });
-  const pengaturan = await ambilPengaturanSitus();
+  const [{ profil }, pengaturan, supabase] = await Promise.all([
+    wajibLogin({
+      peranDiizinkan: ["admin", "editor_soal"],
+      wajibProfilLengkap: true,
+    }),
+    ambilPengaturanSitus(),
+    buatKlienSupabaseServer(),
+  ]);
   const adalahAdmin = profil.peran === "admin";
 
-  const supabase = await buatKlienSupabaseServer();
-
-  // 1. Statistik Ujian
-  const { count: hitungUjianTotal } = await supabase
-    .from("ujian")
-    .select("*", { count: "exact", head: true });
-
-  const { count: hitungUjianTerbit } = await supabase
-    .from("ujian")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "terbit");
-
-  // 2. Statistik Peserta
-  const { count: hitungPeserta } = await supabase
-    .from("profil")
-    .select("*", { count: "exact", head: true })
-    .eq("peran", "peserta");
-
-  // 3. Statistik Percobaan & Kelulusan
-  const { count: hitungPercobaanSelesai } = await supabase
-    .from("percobaan_ujian")
-    .select("*", { count: "exact", head: true })
-    .in("status", ["selesai", "auto_submit_waktu", "auto_submit_pelanggaran"]);
-
-  const { count: hitungLulus } = await supabase
-    .from("percobaan_ujian")
-    .select("*", { count: "exact", head: true })
-    .eq("lulus", true);
-
-  // 4. Statistik Pelanggaran
-  const { count: hitungPelanggaran } = await supabase
-    .from("pelanggaran_ujian")
-    .select("*", { count: "exact", head: true });
-
-  // 5. Riwayat Pengerjaan Terkini (Maksimal 5)
-  const { data: riwayatTerkini } = await supabase
-    .from("percobaan_ujian")
-    .select(`
-      id,
-      nilai,
-      lulus,
-      grade,
-      status,
-      waktu_selesai,
-      profil:peserta_id (nama_lengkap, email),
-      ujian:ujian_id (judul)
-    `)
-    .in("status", ["selesai", "auto_submit_waktu", "auto_submit_pelanggaran"])
-    .order("waktu_selesai", { ascending: false })
-    .limit(5);
+  // Jalankan seluruh 7 kueri statistik dasbor secara paralel (1 batch round-trip, bukan 7 beruntun)
+  const [
+    { count: hitungUjianTotal },
+    { count: hitungUjianTerbit },
+    { count: hitungPeserta },
+    { count: hitungPercobaanSelesai },
+    { count: hitungLulus },
+    { count: hitungPelanggaran },
+    { data: riwayatTerkini },
+  ] = await Promise.all([
+    supabase.from("ujian").select("*", { count: "exact", head: true }),
+    supabase
+      .from("ujian")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "terbit"),
+    supabase
+      .from("profil")
+      .select("*", { count: "exact", head: true })
+      .eq("peran", "peserta"),
+    supabase
+      .from("percobaan_ujian")
+      .select("*", { count: "exact", head: true })
+      .in("status", ["selesai", "auto_submit_waktu", "auto_submit_pelanggaran"]),
+    supabase
+      .from("percobaan_ujian")
+      .select("*", { count: "exact", head: true })
+      .eq("lulus", true),
+    supabase
+      .from("pelanggaran_ujian")
+      .select("*", { count: "exact", head: true }),
+    supabase
+      .from("percobaan_ujian")
+      .select(`
+        id,
+        nilai,
+        lulus,
+        grade,
+        status,
+        waktu_selesai,
+        profil:peserta_id (nama_lengkap, email),
+        ujian:ujian_id (judul)
+      `)
+      .in("status", ["selesai", "auto_submit_waktu", "auto_submit_pelanggaran"])
+      .order("waktu_selesai", { ascending: false })
+      .limit(5),
+  ]);
 
   const totalUjian = hitungUjianTotal || 0;
   const totalTerbit = hitungUjianTerbit || 0;
@@ -442,11 +441,10 @@ export default async function AdminDashboardPage() {
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span
-                          className={`px-2 py-0.5 rounded-md font-bold text-xs ${
-                            sesi.lulus
+                          className={`px-2 py-0.5 rounded-md font-bold text-xs ${sesi.lulus
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60"
                               : "bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800/60"
-                          }`}
+                            }`}
                         >
                           {Math.round(Number(sesi.nilai || 0))}
                         </span>

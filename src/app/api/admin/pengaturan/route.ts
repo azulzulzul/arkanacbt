@@ -1,7 +1,11 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
-import { ambilPengaturanSitus } from "@/lib/pengaturan";
+import {
+  ambilPengaturanSitusSegar,
+  TAG_CACHE_PENGATURAN,
+} from "@/lib/pengaturan";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +22,7 @@ export async function GET() {
       );
     }
 
-    const pengaturan = await ambilPengaturanSitus();
+    const pengaturan = await ambilPengaturanSitusSegar();
     return NextResponse.json({ sukses: true, pengaturan });
   } catch (err: unknown) {
     const pesan = err instanceof Error ? err.message : "Terjadi kesalahan";
@@ -124,6 +128,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: errInsert.message }, { status: 500 });
       }
     }
+
+    revalidateTag(TAG_CACHE_PENGATURAN);
+    revalidatePath("/", "layout");
 
     return NextResponse.json({
       sukses: true,

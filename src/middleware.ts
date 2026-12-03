@@ -15,6 +15,38 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse;
   }
 
+  const pathname = request.nextUrl.pathname;
+
+  // Fallback jika Supabase OAuth mengembalikan ?code=... ke root (/) karena Redirect URL preview belum terdaftar
+  if (pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
+
+  const apakahPratinjauUjianPublik =
+    /^\/ujian\/[^/]+(?:\/opengraph-image[^/]*)?\/?$/.test(pathname);
+  const perluLogin =
+    !apakahPratinjauUjianPublik &&
+    RUTE_TERLINDUNGI.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+
+  // Fast-path: jika tidak ada cookie sesi Supabase sama sekali, hindari network call getUser()
+  const punyaCookieAuth = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-"));
+
+  if (!punyaCookieAuth) {
+    if (perluLogin) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("lanjut", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return supabaseResponse;
+  }
+
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {
@@ -43,23 +75,6 @@ export async function middleware(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const pathname = request.nextUrl.pathname;
-
-  // Fallback jika Supabase OAuth mengembalikan ?code=... ke root (/) karena Redirect URL preview belum terdaftar
-  if (pathname === "/" && request.nextUrl.searchParams.has("code")) {
-    const callbackUrl = request.nextUrl.clone();
-    callbackUrl.pathname = "/auth/callback";
-    return NextResponse.redirect(callbackUrl);
-  }
-
-  const apakahPratinjauUjianPublik =
-    /^\/ujian\/[^/]+(?:\/opengraph-image[^/]*)?\/?$/.test(pathname);
-  const perluLogin =
-    !apakahPratinjauUjianPublik &&
-    RUTE_TERLINDUNGI.some(
-      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-    );
 
   // 1. Jika belum masuk dan mencoba membuka rute terlindungi
   if (perluLogin && !user) {
@@ -119,6 +134,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|apple-icon|pwa-icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf)$).*)",
   ],
 };

@@ -8,7 +8,10 @@ import type { LandingCustomProps } from "@/types/database";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const pengguna = await dapatkanPenggunaSaatIni();
+  const [pengguna, pengaturan] = await Promise.all([
+    dapatkanPenggunaSaatIni(),
+    ambilPengaturanSitus(),
+  ]);
 
   // Pengguna yang sudah login langsung diarahkan ke dasbornya
   if (pengguna) {
@@ -20,8 +23,6 @@ export default async function HomePage() {
     }
     redirect("/ujian");
   }
-
-  const pengaturan = await ambilPengaturanSitus();
 
   // Mode Beranda: "Langsung Login"
   if (pengaturan.mode_beranda === "langsung_login") {

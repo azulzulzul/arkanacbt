@@ -7,7 +7,10 @@ import { ambilPengaturanSitus } from "@/lib/pengaturan";
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
-  const pengguna = await dapatkanPenggunaSaatIni();
+  const [pengguna, pengaturan] = await Promise.all([
+    dapatkanPenggunaSaatIni(),
+    ambilPengaturanSitus(),
+  ]);
   if (pengguna) {
     if (
       pengguna.profil.peran === "admin" ||
@@ -17,8 +20,6 @@ export default async function LoginPage() {
     }
     redirect("/ujian");
   }
-
-  const pengaturan = await ambilPengaturanSitus();
 
   return (
     <div className="relative h-dvh overflow-hidden md:h-auto md:min-h-dvh md:overflow-visible flex flex-col md:items-center md:justify-center bg-gradient-to-br from-[#3730a3] via-[#1e3a8a] to-[#172554] md:bg-none md:bg-[#eef1f6] md:dark:bg-slate-950 md:px-4 md:py-6 sm:md:p-8">

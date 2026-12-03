@@ -1,16 +1,17 @@
 import PengaturanSitusForm from "@/components/PengaturanSitus";
 import { wajibLogin } from "@/lib/auth";
-import { ambilPengaturanSitus } from "@/lib/pengaturan";
+import { ambilPengaturanSitusSegar } from "@/lib/pengaturan";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPengaturanPage() {
-  const { profil } = await wajibLogin({
-    peranDiizinkan: ["admin"], // HANYA ADMIN
-    wajibProfilLengkap: true,
-  });
-
-  const pengaturan = await ambilPengaturanSitus();
+  const [{ profil }, pengaturan] = await Promise.all([
+    wajibLogin({
+      peranDiizinkan: ["admin"], // HANYA ADMIN
+      wajibProfilLengkap: true,
+    }),
+    ambilPengaturanSitusSegar(),
+  ]);
 
   return (
     <div className="space-y-6">

@@ -24,11 +24,12 @@ export default async function PersiapanUjianPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const { profil } = await wajibLogin({ wajibProfilLengkap: true });
-  const pengaturan = await ambilPengaturanSitus();
-
   const adminDb = buatKlienSupabaseAdmin();
+  const [{ id }, { profil }, pengaturan] = await Promise.all([
+    params,
+    wajibLogin({ wajibProfilLengkap: true }),
+    ambilPengaturanSitus(),
+  ]);
   const { data: ujianData, error } = await adminDb
     .from("ujian")
     .select("*")

@@ -9,17 +9,17 @@ import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 
 export default async function LeaderboardPage() {
-  const sesi = await dapatkanPenggunaSaatIni();
-  const pengaturan = await ambilPengaturanSitus();
-
   const adminDb = buatKlienSupabaseAdmin();
 
-  // Ambil daftar ujian yang statusnya 'terbit'
-  const { data: daftarUjianRaw } = await adminDb
-    .from("ujian")
-    .select("id, judul")
-    .eq("status", "terbit")
-    .order("created_at", { ascending: false });
+  const [sesi, pengaturan, { data: daftarUjianRaw }] = await Promise.all([
+    dapatkanPenggunaSaatIni(),
+    ambilPengaturanSitus(),
+    adminDb
+      .from("ujian")
+      .select("id, judul")
+      .eq("status", "terbit")
+      .order("created_at", { ascending: false }),
+  ]);
 
   const daftarUjian = (daftarUjianRaw || []) as Array<{ id: string; judul: string }>;
 

@@ -10,28 +10,31 @@ import type { PercobaanUjian, Ujian } from "@/types/database";
 export const dynamic = "force-dynamic";
 
 export default async function DaftarUjianPage() {
-  const { profil } = await wajibLogin({ wajibProfilLengkap: true });
-  const pengaturan = await ambilPengaturanSitus();
+  const [{ profil }, pengaturan] = await Promise.all([
+    wajibLogin({ wajibProfilLengkap: true }),
+    ambilPengaturanSitus(),
+  ]);
 
   const adminDb = buatKlienSupabaseAdmin();
 
-  // 1. Ambil seluruh ulangan yang berstatus 'terbit'
-  const { data: daftarUjianRaw } = await adminDb
-    .from("ujian")
-    .select("*")
-    .eq("status", "terbit")
-    .order("created_at", { ascending: false });
+  // Ambil daftar ulangan terbit & seluruh percobaan pengguna secara paralel
+  const [{ data: daftarUjianRaw }, { data: percobaanListRaw }] =
+    await Promise.all([
+      adminDb
+        .from("ujian")
+        .select("*")
+        .eq("status", "terbit")
+        .order("created_at", { ascending: false }),
+      adminDb
+        .from("percobaan_ujian")
+        .select(
+          "id, ujian_id, status, nilai, grade, lulus, jumlah_benar, total_soal, durasi_detik, waktu_mulai, waktu_selesai, created_at, ujian:ujian_id(judul, nilai_kelulusan), sertifikat:sertifikat(id, status)"
+        )
+        .eq("peserta_id", profil.id)
+        .order("created_at", { ascending: false }),
+    ]);
 
   const daftarUjian = (daftarUjianRaw || []) as Ujian[];
-
-  // 2. Ambil seluruh percobaan pengguna saat ini
-  const { data: percobaanListRaw } = await adminDb
-    .from("percobaan_ujian")
-    .select(
-      "id, ujian_id, status, nilai, grade, lulus, jumlah_benar, total_soal, durasi_detik, waktu_mulai, waktu_selesai, created_at, ujian:ujian_id(judul, nilai_kelulusan), sertifikat:sertifikat(id, status)"
-    )
-    .eq("peserta_id", profil.id)
-    .order("created_at", { ascending: false });
 
   const percobaanList = (percobaanListRaw || []) as any[];
 

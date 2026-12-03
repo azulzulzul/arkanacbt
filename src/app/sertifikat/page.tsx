@@ -10,8 +10,10 @@ import { Award, Sparkles, GraduationCap, CheckCircle2 } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function SertifikatPage() {
-  const { profil } = await wajibLogin();
-  const pengaturan = await ambilPengaturanSitus();
+  const [{ profil }, pengaturan] = await Promise.all([
+    wajibLogin(),
+    ambilPengaturanSitus(),
+  ]);
 
   const adminDb = buatKlienSupabaseAdmin();
 

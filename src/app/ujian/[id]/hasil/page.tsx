@@ -46,34 +46,41 @@ export default async function HasilUjianPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const { profil } = await wajibLogin({ wajibProfilLengkap: true });
-  const pengaturan = await ambilPengaturanSitus();
-
   const adminDb = buatKlienSupabaseAdmin();
+  const [{ id }, { profil }, pengaturan] = await Promise.all([
+    params,
+    wajibLogin({ wajibProfilLengkap: true }),
+    ambilPengaturanSitus(),
+  ]);
 
-  // 1. Ambil data ujian
-  const { data: ujianData, error: errUjian } = await adminDb
-    .from("ujian")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
+  // 1. Ambil data ujian & percobaan terakhir secara paralel
+  const [
+    { data: ujianData, error: errUjian },
+    { data: percobaanData, error: errPercobaan },
+    { count: hitungPercobaan },
+  ] = await Promise.all([
+    adminDb.from("ujian").select("*").eq("id", id).maybeSingle(),
+    adminDb
+      .from("percobaan_ujian")
+      .select("*")
+      .eq("peserta_id", profil.id)
+      .eq("ujian_id", id)
+      .neq("status", "berlangsung")
+      .order("waktu_selesai", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    adminDb
+      .from("percobaan_ujian")
+      .select("*", { count: "exact", head: true })
+      .eq("peserta_id", profil.id)
+      .eq("ujian_id", id)
+      .neq("status", "dianulir"),
+  ]);
 
   if (errUjian || !ujianData) {
     notFound();
   }
   const ujian = ujianData as Ujian;
-
-  // 2. Ambil percobaan terakhir peserta yang sudah selesai / dinilai
-  const { data: percobaanData, error: errPercobaan } = await adminDb
-    .from("percobaan_ujian")
-    .select("*")
-    .eq("peserta_id", profil.id)
-    .eq("ujian_id", ujian.id)
-    .neq("status", "berlangsung")
-    .order("waktu_selesai", { ascending: false })
-    .limit(1)
-    .maybeSingle();
 
   if (errPercobaan || !percobaanData) {
     return (
@@ -121,20 +128,18 @@ export default async function HasilUjianPage({
     const urutan = percobaan.urutan_soal_json as UrutanSoalItem[];
     const daftarId = urutan.map((u) => u.soal_id);
 
-    const { data: soalList } = await adminDb
-      .from("soal")
-      .select("*")
-      .in("id", daftarId);
+    const [{ data: soalList }, { data: jawabanList }] = await Promise.all([
+      adminDb.from("soal").select("*").in("id", daftarId),
+      adminDb
+        .from("jawaban_peserta")
+        .select("*")
+        .eq("percobaan_id", percobaan.id),
+    ]);
 
     const mapSoal: Record<string, Soal> = {};
     for (const s of soalList || []) {
       mapSoal[s.id] = s as Soal;
     }
-
-    const { data: jawabanList } = await adminDb
-      .from("jawaban_peserta")
-      .select("*")
-      .eq("percobaan_id", percobaan.id);
 
     const mapJawaban: Record<string, JawabanPeserta> = {};
     for (const j of jawabanList || []) {
@@ -154,14 +159,7 @@ export default async function HasilUjianPage({
     });
   }
 
-  // 5. Cek batas maksimal percobaan tersisa
-  const { count: hitungPercobaan } = await adminDb
-    .from("percobaan_ujian")
-    .select("*", { count: "exact", head: true })
-    .eq("peserta_id", profil.id)
-    .eq("ujian_id", ujian.id)
-    .neq("status", "dianulir");
-
+  // 5. Cek batas maksimal percobaan tersisa (hitungPercobaan sudah diambil paralel di atas)
   const bolehUlang =
     ujian.maks_percobaan === null ||
     ujian.maks_percobaan === 0 ||
@@ -284,11 +282,10 @@ export default async function HasilUjianPage({
                 Pelanggaran
               </p>
               <p
-                className={`mt-1 text-sm sm:text-base font-bold ${
-                  percobaan.jumlah_pelanggaran > 0
+                className={`mt-1 text-sm sm:text-base font-bold ${percobaan.jumlah_pelanggaran > 0
                     ? "text-[#ea580c] dark:text-orange-400"
                     : "text-emerald-600 dark:text-emerald-400"
-                }`}
+                  }`}
               >
                 {percobaan.jumlah_pelanggaran} Kali
               </p>
@@ -311,9 +308,8 @@ export default async function HasilUjianPage({
                   href={`/api/sertifikat/unduh?percobaan_id=${percobaan.id}&format=pdf`}
                   target="_blank"
                   rel="noreferrer"
-                  className={`${
-                    !(bolehUlang && ujian.status === "terbit") ? "col-span-2" : ""
-                  } min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-500 transition-all active:scale-[0.98]`}
+                  className={`${!(bolehUlang && ujian.status === "terbit") ? "col-span-2" : ""
+                    } min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-500 transition-all active:scale-[0.98]`}
                 >
                   <Award className="h-4 w-4 shrink-0" />
                   <span>Unduh Sertifikat</span>
@@ -322,9 +318,8 @@ export default async function HasilUjianPage({
               {bolehUlang && ujian.status === "terbit" && (
                 <Link
                   href={`/ujian/${ujian.id}/persiapan`}
-                  className={`${
-                    !adalahLulus ? "col-span-2" : ""
-                  } min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/25 hover:bg-blue-500 transition-all active:scale-[0.98]`}
+                  className={`${!adalahLulus ? "col-span-2" : ""
+                    } min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-600/25 hover:bg-blue-500 transition-all active:scale-[0.98]`}
                 >
                   <RotateCcw className="h-4 w-4 shrink-0" />
                   <span>Ulangi Ujian</span>
@@ -358,22 +353,20 @@ export default async function HasilUjianPage({
                 return (
                   <div
                     key={soal.id}
-                    className={`glass-card rounded-3xl p-5 sm:p-7 space-y-4 shadow-md border-2 ${
-                      item.benar
+                    className={`glass-card rounded-3xl p-5 sm:p-7 space-y-4 shadow-md border-2 ${item.benar
                         ? "border-emerald-400/80 dark:border-emerald-800/80"
                         : "border-rose-400/80 dark:border-rose-800/80"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
                       <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                         Nomor #{item.nomor}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                          item.benar
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${item.benar
                             ? "bg-emerald-50 dark:bg-emerald-950/60 text-[#16a34a] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60"
                             : "bg-rose-50 dark:bg-rose-950/60 text-[#dc2626] dark:text-rose-400 border border-rose-200 dark:border-rose-800/60"
-                        }`}
+                          }`}
                       >
                         {item.benar ? (
                           <>
@@ -389,9 +382,8 @@ export default async function HasilUjianPage({
 
                     <div
                       dir={soal.pertanyaan_dir}
-                      className={`konten-soal text-base sm:text-lg leading-relaxed text-slate-900 dark:text-white ${
-                        soal.pertanyaan_dir === "rtl" ? "font-[Amiri] text-xl" : ""
-                      }`}
+                      className={`konten-soal text-base sm:text-lg leading-relaxed text-slate-900 dark:text-white ${soal.pertanyaan_dir === "rtl" ? "font-[Amiri] text-xl" : ""
+                        }`}
                       dangerouslySetInnerHTML={{ __html: soal.pertanyaan_html }}
                     />
 
@@ -404,22 +396,20 @@ export default async function HasilUjianPage({
                         return (
                           <div
                             key={p.label}
-                            className={`flex items-start gap-3 rounded-2xl border p-3.5 text-sm transition-all ${
-                              adalahKunci
+                            className={`flex items-start gap-3 rounded-2xl border p-3.5 text-sm transition-all ${adalahKunci
                                 ? "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-slate-900 dark:text-white ring-1 ring-emerald-500/30"
                                 : dipilih
-                                ? "border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-slate-900 dark:text-white ring-1 ring-rose-500/30"
-                                : "border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 text-slate-800 dark:text-slate-200"
-                            }`}
+                                  ? "border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-slate-900 dark:text-white ring-1 ring-rose-500/30"
+                                  : "border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 text-slate-800 dark:text-slate-200"
+                              }`}
                           >
                             <span
-                              className={`flex-shrink-0 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                                adalahKunci
+                              className={`flex-shrink-0 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${adalahKunci
                                   ? "bg-[#16a34a] text-white"
                                   : dipilih
-                                  ? "bg-[#dc2626] text-white"
-                                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                              }`}
+                                    ? "bg-[#dc2626] text-white"
+                                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                                }`}
                             >
                               {p.label}
                             </span>
