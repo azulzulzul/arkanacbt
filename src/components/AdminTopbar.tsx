@@ -2,18 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ChevronRight, Home, Shield } from "lucide-react";
+import { ChevronRight, Home } from "lucide-react";
 import SakelarTema from "./SakelarTema";
 
 interface AdminTopbarProps {
   namaSitus: string;
-  onBukaMobile: () => void;
+  onBukaMobile?: () => void;
 }
 
-export default function AdminTopbar({
-  namaSitus,
-  onBukaMobile,
-}: AdminTopbarProps) {
+export default function AdminTopbar({}: AdminTopbarProps) {
   const pathname = usePathname();
 
   // Susun breadcrumb berdasarkan rute saat ini
@@ -46,17 +43,8 @@ export default function AdminTopbar({
 
   return (
     <header className="sticky top-0 z-20 h-16 border-b border-slate-200/70 dark:border-white/[0.08] bg-white/60 dark:bg-slate-950/45 backdrop-blur-md backdrop-saturate-150 px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors duration-200">
-      {/* Sisi Kiri: Tombol Hamburger Mobile & Breadcrumbs */}
+      {/* Sisi Kiri: Breadcrumbs */}
       <div className="flex items-center gap-3 min-w-0">
-        <button
-          type="button"
-          onClick={onBukaMobile}
-          aria-label="Buka menu navigasi"
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors lg:hidden cursor-pointer"
-        >
-          <Menu className="h-4 w-4" />
-        </button>
-
         {/* Breadcrumb Navigasi */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
           <Link
