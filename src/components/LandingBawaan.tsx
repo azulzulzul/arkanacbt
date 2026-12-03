@@ -11,7 +11,6 @@ import {
   useSpring,
   useMotionValue,
   useMotionTemplate,
-  useReducedMotion,
   useMotionValueEvent,
   type MotionValue,
 } from "framer-motion";
@@ -97,16 +96,16 @@ function KataScrollReveal({
   rentang: [number, number];
   aksen?: boolean;
 }) {
-  const opacity = useTransform(progres, rentang, [0.18, 1]);
-  const y = useTransform(progres, rentang, [6, 0]);
+  const opacity = useTransform(progres, rentang, [0.16, 1]);
+  const y = useTransform(progres, rentang, [8, 0]);
 
   return (
-    <span className="relative mr-[0.28em] inline-block">
+    <span className="relative mr-[0.34em] mb-[0.12em] inline-block">
       <motion.span
         style={{ opacity, y }}
         className={`inline-block transition-colors ${
           aksen
-            ? "font-serif italic text-[#ea580c] dark:text-orange-400 font-bold"
+            ? "italic text-[#ea580c] dark:text-orange-400 font-semibold"
             : "text-slate-900 dark:text-white"
         }`}
       >
@@ -118,26 +117,18 @@ function KataScrollReveal({
 
 function ParagrafScrollReveal({ teks }: { teks: string }) {
   const containerRef = useRef<HTMLParagraphElement>(null);
-  const kurangiGerak = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 0.85", "end 0.45"],
+    offset: ["start 0.9", "end 0.5"],
   });
 
   const daftarKata = teks.split(" ");
 
-  if (kurangiGerak) {
-    return (
-      <p className="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-[1.32] tracking-tight text-slate-900 dark:text-white">
-        {teks}
-      </p>
-    );
-  }
-
   return (
     <p
       ref={containerRef}
-      className="flex flex-wrap text-2xl sm:text-3xl lg:text-[2.35rem] font-extrabold leading-[1.3] tracking-tight"
+      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+      className="flex flex-wrap text-2xl sm:text-[2rem] lg:text-[2.4rem] font-semibold leading-[1.52] tracking-[0.005em]"
     >
       {daftarKata.map((kata, i) => {
         const mulai = i / daftarKata.length;
@@ -260,7 +251,6 @@ export default function LandingBawaan({
   sudahLogin,
 }: Props) {
   const tujuanUtama = sudahLogin ? "/ujian" : "/login";
-  const kurangiGerak = useReducedMotion();
 
   // State Navbar mengambang saat di-scroll
   const [terscroll, setTerscroll] = useState(false);
@@ -280,18 +270,18 @@ export default function LandingBawaan({
   const [opsiTerpilih, setOpsiTerpilih] = useState<string>("A");
   const [baruTersimpan, setBaruTersimpan] = useState(false);
 
-  // Scroll-Tracking untuk Hero Curtain Effect
+  // Scroll-Tracking untuk Hero Curtain Effect (Bagian 01 naik menutupi Hero)
   const heroWrapRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: progresHero } = useScroll({
     target: heroWrapRef,
     offset: ["start start", "end start"],
   });
   const skalaHeroHalus = useSpring(
-    useTransform(progresHero, [0, 1], [1, 0.94]),
-    { stiffness: 120, damping: 26 }
+    useTransform(progresHero, [0, 0.7], [1, 0.9]),
+    { stiffness: 120, damping: 24 }
   );
-  const opasitasHero = useTransform(progresHero, [0, 0.9], [1, 0.35]);
-  const gambarHeroY = useTransform(progresHero, [0, 1], ["0%", "10%"]);
+  const opasitasHero = useTransform(progresHero, [0, 0.55], [1, 0.18]);
+  const gambarHeroY = useTransform(progresHero, [0, 0.7], ["0%", "14%"]);
 
   // Scroll-Tracking untuk Bagian 02 (Parallax Gambar Jiping)
   const jipingRef = useRef<HTMLDivElement>(null);
@@ -299,18 +289,18 @@ export default function LandingBawaan({
     target: jipingRef,
     offset: ["start end", "end start"],
   });
-  const jipingGambarY = useTransform(progresJiping, [0, 1], ["-6%", "6%"]);
+  const jipingGambarY = useTransform(progresJiping, [0, 1], ["-12%", "12%"]);
 
-  // Scroll-Tracking untuk Bagian 03 (Otomatis ganti fase saat di-scroll di desktop)
+  // Scroll-Tracking untuk Bagian 03 (Otomatis ganti fase saat di-scroll)
   const splitStoryRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: progresSplit } = useScroll({
     target: splitStoryRef,
     offset: ["start center", "end center"],
   });
   useMotionValueEvent(progresSplit, "change", (v) => {
-    if (v > 0.52 && faseAktif !== "pengajar") {
+    if (v > 0.5 && faseAktif !== "pengajar") {
       setFaseAktif("pengajar");
-    } else if (v <= 0.52 && faseAktif !== "peserta") {
+    } else if (v <= 0.5 && faseAktif !== "peserta") {
       setFaseAktif("peserta");
     }
   });
@@ -321,8 +311,8 @@ export default function LandingBawaan({
     target: epilogRef,
     offset: ["start end", "end start"],
   });
-  const epilogParallaxY = useTransform(progresEpilog, [0, 1], ["-14%", "14%"]);
-  const epilogParallaxScale = useTransform(progresEpilog, [0, 0.5, 1], [1.18, 1.12, 1.18]);
+  const epilogParallaxY = useTransform(progresEpilog, [0, 1], ["-24%", "24%"]);
+  const epilogParallaxScale = useTransform(progresEpilog, [0, 0.5, 1], [1.22, 1.12, 1.22]);
 
   const dataAnalisis = SAMPEL_ANALISIS_KAJIAN[paketAnalisis];
 
@@ -441,47 +431,46 @@ export default function LandingBawaan({
 
       <main className="relative z-10 flex-1">
         {/* ================================================================== *
-         *  PROLOG — HERO EDITORIAL (DENGAN EFEK STICKY CURTAIN DI DESKTOP)    *
+         *  PROLOG + BAGIAN 01 DALAM SHARED STICKY CONTAINER (CURTAIN EFFECT)  *
          * ================================================================== */}
         <div ref={heroWrapRef} className="relative">
           <motion.section
-            style={
-              kurangiGerak
-                ? undefined
-                : { scale: skalaHeroHalus, opacity: opasitasHero }
-            }
-            className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12 sm:pt-14 sm:pb-20 lg:sticky lg:top-16 origin-top"
+            style={{ scale: skalaHeroHalus, opacity: opasitasHero }}
+            className="mx-auto max-w-6xl px-5 sm:px-8 pt-10 pb-20 sm:pt-20 sm:pb-32 sticky top-16 z-10 origin-top"
           >
-            <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               {/* Kolom Kiri: Tipografi Editorial */}
               <motion.div
                 initial={{ opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-7 space-y-5 sm:space-y-6"
+                className="lg:col-span-7 space-y-7 sm:space-y-8"
               >
-                <div className="inline-flex items-center gap-2 rounded-full backdrop-blur-xl bg-white/70 dark:bg-white/[0.07] border border-blue-200/80 dark:border-white/15 px-3.5 py-1.5 shadow-xs">
+                <div className="inline-flex items-center gap-2.5 rounded-full backdrop-blur-xl bg-white/70 dark:bg-white/[0.07] border border-blue-200/80 dark:border-white/15 px-4 py-1.5 shadow-xs">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-500 opacity-75" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#2563eb]" />
                   </span>
-                  <span className="text-[11px] font-black uppercase tracking-[0.16em] text-[#1e3a8a] dark:text-blue-300">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1e3a8a] dark:text-blue-300">
                     Evaluasi Kajian Intensif
                   </span>
                 </div>
 
-                <h1 className="text-[2.15rem] sm:text-5xl lg:text-[3.55rem] font-black leading-[1.08] tracking-tight text-slate-900 dark:text-white">
+                <h1
+                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  className="text-[2.15rem] sm:text-5xl lg:text-[3.35rem] font-semibold leading-[1.24] tracking-[0.005em] text-slate-900 dark:text-white"
+                >
                   Lebih dari Sekadar{" "}
-                  <span className="relative inline-block font-serif italic font-bold text-[#ea580c] dark:text-orange-400">
+                  <span className="italic text-[#ea580c] dark:text-orange-400">
                     &ldquo;Jiping&rdquo;
                   </span>
                   .{" "}
-                  <span className="block mt-1 bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-indigo-600 dark:from-white dark:via-blue-200 dark:to-blue-400 bg-clip-text text-transparent">
+                  <span className="block mt-2 bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-indigo-600 dark:from-white dark:via-blue-200 dark:to-blue-400 bg-clip-text text-transparent">
                     Ikat Faidah Ilmu dengan Muroja&apos;ah Terukur.
                   </span>
                 </h1>
 
-                <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="max-w-xl text-base sm:text-[1.08rem] leading-[1.8] tracking-[0.01em] text-slate-600 dark:text-slate-300">
                   Platform ulangan online untuk mendampingi kajian rutin —
                   mendorong peserta aktif mencatat, memudahkan{" "}
                   <em className="not-italic font-semibold text-slate-800 dark:text-slate-100">
@@ -568,8 +557,8 @@ export default function LandingBawaan({
                 <div className="relative rounded-[2rem] p-2.5 sm:p-3 backdrop-blur-2xl bg-white/55 dark:bg-white/[0.06] border border-white/80 dark:border-white/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_30px_70px_-20px_rgba(15,23,42,0.25)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_30px_80px_-20px_rgba(0,0,0,0.8)]">
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.45rem] bg-slate-900">
                     <motion.div
-                      style={kurangiGerak ? undefined : { y: gambarHeroY }}
-                      className="relative h-[112%] w-full -top-[6%]"
+                      style={{ y: gambarHeroY }}
+                      className="relative h-[116%] w-full -top-[8%]"
                     >
                       <Image
                         src={
@@ -614,36 +603,38 @@ export default function LandingBawaan({
               </motion.div>
             </div>
           </motion.section>
-        </div>
 
         {/* ================================================================== *
          *  BAGIAN 01 — PETA PEMAHAMAN (CURTAIN GLASS NAIK MENUTUPI HERO)      *
          * ================================================================== */}
         <section
           id="peta-pemahaman"
-          className="relative z-20 rounded-t-[2.25rem] sm:rounded-t-[3rem] backdrop-blur-3xl bg-white/75 dark:bg-[#0b1120]/85 border-t border-white/80 dark:border-white/12 shadow-[0_-24px_60px_-20px_rgba(15,23,42,0.12)] dark:shadow-[0_-28px_70px_-15px_rgba(0,0,0,0.75)] py-14 sm:py-24"
+          className="relative z-20 rounded-t-[2.25rem] sm:rounded-t-[3rem] backdrop-blur-3xl bg-white/80 dark:bg-[#0b1120]/90 border-t border-white/80 dark:border-white/15 shadow-[0_-24px_70px_-15px_rgba(15,23,42,0.2)] dark:shadow-[0_-30px_80px_-15px_rgba(0,0,0,0.85)] py-20 sm:py-32"
         >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-10 sm:space-y-12">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 space-y-12 sm:space-y-16">
             {/* Header Bagian 01 */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div className="space-y-2.5 max-w-2xl">
-                <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-[#2563eb] dark:text-blue-400">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="space-y-3.5 max-w-2xl">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#2563eb] dark:text-blue-400">
                   <span>01 / Dampak Nyata</span>
                 </span>
-                <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                <h2
+                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  className="text-2xl sm:text-4xl font-semibold tracking-[0.005em] text-slate-900 dark:text-white leading-[1.28]"
+                >
                   Tahu Kompetensi Peserta, Tepat Sasaran Mengulang Materi.
                 </h2>
               </div>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-md">
+              <p className="text-sm sm:text-base leading-[1.8] text-slate-600 dark:text-slate-300 max-w-md">
                 Begitu evaluasi selesai, baik pengajar maupun peserta langsung
                 memperoleh gambaran jernih—tanpa rekap manual berjam-jam.
               </p>
             </div>
 
             {/* Bento Grid 2 Kartu Utama */}
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className="grid gap-8 lg:grid-cols-12">
               {/* KARTU KIRI (7 Kolom): Untuk Pengajar — Analisis Butir Soal Interaktif */}
-              <KartuGlassSpotlight className="lg:col-span-7 p-5 sm:p-8">
+              <KartuGlassSpotlight className="lg:col-span-7 p-6 sm:p-9">
                 <div className="flex flex-col h-full justify-between space-y-6">
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -758,7 +749,7 @@ export default function LandingBawaan({
               </KartuGlassSpotlight>
 
               {/* KARTU KANAN (5 Kolom): Untuk Peserta — Tolok Ukur Muroja'ah & Sertifikat QR */}
-              <KartuGlassSpotlight className="lg:col-span-5 p-5 sm:p-8">
+              <KartuGlassSpotlight className="lg:col-span-5 p-6 sm:p-9">
                 <div className="flex flex-col h-full justify-between space-y-6">
                   <div className="space-y-4">
                     <div className="inline-flex items-center gap-2 rounded-xl bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
@@ -834,6 +825,7 @@ export default function LandingBawaan({
             </div>
           </div>
         </section>
+        </div>
 
         {/* ================================================================== *
          *  BAGIAN 02 — JEBAKAN "JIPING" (SCROLL TEXT REVEAL + GAMBAR 3D)      *
@@ -841,19 +833,19 @@ export default function LandingBawaan({
         <section
           id="jebakan-jiping"
           ref={jipingRef}
-          className="relative z-20 py-16 sm:py-24"
+          className="relative z-20 py-20 sm:py-32"
         >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
-            <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 space-y-16">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               {/* Kiri: Kinetic Scroll Word-by-Word Reveal */}
-              <div className="lg:col-span-7 space-y-5">
-                <span className="inline-flex items-center gap-2 rounded-full backdrop-blur-xl bg-orange-500/10 border border-orange-500/25 px-3.5 py-1 text-xs font-black uppercase tracking-[0.16em] text-[#c2410c] dark:text-orange-300">
+              <div className="lg:col-span-7 space-y-7">
+                <span className="inline-flex items-center gap-2 rounded-full backdrop-blur-xl bg-orange-500/10 border border-orange-500/25 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#c2410c] dark:text-orange-300">
                   02 / Mengapa Ini Dibutuhkan?
                 </span>
 
                 <ParagrafScrollReveal teks="Hadir di majelis, duduk menyimak, lalu pulang tanpa sebaris catatan. Kebiasaan 'jiping' — ngaji kuping — membuat faidah ilmu yang disampaikan ustadz perlahan menguap sebelum sempat diamalkan." />
 
-                <p className="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
+                <p className="text-sm sm:text-base leading-[1.85] tracking-[0.01em] text-slate-600 dark:text-slate-300 max-w-xl">
                   Tanpa evaluasi terjadwal, mencatat terasa opsional. Ketika ada
                   ulangan ringkas di setiap akhir bab, peserta terdorong
                   merapikan catatan dan menghidupkan kembali{" "}
@@ -869,8 +861,8 @@ export default function LandingBawaan({
                 <div className="relative rounded-[2rem] p-2.5 backdrop-blur-2xl bg-white/55 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 shadow-2xl overflow-hidden">
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.4rem] bg-[#090d16]">
                     <motion.div
-                      style={kurangiGerak ? undefined : { y: jipingGambarY }}
-                      className="relative h-[114%] w-full -top-[7%]"
+                      style={{ y: jipingGambarY }}
+                      className="relative h-[126%] w-full -top-[13%]"
                     >
                       <Image
                         src="/landing/story-jiping.jpg"
@@ -945,14 +937,17 @@ export default function LandingBawaan({
         <section
           id="cara-kerja"
           ref={splitStoryRef}
-          className="relative z-20 py-14 sm:py-24"
+          className="relative z-20 py-20 sm:py-32"
         >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8 sm:space-y-12">
-            <div className="max-w-2xl space-y-2.5">
-              <span className="text-xs font-black uppercase tracking-[0.18em] text-[#2563eb] dark:text-blue-400">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 space-y-10 sm:space-y-14">
+            <div className="max-w-2xl space-y-3.5">
+              <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#2563eb] dark:text-blue-400">
                 03 / Bagaimana Sistem Bekerja
               </span>
-              <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+              <h2
+                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                className="text-2xl sm:text-4xl font-semibold tracking-[0.005em] text-slate-900 dark:text-white leading-[1.28]"
+              >
                 Tenang bagi Peserta. Jujur &amp; Terkendali bagi Pengajar.
               </h2>
             </div>
@@ -984,8 +979,8 @@ export default function LandingBawaan({
             </div>
 
             <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-              {/* Kolom Kiri: 2 Blok Narasi yang Bisa Di-scroll / Diklik */}
-              <div className="lg:col-span-5 space-y-6 lg:space-y-16">
+              {/* Kolom Kiri: 2 Blok Narasi dengan Jarak Scroll Lega untuk Pinned Stage */}
+              <div className="lg:col-span-5 space-y-6 lg:space-y-44 lg:py-8">
                 {/* Narasi Fase Peserta */}
                 <div
                   onClick={() => setFaseAktif("peserta")}
@@ -1359,12 +1354,8 @@ export default function LandingBawaan({
             {/* Layer Latar Gambar dengan Real Scroll Parallax */}
             <motion.div
               aria-hidden="true"
-              style={
-                kurangiGerak
-                  ? undefined
-                  : { y: epilogParallaxY, scale: epilogParallaxScale }
-              }
-              className="pointer-events-none absolute -inset-y-16 inset-x-0"
+              style={{ y: epilogParallaxY, scale: epilogParallaxScale }}
+              className="pointer-events-none absolute -inset-y-32 inset-x-0"
             >
               <Image
                 src="/landing/epilog-parallax.jpg"
@@ -1395,11 +1386,14 @@ export default function LandingBawaan({
                 <span>Siap Dipasang di HP (PWA) &amp; Notifikasi Jadwal</span>
               </div>
 
-              <h2 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-black leading-[1.12] tracking-tight text-white">
+              <h2
+                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                className="text-2xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.25] tracking-[0.005em] text-white"
+              >
                 Jadikan Setiap Majelis Ilmu Lebih Berbekas.
               </h2>
 
-              <p className="text-sm sm:text-base leading-relaxed text-slate-200 max-w-xl mx-auto">
+              <p className="text-sm sm:text-base leading-[1.85] tracking-[0.01em] text-slate-200 max-w-xl mx-auto">
                 Bantu peserta mengikat catatan kajian dengan evaluasi yang
                 tenang, terarah, dan memberikan peta pemahaman nyata bagi
                 pengajar.
