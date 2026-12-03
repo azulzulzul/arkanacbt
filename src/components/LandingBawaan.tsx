@@ -537,92 +537,188 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   );
 
   const slideSertifikat = (
-    <div className="relative h-full w-full flex items-center rounded-[1.75rem] sm:rounded-[2.25rem] backdrop-blur-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 p-6 sm:p-10 lg:p-12 shadow-[0_28px_80px_-24px_rgba(15,23,42,0.16)]">
-      <div className="grid w-full gap-8 lg:grid-cols-12 items-center">
-        <div className="lg:col-span-5 space-y-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-emerald-700 dark:text-emerald-400">
-            01.B · Untuk Peserta
-          </span>
-          <h3
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            className="text-2xl sm:text-3xl lg:text-4xl font-normal leading-[1.24] text-slate-900 dark:text-white"
-          >
-            Nilai Instan &amp; Sertifikat{" "}
-            <span className="italic text-slate-400 dark:text-slate-500">
-              Terverifikasi QR.
-            </span>
-          </h3>
-          <p className="text-xs sm:text-sm leading-[1.85] text-slate-600 dark:text-slate-300">
-            Selesai mengerjakan, peserta langsung melihat capaian muroja&apos;ah,
-            papan peringkat, dan mengunduh sertifikat PDF/PNG yang keasliannya
-            dapat dipindai publik.
-          </p>
-        </div>
+    <div className="relative h-full w-full flex flex-col justify-center">
+      {/* Cahaya Ambient Halus */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-4 rounded-[2.5rem] bg-gradient-to-tr from-emerald-500/12 via-transparent to-blue-500/12 blur-3xl"
+      />
 
-        <div className="lg:col-span-7 relative py-4 sm:py-6">
-          {/* Kartu Sertifikat Bergaya Fisik */}
-          <div className="relative mx-auto max-w-md rounded-[1.5rem] bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#080d1a] p-5 sm:p-7 text-white shadow-[0_28px_70px_-20px_rgba(15,23,42,0.5)] border border-white/15 -rotate-1 hover:rotate-0 transition-transform duration-700">
-            <div className="rounded-xl border border-white/15 p-4 sm:p-6 space-y-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <p className="text-[10px] uppercase tracking-[0.26em] text-blue-200/80">
-                    Sertifikat Kelulusan
-                  </p>
-                  <p
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                    className="text-xl sm:text-2xl font-normal text-white"
-                  >
-                    Ahmad Fauzan
-                  </p>
-                  <p className="text-xs text-slate-300">
-                    Evaluasi Fikih Thaharah &amp; Shalat
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-white p-2 text-slate-900 shadow-lg shrink-0">
-                  <QrCode className="h-11 w-11" />
-                </div>
+      {/* Bezel Laptop Gelap Modern (Kembar dengan Slide 1 agar Scanning Mulus) */}
+      <div className="relative rounded-[1.5rem] sm:rounded-[2rem] bg-[#0c1222] p-2 sm:p-3.5 shadow-[0_32px_90px_-24px_rgba(15,23,42,0.45)] ring-1 ring-slate-900/10 dark:ring-white/15">
+        <div className="overflow-hidden rounded-[1.1rem] sm:rounded-[1.45rem] bg-[#0f172a] border border-white/10 text-white">
+          {/* Top Bar App */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 bg-[#0b1120] px-4 sm:px-5 py-2.5 sm:py-3">
+            <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-orange-400/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
               </div>
-
-              <div className="pt-4 border-t border-white/15 flex items-center justify-between text-xs text-slate-300">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
-                  <ShieldCheck className="h-4 w-4" />
-                  Nilai · 96 / 100
-                </span>
-                <span className="font-mono text-[11px] opacity-80">
-                  PDF &amp; PNG
-                </span>
+              <div className="hidden sm:flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1 text-[11px] font-mono text-slate-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                arkana.id/sertifikat/verifikasi
               </div>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-[11px] font-mono font-semibold text-emerald-300">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Terverifikasi QR
             </div>
           </div>
 
-          {/* FLOATING CUTOUT PNG — SEGEL VERIFIKASI 3D (HORIZONTAL PARALLAX) */}
-          <motion.div
-            style={{ x: segelX, rotate: segelRotate }}
-            className="pointer-events-none absolute -top-3 right-0 sm:right-2 z-20 w-20 sm:w-28 drop-shadow-[0_20px_28px_rgba(15,23,42,0.35)] will-change-transform"
-          >
-            <Image
-              src="/landing/obj-segel-verifikasi.png"
-              alt="Segel verifikasi sertifikat"
-              width={260}
-              height={285}
-              className="h-auto w-full object-contain"
-            />
-          </motion.div>
+          {/* Isi Layar Dashboard Peserta */}
+          <div className="p-4 sm:p-7 space-y-5 sm:space-y-6">
+            {/* Header Judul + 3 KPI Ringkas (Selaras dengan Slide 1) */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-emerald-300">
+                  Untuk Peserta · Hasil Instan &amp; Papan Peringkat
+                </p>
+                <h3
+                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  className="mt-1 text-xl sm:text-2xl font-normal text-white"
+                >
+                  Nilai Instan &amp; Sertifikat Terverifikasi QR
+                </h3>
+              </div>
 
-          {/* Floating Mini Podium Pill */}
-          <div className="relative sm:absolute sm:-bottom-1 sm:left-4 z-20 mt-4 sm:mt-0 inline-flex items-center gap-2.5 rounded-full backdrop-blur-2xl bg-white/95 dark:bg-[#0f172a]/95 border border-slate-200/80 dark:border-white/15 px-4 py-2 shadow-xl text-xs">
-            <Trophy className="h-3.5 w-3.5 text-[#ea580c]" />
-            <span className="font-semibold text-slate-900 dark:text-white">
-              #1 Ahmad · 96
-            </span>
-            <span className="text-slate-300 dark:text-slate-600">|</span>
-            <span className="text-slate-600 dark:text-slate-300">
-              #2 Nadia · 92
-            </span>
+              <div className="flex items-center gap-5 sm:gap-7">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                    Nilai Akhir
+                  </p>
+                  <p className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-emerald-400">
+                    96
+                  </p>
+                </div>
+                <div className="h-7 w-px bg-white/10" />
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                    Peringkat
+                  </p>
+                  <p className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-orange-400">
+                    #1
+                  </p>
+                </div>
+                <div className="h-7 w-px bg-white/10" />
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                    Format
+                  </p>
+                  <p className="font-mono text-lg sm:text-xl font-semibold text-white">
+                    PDF · PNG
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Area Visual Utama (Sejajar Tinggi dengan Grafik Batang Slide 1) */}
+            <div className="grid gap-4 sm:gap-6 lg:grid-cols-12 items-center min-h-[168px] sm:min-h-[184px]">
+              {/* Kiri: Preview Sertifikat + Floating PNG Segel 3D */}
+              <div className="lg:col-span-7 relative">
+                <div className="relative rounded-2xl bg-gradient-to-br from-[#172554] via-[#111c3d] to-[#080d1a] p-4 sm:p-5 border border-white/15 shadow-xl">
+                  <div className="rounded-xl border border-white/12 p-3.5 sm:p-4 flex items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <p className="text-[9px] uppercase tracking-[0.26em] text-blue-200/80">
+                        Sertifikat Kelulusan
+                      </p>
+                      <p
+                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                        className="text-lg sm:text-2xl font-normal text-white"
+                      >
+                        Ahmad Fauzan
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-slate-300">
+                        Evaluasi Fikih Thaharah &amp; Shalat
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-white p-2 text-slate-900 shadow-md shrink-0">
+                      <QrCode className="h-10 w-10 sm:h-11 sm:w-11" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* FLOATING CUTOUT PNG — SEGEL VERIFIKASI 3D */}
+                <motion.div
+                  style={{ x: segelX, rotate: segelRotate }}
+                  className="pointer-events-none absolute -top-5 -right-2 sm:-right-3 z-20 w-16 sm:w-22 drop-shadow-[0_18px_24px_rgba(0,0,0,0.5)] will-change-transform"
+                >
+                  <Image
+                    src="/landing/obj-segel-verifikasi.png"
+                    alt="Segel verifikasi sertifikat"
+                    width={260}
+                    height={285}
+                    className="h-auto w-full object-contain"
+                  />
+                </motion.div>
+              </div>
+
+              {/* Kanan: Mini Papan Peringkat Live */}
+              <div className="lg:col-span-5 space-y-2">
+                {[
+                  { rank: "#1", nama: "Ahmad Fauzan", skor: "96", top: true },
+                  { rank: "#2", nama: "Nadia Rahma", skor: "92", top: false },
+                  { rank: "#3", nama: "Bilal Al-Fatih", skor: "89", top: false },
+                ].map((r) => (
+                  <div
+                    key={r.rank}
+                    className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 border text-xs ${
+                      r.top
+                        ? "bg-blue-500/15 border-blue-400/35 text-white"
+                        : "bg-white/[0.03] border-white/10 text-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`font-mono text-[11px] font-bold ${
+                          r.top ? "text-orange-300" : "text-slate-400"
+                        }`}
+                      >
+                        {r.rank}
+                      </span>
+                      <span className={r.top ? "font-semibold" : ""}>
+                        {r.nama}
+                      </span>
+                    </div>
+                    <span className="font-mono font-semibold tabular-nums text-emerald-300">
+                      {r.skor}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Callout Verifikasi Bawah (Selaras dengan Bar Diagnostik Slide 1) */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 sm:p-4">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                  <Trophy className="h-3.5 w-3.5" />
+                </span>
+                <div>
+                  <p className="text-xs sm:text-sm font-medium text-white">
+                    Keaslian sertifikat dapat dipindai publik via kode QR
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-slate-300">
+                    Tersedia langsung untuk diunduh dalam format PDF cetak &amp; PNG siap bagikan
+                  </p>
+                </div>
+              </div>
+
+              <span className="shrink-0 self-start sm:self-center inline-flex items-center rounded-full bg-emerald-500/20 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
+                Scan QR Valid
+              </span>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Base / Lip Laptop Tipis */}
+      <div
+        aria-hidden="true"
+        className="mx-auto h-2.5 w-[86%] rounded-b-2xl bg-gradient-to-b from-slate-300 to-slate-400 dark:from-slate-700 dark:to-slate-800 shadow-md"
+      />
     </div>
   );
 
