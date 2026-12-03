@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard,
   BookOpen,
@@ -15,6 +16,7 @@ import {
   X,
   ExternalLink,
   ShieldCheck,
+  ArrowLeftRight,
 } from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
 import type { PeranPengguna } from "@/types/database";
@@ -60,6 +62,7 @@ export default function AdminSidebar({
     {
       href: "/admin",
       label: "Dasbor Utama",
+      labelSingkat: "Dasbor",
       ikon: LayoutDashboard,
       tepat: true,
       tampil: true,
@@ -67,6 +70,7 @@ export default function AdminSidebar({
     {
       href: "/admin/ujian",
       label: "Ujian & Bank Soal",
+      labelSingkat: "Ujian",
       ikon: BookOpen,
       tepat: false,
       tampil: true,
@@ -74,6 +78,7 @@ export default function AdminSidebar({
     {
       href: "/admin/hasil",
       label: "Hasil & Percobaan",
+      labelSingkat: "Hasil",
       ikon: BarChart3,
       tepat: false,
       tampil: adalahAdmin,
@@ -81,6 +86,7 @@ export default function AdminSidebar({
     {
       href: "/admin/leaderboard",
       label: "Papan Peringkat",
+      labelSingkat: "Peringkat",
       ikon: Trophy,
       tepat: false,
       tampil: adalahAdmin,
@@ -88,6 +94,7 @@ export default function AdminSidebar({
     {
       href: "/admin/sertifikat",
       label: "Template Sertifikat",
+      labelSingkat: "Sertifikat",
       ikon: Award,
       tepat: false,
       tampil: adalahAdmin,
@@ -95,6 +102,7 @@ export default function AdminSidebar({
     {
       href: "/admin/pengguna",
       label: "Pengguna & Peran",
+      labelSingkat: "Pengguna",
       ikon: Users,
       tepat: false,
       tampil: adalahAdmin,
@@ -102,6 +110,7 @@ export default function AdminSidebar({
     {
       href: "/admin/pengaturan",
       label: "Pengaturan Situs",
+      labelSingkat: "Pengaturan",
       ikon: Settings,
       tepat: false,
       tampil: adalahAdmin,
@@ -245,22 +254,105 @@ export default function AdminSidebar({
         {renderKontenNav(false)}
       </aside>
 
-      {/* 2. Responsive Mobile Drawer with Overlay */}
-      {mobileTerbuka && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          {/* Backdrop Blur */}
-          <div
-            className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs transition-opacity duration-300"
-            onClick={onTutupMobile}
-            aria-hidden="true"
-          />
+      {/* 2. Mobile Icon-Grid Floating Menu (Khusus Mobile, Bukan Sidebar) */}
+      <AnimatePresence>
+        {mobileTerbuka && (
+          <div className="fixed inset-0 z-50 lg:hidden flex items-end sm:items-center justify-center p-4 pb-20 sm:pb-4">
+            {/* Backdrop Blur */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
+              onClick={onTutupMobile}
+              aria-hidden="true"
+            />
 
-          {/* Drawer Slide-in Panel */}
-          <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white/90 dark:bg-[#090e1c]/90 backdrop-blur-xl shadow-2xl z-50 flex flex-col border-r border-slate-200 dark:border-white/[0.1] animate-in slide-in-from-left duration-300">
-            {renderKontenNav(true)}
+            {/* Floating Icon-Grid Card (4 Kolom ala Referensi) */}
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu Navigasi Admin"
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 20 }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+              className="relative z-10 w-full max-w-[360px] rounded-[2rem] bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 p-5 shadow-[0_24px_70px_-16px_rgba(15,23,42,0.45)]"
+            >
+              {/* Grid 4 Kolom Squircle Icon + 1 Kata Label */}
+              <div className="grid grid-cols-4 gap-x-2.5 gap-y-4">
+                {daftarMenu.map((item) => {
+                  const aktif = item.tepat
+                    ? pathname === item.href
+                    : pathname === item.href ||
+                      pathname.startsWith(item.href + "/");
+                  const Ikon = item.ikon;
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onTutupMobile}
+                      className="group flex flex-col items-center gap-1.5 focus:outline-none"
+                    >
+                      <span
+                        className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-all duration-200 active:scale-95 ${
+                          aktif
+                            ? "bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/30"
+                            : "bg-slate-100/95 dark:bg-white/[0.08] text-slate-800 dark:text-slate-100 group-hover:bg-slate-200/80 dark:group-hover:bg-white/[0.14]"
+                        }`}
+                      >
+                        <Ikon className="h-6 w-6" strokeWidth={1.8} />
+                      </span>
+                      <span
+                        className={`text-[11px] leading-tight text-center tracking-tight ${
+                          aktif
+                            ? "font-bold text-blue-600 dark:text-blue-400"
+                            : "font-medium text-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        {item.labelSingkat}
+                      </span>
+                    </Link>
+                  );
+                })}
+
+                {/* Portal Peserta (Icon Swap) */}
+                <Link
+                  href="/ujian"
+                  onClick={onTutupMobile}
+                  className="group flex flex-col items-center gap-1.5 focus:outline-none"
+                >
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100/95 dark:bg-white/[0.08] text-slate-800 dark:text-slate-100 group-hover:bg-slate-200/80 dark:group-hover:bg-white/[0.14] transition-all duration-200 active:scale-95">
+                    <ArrowLeftRight className="h-6 w-6" strokeWidth={1.8} />
+                  </span>
+                  <span className="text-[11px] font-medium leading-tight text-center tracking-tight text-slate-700 dark:text-slate-300">
+                    Peserta
+                  </span>
+                </Link>
+
+                {/* Keluar / Logout */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onTutupMobile();
+                    tanganiKeluar();
+                  }}
+                  className="group flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer"
+                >
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 group-hover:bg-rose-100 dark:group-hover:bg-rose-500/25 transition-all duration-200 active:scale-95">
+                    <LogOut className="h-6 w-6" strokeWidth={1.8} />
+                  </span>
+                  <span className="text-[11px] font-medium leading-tight text-center tracking-tight text-rose-600 dark:text-rose-400">
+                    Keluar
+                  </span>
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </>
   );
 }
