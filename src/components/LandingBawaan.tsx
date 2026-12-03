@@ -17,14 +17,19 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   Check,
   Clock,
   FileSpreadsheet,
+  GraduationCap,
+  MoveHorizontal,
   QrCode,
   RotateCcw,
   ShieldCheck,
+  Shuffle,
   Trophy,
   Wifi,
+  WifiOff,
 } from "lucide-react";
 import SakelarTema from "@/components/SakelarTema";
 import type { LandingSection, PengaturanSitus } from "@/types/database";
@@ -105,63 +110,121 @@ function NarasiJipingReveal({
 }
 
 /* ========================================================================== *
- *  DATA DUMMY KAYA UNTUK VISUALISASI FITUR                                   *
+ *  DATA DUMMY TERKURASI (PREVIEW REAL UI ANALISIS BUTIR SOAL)                *
  * ========================================================================== */
-interface ButirDummy {
-  no: string;
+interface ButirSulitDummy {
+  peringkat: number;
+  soal: string;
   persen: number;
-  topik: string;
-  rekomendasi: string;
-  status: "kritis" | "sedang" | "kuat";
+  rasio: string;
+  level: "merah" | "oranye" | "hijau";
 }
 
 const DATA_ANALISIS: Record<
   "fikih" | "aqidah",
   {
-    judul: string;
+    label: string;
     peserta: number;
-    rataRata: string;
-    kritisCount: number;
-    defaultNo: string;
-    butir: ButirDummy[];
+    totalSoal: number;
+    butir: ButirSulitDummy[];
   }
 > = {
   fikih: {
-    judul: "Fikih Ibadah — Thaharah & Shalat",
+    label: "Fikih Ibadah",
     peserta: 84,
-    rataRata: "78.4",
-    kritisCount: 2,
-    defaultNo: "04",
+    totalSoal: 10,
     butir: [
-      { no: "01", persen: 92, topik: "Rukun wudhu yang disepakati", rekomendasi: "Dikuasai sangat baik", status: "kuat" },
-      { no: "02", persen: 88, topik: "Pembagian air mutlak & musta'mal", rekomendasi: "Dikuasai dengan baik", status: "kuat" },
-      { no: "03", persen: 74, topik: "Tata cara tayammum saat uzur", rekomendasi: "Cukup dipahami jamaah", status: "sedang" },
-      { no: "04", persen: 32, topik: "Syarat sah vs syarat wajib shalat", rekomendasi: "Perlu ditegaskan ulang pekan depan", status: "kritis" },
-      { no: "05", persen: 81, topik: "Batas waktu shalat fardhu", rekomendasi: "Dikuasai dengan baik", status: "kuat" },
-      { no: "06", persen: 67, topik: "Sujud sahwi sebelum & sesudah salam", rekomendasi: "Perlu 1 contoh kasus tambahan", status: "sedang" },
-      { no: "07", persen: 94, topik: "Niat dan takbiratul ihram", rekomendasi: "Dikuasai sangat baik", status: "kuat" },
-      { no: "08", persen: 41, topik: "Masbuq dalam shalat berjamaah", rekomendasi: "Perlu praktik singkat di majelis", status: "kritis" },
-      { no: "09", persen: 76, topik: "Pembatal wudhu menurut jumhur", rekomendasi: "Cukup dipahami jamaah", status: "sedang" },
-      { no: "10", persen: 89, topik: "Adab menuju masjid & shaf", rekomendasi: "Dikuasai dengan baik", status: "kuat" },
+      {
+        peringkat: 1,
+        soal: "Apa perbedaan mendasar syarat sah dan syarat wajib shalat?",
+        persen: 22,
+        rasio: "18/84",
+        level: "merah",
+      },
+      {
+        peringkat: 2,
+        soal: "Kapan sujud sahwi dilakukan sebelum salam menurut jumhur?",
+        persen: 28,
+        rasio: "24/84",
+        level: "merah",
+      },
+      {
+        peringkat: 3,
+        soal: "Bagaimana ketentuan makmum masbuq yang mendapati imam ruku'?",
+        persen: 46,
+        rasio: "39/84",
+        level: "oranye",
+      },
+      {
+        peringkat: 4,
+        soal: "Apa saja perkara yang membatalkan wudhu secara disepakati?",
+        persen: 58,
+        rasio: "49/84",
+        level: "oranye",
+      },
+      {
+        peringkat: 5,
+        soal: "Manakah yang termasuk kategori air mutlak untuk bersuci?",
+        persen: 79,
+        rasio: "66/84",
+        level: "hijau",
+      },
+      {
+        peringkat: 6,
+        soal: "Sebutkan urutan rukun wudhu yang wajib dipenuhi.",
+        persen: 91,
+        rasio: "76/84",
+        level: "hijau",
+      },
     ],
   },
   aqidah: {
-    judul: "Ushul Aqidah — Pengantar Tauhid",
+    label: "Aqidah Dasar",
     peserta: 96,
-    rataRata: "82.6",
-    kritisCount: 1,
-    defaultNo: "06",
+    totalSoal: 10,
     butir: [
-      { no: "01", persen: 95, topik: "Adab penuntut ilmu di majelis", rekomendasi: "Dikuasai sangat baik", status: "kuat" },
-      { no: "02", persen: 86, topik: "Makna syahadat secara bahasa & istilah", rekomendasi: "Dikuasai dengan baik", status: "kuat" },
-      { no: "03", persen: 79, topik: "Pembagian tauhid dan penerapannya", rekomendasi: "Dipahami dengan baik", status: "sedang" },
-      { no: "04", persen: 91, topik: "Rukun iman yang enam", rekomendasi: "Dikuasai sangat baik", status: "kuat" },
-      { no: "05", persen: 84, topik: "Keutamaan ikhlas dalam beramal", rekomendasi: "Dikuasai dengan baik", status: "kuat" },
-      { no: "06", persen: 36, topik: "Dua syarat diterimanya amal & konsekuensinya", rekomendasi: "Perlu ditegaskan ulang pekan depan", status: "kritis" },
-      { no: "07", persen: 72, topik: "Konsep tawakkal dan ikhtiar", rekomendasi: "Cukup dipahami jamaah", status: "sedang" },
-      { no: "08", persen: 88, topik: "Hakikat ibadah hati, lisan, dan anggota badan", rekomendasi: "Dikuasai dengan baik", status: "kuat" },
-      { no: "09", persen: 90, topik: "Bahaya riya dalam ketaatan", rekomendasi: "Dikuasai sangat baik", status: "kuat" },
-      { no: "10", persen: 93, topik: "Buah keimanan dalam keseharian", rekomendasi: "Dikuasai sangat baik", status: "kuat" },
+      {
+        peringkat: 1,
+        soal: "Apa dua syarat utama diterimanya amal ibadah seorang hamba?",
+        persen: 24,
+        rasio: "23/96",
+        level: "merah",
+      },
+      {
+        peringkat: 2,
+        soal: "Bagaimana perbedaan tauhid rububiyah dan tauhid uluhiyah?",
+        persen: 31,
+        rasio: "30/96",
+        level: "merah",
+      },
+      {
+        peringkat: 3,
+        soal: "Apa konsekuensi ucapan syahadat dalam ibadah harian?",
+        persen: 52,
+        rasio: "50/96",
+        level: "oranye",
+      },
+      {
+        peringkat: 4,
+        soal: "Bagaimana sikap tawakkal yang benar disertai ikhtiar?",
+        persen: 64,
+        rasio: "61/96",
+        level: "oranye",
+      },
+      {
+        peringkat: 5,
+        soal: "Apa bahaya riya terhadap keikhlasan amal ketaatan?",
+        persen: 82,
+        rasio: "79/96",
+        level: "hijau",
+      },
+      {
+        peringkat: 6,
+        soal: "Sebutkan enam rukun iman yang wajib diyakini.",
+        persen: 94,
+        rasio: "90/96",
+        level: "hijau",
+      },
     ],
   },
 };
@@ -170,15 +233,6 @@ const OPSI_DEMO = [
   { label: "A", teks: "Mencatat poin ushul lalu bermuroja'ah sebelum pekan berikutnya" },
   { label: "B", teks: "Cukup menyimak di majelis tanpa catatan maupun evaluasi" },
   { label: "C", teks: "Menyimpan rekaman kajian tanpa pernah dibuka kembali" },
-];
-
-const PESERTA_PROCTOR = [
-  { inisial: "AF", nama: "Ahmad Fauzan", progres: "10/10", status: "selesai" as const },
-  { inisial: "NR", nama: "Nadia Rahma", progres: "08/10", status: "fokus" as const },
-  { inisial: "RP", nama: "Rizki Pratama", progres: "07/10", status: "peringatan" as const },
-  { inisial: "BA", nama: "Bilal Al-Fatih", progres: "09/10", status: "fokus" as const },
-  { inisial: "SA", nama: "Siti Aisyah", progres: "10/10", status: "selesai" as const },
-  { inisial: "HZ", nama: "Hamzah Zaki", progres: "06/10", status: "fokus" as const },
 ];
 
 /* ========================================================================== *
@@ -194,16 +248,31 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
     setLewatHero(y > 60);
   });
 
-  // Interaktif Bagian 01 (Laptop Monitor Analisis Butir Soal)
+  // Interaktif Bagian 01 (Preview Real UI Analisis Butir Soal)
   const [tabAnalisis, setTabAnalisis] = useState<"fikih" | "aqidah">("fikih");
-  const [soalAktif, setSoalAktif] = useState<string>("04");
 
-  // Interaktif Bagian 03 (Device Mockup Peserta ↔ Pengajar)
-  const [tabSistem, setTabSistem] = useState<"peserta" | "pengajar">("peserta");
+  // Interaktif Bagian 03 (X-Ray Curtain Slider: Layar Peserta ⇄ X-Ray Sistem)
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const [posisiTirai, setPosisiTirai] = useState(52);
+  const [sedangGeser, setSedangGeser] = useState(false);
   const [skalaFont, setSkalaFont] = useState<"kecil" | "normal" | "besar">("normal");
   const [opsiAktif, setOpsiAktif] = useState("A");
   const [tersimpan, setTersimpan] = useState(false);
+  const [modeOffline, setModeOffline] = useState(false);
+  const [pelanggaran, setPelanggaran] = useState(1);
+  const [seedIndex, setSeedIndex] = useState(0);
   const [detikTimer, setDetikTimer] = useState(872); // 14:32
+
+  const DAFTAR_SEED = ["#8F4A", "#3C9E", "#B21D", "#6E7F"];
+  const seedAktif = DAFTAR_SEED[seedIndex % DAFTAR_SEED.length];
+
+  function updatePosisiDariClientX(clientX: number) {
+    const el = sliderRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const persen = ((clientX - rect.left) / rect.width) * 100;
+    setPosisiTirai(Math.min(94, Math.max(6, persen)));
+  }
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -228,21 +297,31 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   const heroTextY = useTransform(progresCurtain, [0, 0.5], ["0%", "18%"]);
   const heroTextOpacity = useTransform(progresCurtain, [0, 0.42], [1, 0.12]);
 
-  // 1B. HORIZONTAL SCROLL DECK (BAGIAN 01 — AWWWARDS 2-SLIDE PINNED DECK)
+  // 1B. HORIZONTAL SCROLL DECK (BAGIAN 01 — PINNED DI HP & DESKTOP + VERTICAL DEPTH PARALLAX)
   const deckRef = useRef<HTMLElement>(null);
   const { scrollYProgress: progresDeckRaw } = useScroll({
     target: deckRef,
     offset: ["start start", "end end"],
+  });
+  const { scrollYProgress: progresDeckVert } = useScroll({
+    target: deckRef,
+    offset: ["start end", "end start"],
   });
   const progresDeck = useSpring(progresDeckRaw, {
     stiffness: 115,
     damping: 26,
     mass: 0.35,
   });
-  // Track 180vw (2 slide @ 90vw): Slide 2 langsung mengintip 10vw di kanan (Awwwards peeking), lalu bergeser mulus ke Slide 2
+  // Track 180vw (2 slide @ 90vw): Slide 2 mengintip 10vw di kanan, lalu bergeser mulus ke Slide 2 di HP & Desktop
   const deckX = useTransform(progresDeck, [0.06, 0.92], ["0%", "-44.44%"]);
-  const segelX = useTransform(progresDeck, [0.15, 0.95], [44, -14]);
-  const segelRotate = useTransform(progresDeck, [0.15, 0.95], [-10, 5]);
+  // Depth Parallax Vertikal: PNG di BELAKANG card (z-0, lambat) & di DEPAN card (z-30, cepat)
+  const deckBgPngY = useTransform(progresDeckVert, [0, 1], [120, -140]);
+  const deckBgPngRotate = useTransform(progresDeckVert, [0, 1], [-10, 10]);
+  const deckFgPngY = useTransform(progresDeckVert, [0, 1], [150, -170]);
+  const deckFgPngRotate = useTransform(progresDeckVert, [0, 1], [14, -12]);
+  const segelX = useTransform(progresDeck, [0.15, 0.95], [40, -12]);
+  const segelY = useTransform(progresDeckVert, [0, 1], [35, -45]);
+  const segelRotate = useTransform(progresDeck, [0.15, 0.95], [-10, 6]);
   const [slideDeck, setSlideDeck] = useState<1 | 2>(1);
   useMotionValueEvent(progresDeckRaw, "change", (v) => {
     const target: 1 | 2 = v > 0.48 ? 2 : 1;
@@ -262,20 +341,6 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   const jipingTakeawayY = useTransform(progresJiping, [0.76, 0.9], [16, 0]);
   const jipingHintOpacity = useTransform(progresJiping, [0, 0.72, 0.85], [0.8, 0.8, 0]);
 
-  // 3. PINNED SPLIT-STORY (BAGIAN 03)
-  const splitStoryRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: progresSplit } = useScroll({
-    target: splitStoryRef,
-    offset: ["start center", "end center"],
-  });
-  useMotionValueEvent(progresSplit, "change", (v) => {
-    if (v > 0.5 && tabSistem !== "pengajar") {
-      setTabSistem("pengajar");
-    } else if (v <= 0.5 && tabSistem !== "peserta") {
-      setTabSistem("peserta");
-    }
-  });
-
   // 4. EPILOG — TRUE MULTI-LAYER PARALLAX (offset ["start end", "end end"] agar penuh 0→1 di dasar halaman!)
   const epilogRef = useRef<HTMLElement>(null);
   const { scrollYProgress: progresEpilog } = useScroll({
@@ -288,15 +353,6 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
   const lenteraRotate = useTransform(progresEpilog, [0, 1], [-6, 5]);
 
   const analisis = DATA_ANALISIS[tabAnalisis];
-  const butirTerpilih =
-    analisis.butir.find((b) => b.no === soalAktif) ||
-    analisis.butir.find((b) => b.no === analisis.defaultNo) ||
-    analisis.butir[0];
-
-  function gantiTabAnalisis(tab: "fikih" | "aqidah") {
-    setTabAnalisis(tab);
-    setSoalAktif(DATA_ANALISIS[tab].defaultNo);
-  }
 
   function pilihOpsi(label: string) {
     setOpsiAktif(label);
@@ -308,220 +364,203 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
    *  SLIDE 01 & SLIDE 02 UNTUK HORIZONTAL SCROLL DECK (BAGIAN 01)            *
    * ======================================================================== */
   const slideAnalisis = (
-    <div className="relative h-full w-full flex items-center rounded-[1.75rem] sm:rounded-[2.25rem] backdrop-blur-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 p-6 sm:p-10 lg:p-12 shadow-[0_28px_80px_-24px_rgba(15,23,42,0.16)]">
-      <div className="grid w-full gap-8 lg:grid-cols-12 items-center">
+    <div className="relative h-full w-full flex items-center rounded-[1.5rem] sm:rounded-[2.25rem] backdrop-blur-2xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 p-4 sm:p-8 lg:p-10 shadow-[0_28px_80px_-24px_rgba(15,23,42,0.16)]">
+      <div className="grid w-full gap-5 lg:gap-8 lg:grid-cols-12 items-center">
         {/* Kiri: Judul & Penjelasan Ringkas (Sama Seperti Slide 02) */}
-        <div className="lg:col-span-5 space-y-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#2563eb] dark:text-blue-400">
+        <div className="lg:col-span-4 space-y-2.5 sm:space-y-4">
+          <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.26em] text-[#2563eb] dark:text-blue-400">
             01.A · Untuk Pengajar
           </span>
           <h3
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            className="text-2xl sm:text-3xl lg:text-4xl font-normal leading-[1.24] text-slate-900 dark:text-white"
+            className="text-xl sm:text-3xl lg:text-[2.15rem] font-normal leading-[1.22] text-slate-900 dark:text-white"
           >
             Analisis Butir Soal{" "}
             <span className="italic text-slate-400 dark:text-slate-500">
-              Terpantau Sistem.
+              Otomatis dari Sistem.
             </span>
           </h3>
-          <p className="text-xs sm:text-sm leading-[1.85] text-slate-600 dark:text-slate-300">
-            Grafik penguasaan tiap nomor soal langsung terbaca begitu evaluasi
-            usai, agar pengajar tahu persis bab mana yang perlu ditegaskan
-            ulang di majelis berikutnya.
+          <p className="text-[11px] sm:text-sm leading-[1.75] text-slate-600 dark:text-slate-300">
+            Soal tersulit langsung diurutkan dari persentase benar terendah agar
+            pengajar tahu persis materi yang perlu ditegaskan ulang.
           </p>
         </div>
 
-        {/* Kanan: Layar Laptop Monitor Interaktif */}
-        <div className="lg:col-span-7 relative">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-blue-500/12 via-transparent to-orange-500/10 blur-2xl"
-          />
-
-          <div className="relative rounded-[1.25rem] sm:rounded-[1.5rem] bg-[#0c1222] p-1.5 sm:p-2.5 shadow-[0_24px_65px_-18px_rgba(15,23,42,0.45)] ring-1 ring-slate-900/10 dark:ring-white/15">
-            <div className="overflow-hidden rounded-[0.95rem] sm:rounded-[1.15rem] bg-[#0f172a] border border-white/10 text-white">
-              {/* Top Bar App */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0b1120] px-3.5 py-2.5">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-red-500/80" />
-                    <span className="h-2 w-2 rounded-full bg-orange-400/80" />
-                    <span className="h-2 w-2 rounded-full bg-emerald-400/80" />
+        {/* Kanan: Preview Real UI Panel Admin Arkana-LMS (/admin/hasil → Analisis Soal) */}
+        <div className="lg:col-span-8 relative">
+          <div className="overflow-hidden rounded-2xl bg-[#070d1f] border border-slate-800/90 text-white shadow-[0_24px_65px_-16px_rgba(15,23,42,0.55)]">
+            <div className="flex">
+              {/* Mini Sidebar Real UI Admin (Desktop/Tablet) */}
+              <aside className="hidden sm:flex w-36 shrink-0 flex-col justify-between border-r border-white/10 bg-[#050915] p-3 text-[10px]">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#2563eb] text-white">
+                      <GraduationCap className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="leading-tight">
+                      <p className="font-semibold text-[10px] text-white">Arkana-LMS</p>
+                      <p className="text-[8px] tracking-wider text-slate-400">ADMIN PANEL</p>
+                    </div>
                   </div>
-                  <div className="hidden sm:flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-mono text-slate-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    arkana.id/analisis-butir
-                  </div>
-                </div>
 
-                <div className="inline-flex rounded-full bg-white/[0.07] p-0.5 text-[10px] sm:text-[11px] font-medium">
-                  <button
-                    type="button"
-                    onClick={() => gantiTabAnalisis("fikih")}
-                    className={`rounded-full px-2.5 py-0.5 transition-all cursor-pointer ${
-                      tabAnalisis === "fikih"
-                        ? "bg-white text-slate-950 font-semibold"
-                        : "text-slate-300 hover:text-white"
-                    }`}
-                  >
-                    Fikih
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => gantiTabAnalisis("aqidah")}
-                    className={`rounded-full px-2.5 py-0.5 transition-all cursor-pointer ${
-                      tabAnalisis === "aqidah"
-                        ? "bg-white text-slate-950 font-semibold"
-                        : "text-slate-300 hover:text-white"
-                    }`}
-                  >
-                    Aqidah
-                  </button>
-                </div>
-              </div>
-
-              {/* Isi Layar Dashboard */}
-              <div className="p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] sm:text-xs font-semibold text-white">
-                      {analisis.judul}
+                  <div className="space-y-1 text-slate-400">
+                    <p className="px-2 py-1 rounded-md">Dasbor Utama</p>
+                    <p className="px-2 py-1 rounded-md">Ujian &amp; Bank Soal</p>
+                    <p className="px-2 py-1.5 rounded-lg bg-gradient-to-r from-[#2563eb] to-blue-500 text-white font-semibold shadow-[0_0_16px_rgba(37,99,235,0.45)]">
+                      Hasil &amp; Percobaan
                     </p>
-                    <p className="text-[10px] font-mono text-slate-400">
-                      {analisis.peserta} Peserta · Rata-rata {analisis.rataRata}
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-orange-500/15 border border-orange-500/30 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-orange-300">
-                    {analisis.kritisCount} Soal Perlu Ulang
-                  </span>
-                </div>
-
-                {/* Grafik Batang Interaktif 10 Soal */}
-                <div className="relative pt-1">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-[56%] border-t border-dashed border-white/10"
-                  />
-
-                  <div className="grid grid-cols-10 gap-1.5 sm:gap-2 items-end h-28 sm:h-32 pt-3">
-                    {analisis.butir.map((b, idx) => {
-                      const aktif = butirTerpilih.no === b.no;
-                      const warnaBar =
-                        b.status === "kritis"
-                          ? "from-[#ea580c] to-orange-400"
-                          : b.status === "kuat"
-                          ? "from-emerald-600 to-emerald-400"
-                          : "from-[#2563eb] to-blue-400";
-
-                      return (
-                        <button
-                          key={`${tabAnalisis}-${b.no}`}
-                          type="button"
-                          onClick={() => setSoalAktif(b.no)}
-                          className="group flex flex-col items-center justify-end h-full gap-1 cursor-pointer focus:outline-none"
-                        >
-                          <span
-                            className={`font-mono text-[8px] sm:text-[10px] tabular-nums transition-opacity ${
-                              aktif
-                                ? b.status === "kritis"
-                                  ? "text-orange-300 font-bold opacity-100"
-                                  : "text-white font-bold opacity-100"
-                                : "text-slate-400 opacity-70 group-hover:opacity-100"
-                            }`}
-                          >
-                            {b.persen}%
-                          </span>
-
-                          <div className="relative w-full h-full flex items-end justify-center">
-                            <motion.div
-                              key={`${tabAnalisis}-bar-${b.no}`}
-                              initial={{ height: 0 }}
-                              whileInView={{ height: `${b.persen}%` }}
-                              viewport={{ once: true }}
-                              transition={{
-                                duration: 0.7,
-                                delay: idx * 0.035,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                              className={`w-full max-w-[22px] rounded-t bg-gradient-to-t ${warnaBar} transition-all duration-300 ${
-                                aktif
-                                  ? "ring-2 ring-white ring-offset-1 ring-offset-[#0f172a] opacity-100 shadow-[0_0_16px_rgba(234,88,12,0.45)]"
-                                  : "opacity-55 group-hover:opacity-90"
-                              }`}
-                            />
-                          </div>
-
-                          <span
-                            className={`font-mono text-[8px] sm:text-[9px] ${
-                              aktif ? "text-white font-semibold" : "text-slate-500"
-                            }`}
-                          >
-                            #{b.no}
-                          </span>
-                        </button>
-                      );
-                    })}
+                    <p className="px-2 py-1 rounded-md">Papan Peringkat</p>
+                    <p className="px-2 py-1 rounded-md">Template Sertifikat</p>
                   </div>
                 </div>
 
-                {/* Callout Diagnostik Real-Time */}
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${tabAnalisis}-${butirTerpilih.no}`}
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -5 }}
-                    transition={{ duration: 0.2 }}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 sm:p-3 ${
-                      butirTerpilih.status === "kritis"
-                        ? "bg-orange-500/10 border-orange-500/30"
-                        : "bg-white/[0.04] border-white/10"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold ${
-                          butirTerpilih.status === "kritis"
-                            ? "bg-[#ea580c] text-white"
-                            : butirTerpilih.status === "kuat"
-                            ? "bg-emerald-600 text-white"
-                            : "bg-[#2563eb] text-white"
-                        }`}
-                      >
-                        #{butirTerpilih.no}
+                <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[9px] text-emerald-300 font-medium">Sistem Aktif</span>
+                </div>
+              </aside>
+
+              {/* Area Konten Utama Real UI Analisis Soal */}
+              <div
+                className="flex-1 p-3 sm:p-4 space-y-3"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)",
+                  backgroundSize: "22px 22px",
+                }}
+              >
+                {/* Baris Tab + Chip Ujian */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#0c1428] p-1 text-[10px]">
+                    <span className="px-2 py-0.5 text-slate-400">
+                      Hasil Peserta{" "}
+                      <span className="ml-0.5 rounded bg-white/10 px-1 text-[9px] text-slate-300">
+                        {analisis.peserta}
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#2563eb] px-2.5 py-0.5 font-semibold text-white shadow-sm">
+                      <BarChart3 className="h-3 w-3" />
+                      Analisis Soal
+                      <span className="rounded bg-white/20 px-1 text-[9px]">
+                        {analisis.totalSoal}
+                      </span>
+                    </span>
+                  </div>
+
+                  {/* Chip Switcher Interaktif (Fikih Ibadah | Aqidah Dasar) */}
+                  <div className="inline-flex items-center gap-1.5 text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => setTabAnalisis("fikih")}
+                      className={`rounded-lg px-2.5 py-1 font-medium transition-all cursor-pointer ${
+                        tabAnalisis === "fikih"
+                          ? "bg-[#2563eb] text-white shadow-sm"
+                          : "bg-white/[0.06] text-slate-300 hover:bg-white/10"
+                      }`}
+                    >
+                      Fikih Ibadah
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTabAnalisis("aqidah")}
+                      className={`rounded-lg px-2.5 py-1 font-medium transition-all cursor-pointer ${
+                        tabAnalisis === "aqidah"
+                          ? "bg-[#2563eb] text-white shadow-sm"
+                          : "bg-white/[0.06] text-slate-300 hover:bg-white/10"
+                      }`}
+                    >
+                      Aqidah Dasar
+                    </button>
+                  </div>
+                </div>
+
+                {/* Panel Card Analisis Butir Soal (Soal Tersulit) */}
+                <div className="rounded-xl border border-white/10 bg-[#0a1224]/90 p-3 sm:p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400">
+                        <BarChart3 className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-white">
-                          {butirTerpilih.topik}
+                        <p className="text-[11px] sm:text-xs font-semibold text-white truncate">
+                          Analisis Butir Soal (Soal Tersulit)
                         </p>
-                        <p className="truncate text-[10px] sm:text-[11px] text-slate-300">
-                          {butirTerpilih.rekomendasi}
+                        <p className="hidden sm:block text-[9px] text-slate-400 truncate">
+                          Diurutkan dari persentase benar paling rendah untuk mendeteksi materi sulit.
                         </p>
                       </div>
                     </div>
-
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
-                        butirTerpilih.status === "kritis"
-                          ? "bg-orange-500/20 text-orange-300"
-                          : butirTerpilih.status === "kuat"
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : "bg-blue-500/20 text-blue-300"
-                      }`}
-                    >
-                      {butirTerpilih.persen}%
+                    <span className="shrink-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] text-slate-200">
+                      {analisis.label}
                     </span>
-                  </motion.div>
-                </AnimatePresence>
+                  </div>
+
+                  {/* Grid 2 Kolom Peringkat Sulit #1 - #6 (HP tampil 4 item agar muat 100dvh, sm+ tampil 6 item) */}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={tabAnalisis}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.22 }}
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    >
+                      {analisis.butir.map((b, idx) => {
+                        const badgeClass =
+                          b.level === "merah"
+                            ? "bg-red-500/15 text-red-300 border-red-500/30"
+                            : b.level === "oranye"
+                            ? "bg-orange-500/15 text-orange-300 border-orange-500/30"
+                            : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+                        const barClass =
+                          b.level === "merah"
+                            ? "bg-gradient-to-r from-[#dc2626] to-rose-500"
+                            : b.level === "oranye"
+                            ? "bg-gradient-to-r from-[#ea580c] to-orange-400"
+                            : "bg-gradient-to-r from-emerald-600 to-emerald-400";
+
+                        return (
+                          <div
+                            key={`${tabAnalisis}-${b.peringkat}`}
+                            className={`${
+                              idx >= 3 ? "hidden sm:block" : "block"
+                            } rounded-lg border border-white/10 bg-[#0e172c]/90 p-2.5 space-y-1.5`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[9px] font-medium text-slate-400">
+                                Peringkat Sulit #{b.peringkat}
+                              </span>
+                              <span
+                                className={`rounded-full border px-1.5 py-0.5 font-mono text-[8.5px] font-semibold tabular-nums ${badgeClass}`}
+                              >
+                                {b.persen}% benar ({b.rasio})
+                              </span>
+                            </div>
+                            <p className="text-[10.5px] leading-snug text-slate-100 line-clamp-1">
+                              {b.soal}
+                            </p>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                whileInView={{ width: `${b.persen}%` }}
+                                viewport={{ once: true }}
+                                transition={{
+                                  duration: 0.75,
+                                  delay: idx * 0.06,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className={`h-full rounded-full ${barClass}`}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
           </div>
-
-          {/* Base / Lip Laptop Tipis */}
-          <div
-            aria-hidden="true"
-            className="mx-auto h-2 w-[84%] rounded-b-xl bg-gradient-to-b from-slate-300 to-slate-400 dark:from-slate-700 dark:to-slate-800 shadow"
-          />
         </div>
       </div>
     </div>
@@ -587,10 +626,10 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
             </div>
           </div>
 
-          {/* FLOATING CUTOUT PNG — SEGEL VERIFIKASI 3D (HORIZONTAL PARALLAX) */}
+          {/* FLOATING CUTOUT PNG — SEGEL VERIFIKASI 3D (VERTICAL + HORIZONTAL PARALLAX) */}
           <motion.div
-            style={{ x: segelX, rotate: segelRotate }}
-            className="pointer-events-none absolute -top-3 right-0 sm:right-2 z-20 w-20 sm:w-28 drop-shadow-[0_20px_28px_rgba(15,23,42,0.35)] will-change-transform"
+            style={{ x: segelX, y: segelY, rotate: segelRotate }}
+            className="pointer-events-none absolute -top-3 right-0 sm:right-2 z-30 w-20 sm:w-28 drop-shadow-[0_20px_28px_rgba(15,23,42,0.35)] will-change-transform"
           >
             <Image
               src="/landing/obj-segel-verifikasi.png"
@@ -769,25 +808,39 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
           </section>
 
           {/* ================================================================ *
-           *  BAGIAN 01 — AWWWARDS PINNED HORIZONTAL SCROLL DECK (2 SLIDE)     *
-           *  (Desktop: Sticky 100dvh + Partial Peeking + Spring Inertia;      *
-           *   Mobile: Native Horizontal Touch Snap Carousel)                  *
+           *  BAGIAN 01 — PINNED HORIZONTAL SCROLL DECK (HP & DESKTOP)         *
+           *  + MULTI-LAYER VERTICAL PARALLAX PNG (BELAKANG & DEPAN CARD)      *
            * ================================================================ */}
           <section
             id="peta-pemahaman"
             ref={deckRef}
-            className="relative z-20 scroll-mt-16 rounded-t-[2.25rem] sm:rounded-t-[3.25rem] bg-[#f8f9fb] dark:bg-[#090e1a] border-t border-white/70 dark:border-white/10 shadow-[0_-30px_90px_rgba(0,0,0,0.45)] py-20 lg:py-0 lg:h-[210dvh]"
+            className="relative z-20 scroll-mt-16 rounded-t-[2.25rem] sm:rounded-t-[3.25rem] bg-[#f8f9fb] dark:bg-[#090e1a] border-t border-white/70 dark:border-white/10 shadow-[0_-30px_90px_rgba(0,0,0,0.45)] h-[215dvh]"
           >
-            <div className="lg:sticky lg:top-0 lg:h-[100dvh] lg:flex lg:flex-col lg:justify-center lg:pt-20 lg:pb-8 overflow-hidden">
-              {/* Header Editorial + Chapter Progress Indicator (Awwwards Affordance) */}
-              <div className="mx-auto w-full max-w-6xl px-6 sm:px-10 mb-8 lg:mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#2563eb] dark:text-blue-400">
+            <div className="sticky top-0 h-[100dvh] flex flex-col justify-center pt-16 sm:pt-20 pb-4 sm:pb-8 overflow-hidden">
+              {/* DEPTH LAYER BELAKANG CARD (z-0, Parallax Vertikal Lambat — Terlihat Samar di Balik Frosted Glass) */}
+              <motion.div
+                style={{ y: deckBgPngY, rotate: deckBgPngRotate }}
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-6 right-[-8%] sm:right-[4%] z-0 w-56 sm:w-80 lg:w-[400px] opacity-45 dark:opacity-55 will-change-transform"
+              >
+                <Image
+                  src="/landing/obj-prisma-arsitektur.png"
+                  alt=""
+                  width={447}
+                  height={560}
+                  className="h-auto w-full object-contain"
+                />
+              </motion.div>
+
+              {/* Header Editorial + Chapter Progress Indicator (Tampil di HP & Desktop) */}
+              <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-10 mb-4 sm:mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4">
+                <div className="space-y-1 sm:space-y-2">
+                  <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-[#2563eb] dark:text-blue-400">
                     01 — Peta Pemahaman
                   </span>
                   <h2
                     style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                    className="text-2xl sm:text-4xl font-normal leading-[1.2] text-slate-900 dark:text-white"
+                    className="text-xl sm:text-4xl font-normal leading-[1.2] text-slate-900 dark:text-white"
                   >
                     Terpantau Langsung.{" "}
                     <span className="italic text-slate-400 dark:text-slate-500">
@@ -796,9 +849,9 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                   </h2>
                 </div>
 
-                {/* Desktop Spatial Affordance: Counter 01/02 + Horizontal Progress Bar */}
-                <div className="hidden lg:flex flex-col items-end gap-2 shrink-0">
-                  <div className="flex items-center gap-3 text-xs">
+                {/* Spatial Affordance: Counter 01/02 + Horizontal Progress Bar (HP & Desktop) */}
+                <div className="flex flex-col sm:items-end gap-1.5 shrink-0">
+                  <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs">
                     <span
                       className={`font-medium transition-colors ${
                         slideDeck === 1
@@ -818,50 +871,50 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                     >
                       Sertifikat Peserta
                     </span>
-                    <span className="ml-2 font-mono text-xs font-semibold text-[#2563eb] dark:text-blue-400">
+                    <span className="ml-1 sm:ml-2 font-mono text-[11px] sm:text-xs font-semibold text-[#2563eb] dark:text-blue-400">
                       0{slideDeck} / 02
                     </span>
                   </div>
-                  <div className="h-[2px] w-56 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                  <div className="h-[2px] w-44 sm:w-56 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                     <motion.div
                       style={{ scaleX: progresDeck, transformOrigin: "0% 50%" }}
                       className="h-full w-full bg-gradient-to-r from-[#2563eb] via-orange-500 to-emerald-500"
                     />
                   </div>
                 </div>
-
-                {/* Mobile Swipe Hint */}
-                <p className="lg:hidden text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Geser ke samping untuk melihat sertifikat →
-                </p>
               </div>
 
-              {/* DESKTOP: PINNED HORIZONTAL TRACK (180vw = 2 × 90vw, Slide 2 Peeking 10vw di Kanan!) */}
-              <div className="hidden lg:block w-full overflow-hidden">
+              {/* MIDGROUND: PINNED HORIZONTAL TRACK (z-10, Aktif di HP & Desktop, Slide 2 Peeking 10vw di Kanan!) */}
+              <div className="relative z-10 w-full overflow-hidden">
                 <motion.div
                   style={{ x: deckX }}
                   className="flex w-[180%] items-stretch will-change-transform"
                 >
                   {/* SLIDE 01 (90vw) */}
-                  <div className="w-1/2 shrink-0 pl-10 pr-6 xl:pl-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] xl:pr-8">
+                  <div className="w-1/2 shrink-0 pl-4 pr-2.5 sm:pl-10 sm:pr-6 xl:pl-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] xl:pr-8">
                     {slideAnalisis}
                   </div>
                   {/* SLIDE 02 (90vw — Mengintip 10vw di Kanan Saat Slide 01 Aktif) */}
-                  <div className="w-1/2 shrink-0 pl-6 pr-10 xl:pl-8 xl:pr-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]">
+                  <div className="w-1/2 shrink-0 pl-2.5 pr-4 sm:pl-6 sm:pr-10 xl:pl-8 xl:pr-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]">
                     {slideSertifikat}
                   </div>
                 </motion.div>
               </div>
 
-              {/* MOBILE (< lg): NATIVE HORIZONTAL TOUCH SNAP CAROUSEL */}
-              <div className="flex lg:hidden overflow-x-auto snap-x snap-mandatory gap-5 px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="w-[88vw] shrink-0 snap-center">
-                  {slideAnalisis}
-                </div>
-                <div className="w-[88vw] shrink-0 snap-center">
-                  {slideSertifikat}
-                </div>
-              </div>
+              {/* DEPTH LAYER DEPAN CARD (z-30, Parallax Vertikal Cepat — Melayang di Depan Card!) */}
+              <motion.div
+                style={{ y: deckFgPngY, rotate: deckFgPngRotate }}
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-4 left-2 sm:left-[4%] z-30 w-16 sm:w-24 lg:w-28 drop-shadow-[0_24px_36px_rgba(15,23,42,0.38)] will-change-transform"
+              >
+                <Image
+                  src="/landing/obj-prisma-arsitektur.png"
+                  alt=""
+                  width={447}
+                  height={560}
+                  className="h-auto w-full object-contain"
+                />
+              </motion.div>
             </div>
           </section>
         </div>
@@ -952,15 +1005,17 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
         </section>
 
         {/* ================================================================== *
-         *  BAGIAN 03 — PINNED SPLIT-STORY (HP PESERTA ↔ LAPTOP PENGAJAR)      *
+         *  BAGIAN 03 — X-RAY INTERACTIVE CURTAIN SLIDER (HP & DESKTOP)        *
+         *  (Geser tirai kiri–kanan: Layar Tenang Peserta ⇄ X-Ray Sistem)      *
          * ================================================================== */}
         <section
           id="cara-kerja"
-          className="relative z-20 scroll-mt-16 bg-[#f8f9fb] dark:bg-[#090e1a] py-28 sm:py-44"
+          className="relative z-20 scroll-mt-16 bg-[#f8f9fb] dark:bg-[#090e1a] py-24 sm:py-36"
         >
-          <div className="mx-auto max-w-6xl px-6 sm:px-10 space-y-16 sm:space-y-24">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-              <div className="space-y-5">
+          <div className="mx-auto max-w-6xl px-5 sm:px-10 space-y-10 sm:space-y-14">
+            {/* Header Editorial Ringkas + Preset Cepat */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="space-y-4">
                 <span className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2563eb] dark:text-blue-400">
                   03 — Cara Kerja Sistem
                 </span>
@@ -968,332 +1023,437 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                   style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                   className="text-3xl sm:text-5xl font-normal leading-[1.2] text-slate-900 dark:text-white"
                 >
-                  Tenang di Genggaman,
+                  Tenang di Permukaan,
                   <br />
                   <span className="italic text-slate-400 dark:text-slate-500">
-                    Jujur dalam Pengawasan.
+                    Jujur di Balik Layar.
                   </span>
                 </h2>
               </div>
 
-              <div className="inline-flex self-start rounded-full bg-slate-200/80 dark:bg-white/[0.07] p-1.5 text-xs sm:text-sm font-medium">
+              {/* Preset Cepat Posisi Tirai (Enak Diklik di HP & Desktop) */}
+              <div className="inline-flex self-start rounded-full bg-slate-200/80 dark:bg-white/[0.07] p-1 text-xs font-medium">
                 <button
                   type="button"
-                  onClick={() => setTabSistem("peserta")}
-                  className={`rounded-full px-5 py-2.5 transition-all cursor-pointer ${
-                    tabSistem === "peserta"
-                      ? "bg-white text-slate-950 font-semibold shadow-sm"
+                  onClick={() => setPosisiTirai(92)}
+                  className={`rounded-full px-3.5 sm:px-4 py-2 transition-all cursor-pointer ${
+                    posisiTirai >= 75
+                      ? "bg-white text-slate-950 font-semibold shadow-xs"
                       : "text-slate-600 dark:text-slate-300"
                   }`}
                 >
-                  Sisi Peserta
+                  Layar Peserta
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTabSistem("pengajar")}
-                  className={`rounded-full px-5 py-2.5 transition-all cursor-pointer ${
-                    tabSistem === "pengajar"
-                      ? "bg-white text-slate-950 font-semibold shadow-sm"
+                  onClick={() => setPosisiTirai(50)}
+                  className={`rounded-full px-3.5 sm:px-4 py-2 transition-all cursor-pointer ${
+                    posisiTirai > 25 && posisiTirai < 75
+                      ? "bg-white text-slate-950 font-semibold shadow-xs"
                       : "text-slate-600 dark:text-slate-300"
                   }`}
                 >
-                  Sisi Pengajar
+                  50 / 50
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPosisiTirai(8)}
+                  className={`rounded-full px-3.5 sm:px-4 py-2 transition-all cursor-pointer ${
+                    posisiTirai <= 25
+                      ? "bg-white text-slate-950 font-semibold shadow-xs"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  X-Ray Sistem
                 </button>
               </div>
             </div>
 
-            <div
-              ref={splitStoryRef}
-              className="grid gap-12 lg:grid-cols-12 lg:items-start"
-            >
-              {/* Kolom Kiri: Minimalis & Lega (Tanpa Daftar Bullet Panjang) */}
-              <div className="lg:col-span-4 space-y-6 lg:space-y-10">
+            {/* PANGGUNG TIRAI X-RAY INTERAKTIF */}
+            <div className="space-y-5">
+              <div
+                ref={sliderRef}
+                className="relative min-h-[500px] sm:min-h-[530px] w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] border border-slate-200/90 dark:border-white/15 shadow-[0_32px_90px_-24px_rgba(15,23,42,0.3)] select-none touch-pan-y"
+              >
+                {/* ========================================================== *
+                 *  LAPISAN BAWAH (KANAN): X-RAY PENGAWASAN SISTEM REAL-TIME  *
+                 * ========================================================== */}
                 <div
-                  onClick={() => setTabSistem("peserta")}
-                  className={`cursor-pointer lg:min-h-[60dvh] flex flex-col justify-center rounded-3xl p-7 border transition-all duration-500 ${
-                    tabSistem === "peserta"
-                      ? "bg-white dark:bg-white/[0.05] border-blue-200 dark:border-blue-500/35 shadow-sm opacity-100"
-                      : "bg-transparent border-transparent opacity-40 hover:opacity-75"
-                  }`}
+                  className="absolute inset-0 bg-[#060b18] text-white p-5 sm:p-9 flex flex-col justify-between"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(to right, rgba(37,99,235,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,0.09) 1px, transparent 1px)",
+                    backgroundSize: "28px 28px",
+                  }}
                 >
-                  <div className="space-y-4">
-                    <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#2563eb] dark:text-blue-400">
-                      03.A · Layar Peserta
-                    </span>
-                    <h3
-                      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                      className="text-2xl sm:text-3xl font-normal leading-snug text-slate-900 dark:text-white"
-                    >
-                      Nyaman Dibaca di HP, Tetap Aman Saat Sinyal Lemah.
-                    </h3>
-                    <p className="text-sm leading-[1.9] text-slate-600 dark:text-slate-300">
-                      Ukuran huruf A-/A+, teks Arab-Latin jernih, dan cadangan
-                      jawaban offline otomatis di browser.
-                    </p>
+                  {/* Top Telemetry Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="h-2 w-2 rounded-full bg-orange-400 animate-pulse" />
+                      <span className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-blue-300">
+                        X-Ray Sistem · Proctor Engine
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 font-mono text-[10px] sm:text-[11px]">
+                      <span className="rounded-md bg-blue-500/15 border border-blue-500/30 px-2.5 py-1 text-blue-200">
+                        SEED {seedAktif} · ACAK AKTIF
+                      </span>
+                      <span className="hidden sm:inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-emerald-300">
+                        <FileSpreadsheet className="h-3 w-3" />
+                        Ekspor .xlsx
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Isi Telemetry X-Ray (Tersinkron Langsung dengan Aksi Peserta!) */}
+                  <div className="my-auto grid gap-4 sm:gap-5 md:grid-cols-12 py-4">
+                    {/* Kartu Status Engine */}
+                    <div className="md:col-span-5 space-y-3">
+                      <div className="rounded-2xl border border-white/10 bg-[#0b1328]/90 p-4 space-y-2">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                          Status Koneksi &amp; Cadangan
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${
+                              modeOffline ? "text-orange-300" : "text-emerald-300"
+                            }`}
+                          >
+                            {modeOffline ? (
+                              <WifiOff className="h-4 w-4" />
+                            ) : (
+                              <Wifi className="h-4 w-4" />
+                            )}
+                            {modeOffline
+                              ? "Offline Cache Aktif"
+                              : "Tersinkron Real-Time"}
+                          </span>
+                          <span className="font-mono text-[10px] text-slate-400">
+                            IndexedDB
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-relaxed">
+                          {modeOffline
+                            ? "Sinyal terputus — jawaban tetap aman di penyimpanan lokal browser."
+                            : `Jawaban terakhir (Opsi ${opsiAktif}) terenkripsi & tersimpan otomatis.`}
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl border border-white/10 bg-[#0b1328]/90 p-4 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                            Integritas Sesi
+                          </p>
+                          <p
+                            className={`mt-1 text-sm font-semibold ${
+                              pelanggaran > 0
+                                ? "text-orange-300"
+                                : "text-emerald-300"
+                            }`}
+                          >
+                            {pelanggaran > 0
+                              ? `${pelanggaran} / 3 Pindah Tab Tercatat`
+                              : "Sesi Bersih · Fokus Penuh"}
+                          </p>
+                        </div>
+                        {pelanggaran > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setPelanggaran(0)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1.5 text-[11px] font-medium text-white cursor-pointer transition-colors"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Audit Log Berstempel Waktu */}
+                    <div className="md:col-span-7 rounded-2xl border border-white/10 bg-[#0b1328]/90 p-4 sm:p-5 flex flex-col justify-between space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-blue-300">
+                          Audit Log Berstempel Waktu
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-400">
+                          LIVE STREAM
+                        </span>
+                      </div>
+
+                      <div className="space-y-2.5 font-mono text-[11px]">
+                        <div className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-3 py-2 text-slate-300">
+                          <span>Urutan soal diacak ({seedAktif}) · Wake Lock aktif</span>
+                          <span className="text-slate-500 shrink-0">20:10</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-3 py-2 text-emerald-300">
+                          <span>
+                            Soal #04 dijawab: Opsi {opsiAktif} (
+                            {modeOffline ? "simpan lokal" : "cloud sync"})
+                          </span>
+                          <span className="text-slate-500 shrink-0">20:14</span>
+                        </div>
+                        {pelanggaran > 0 ? (
+                          <div className="flex items-center justify-between gap-2 rounded-lg bg-orange-500/15 border border-orange-500/35 px-3 py-2 text-orange-200">
+                            <span className="flex items-center gap-1.5">
+                              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                              Pindah tab terdeteksi ({pelanggaran}/3 toleransi)
+                            </span>
+                            <span className="text-orange-300 shrink-0">20:14</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-emerald-300">
+                            <span className="flex items-center gap-1.5">
+                              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                              Sesi direset pengajar — status bersih
+                            </span>
+                            <span className="text-emerald-400 shrink-0">Barusan</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer Label X-Ray */}
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-2 border-t border-white/10">
+                    <span>Sisi Pengajar &amp; Pengawasan</span>
+                    <span className="text-orange-300">← Geser ke kiri untuk X-Ray penuh</span>
                   </div>
                 </div>
 
+                {/* ========================================================== *
+                 *  LAPISAN ATAS (KIRI): LAYAR TENANG PESERTA (CLIP-PATH)      *
+                 * ========================================================== */}
                 <div
-                  onClick={() => setTabSistem("pengajar")}
-                  className={`cursor-pointer lg:min-h-[60dvh] flex flex-col justify-center rounded-3xl p-7 border transition-all duration-500 ${
-                    tabSistem === "pengajar"
-                      ? "bg-white dark:bg-white/[0.05] border-orange-200 dark:border-orange-500/35 shadow-sm opacity-100"
-                      : "bg-transparent border-transparent opacity-40 hover:opacity-75"
+                  style={{
+                    clipPath: `inset(0 ${100 - posisiTirai}% 0 0)`,
+                  }}
+                  className={`absolute inset-0 bg-white dark:bg-[#0f172a] text-slate-900 dark:text-white p-5 sm:p-9 flex flex-col justify-between ${
+                    sedangGeser ? "" : "transition-[clip-path] duration-300 ease-out"
                   }`}
                 >
-                  <div className="space-y-4">
-                    <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#ea580c] dark:text-orange-400">
-                      03.B · Monitor Pengajar
+                  {/* Header Ruang Ujian Peserta */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-4">
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-500/15 px-3 py-1 font-mono text-xs font-semibold text-[#1e3a8a] dark:text-blue-300">
+                        <Clock className="h-3.5 w-3.5" />
+                        {menitStr}:{detikStr}
+                      </span>
+                      <span className="font-mono text-xs text-slate-400">
+                        SOAL 04 / 20
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-medium ${
+                          modeOffline
+                            ? "text-[#ea580c] dark:text-orange-400"
+                            : "text-emerald-700 dark:text-emerald-400"
+                        }`}
+                      >
+                        {modeOffline ? (
+                          <>
+                            <WifiOff className="h-3.5 w-3.5" />
+                            Disimpan lokal
+                          </>
+                        ) : tersimpan ? (
+                          "✓ Tersimpan barusan"
+                        ) : (
+                          "● Auto-save"
+                        )}
+                      </span>
+
+                      <div className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 dark:bg-white/10 p-0.5">
+                        {(
+                          [
+                            ["kecil", "A-"],
+                            ["normal", "A"],
+                            ["besar", "A+"],
+                          ] as const
+                        ).map(([k, l]) => (
+                          <button
+                            key={k}
+                            type="button"
+                            onClick={() => setSkalaFont(k)}
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition-all cursor-pointer ${
+                              skalaFont === k
+                                ? "bg-white text-slate-950 shadow-xs"
+                                : "text-slate-500 dark:text-slate-300"
+                            }`}
+                          >
+                            {l}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Konten Soal Peserta */}
+                  <div className="my-auto max-w-2xl space-y-4 py-4">
+                    {pelanggaran > 0 && (
+                      <div className="inline-flex items-center gap-2 rounded-xl bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-500/30 px-3 py-1.5 text-[11px] sm:text-xs font-medium text-[#ea580c] dark:text-orange-300">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                        Peringatan {pelanggaran}/3: Mohon tetap di layar evaluasi.
+                      </div>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <p
+                        dir="rtl"
+                        className={`font-serif text-slate-900 dark:text-white leading-loose ${
+                          skalaFont === "kecil"
+                            ? "text-lg"
+                            : skalaFont === "besar"
+                            ? "text-3xl"
+                            : "text-2xl"
+                        }`}
+                      >
+                        قَيِّدُوا الْعِلْمَ بِالْكِتَابِ
+                      </p>
+                      <p
+                        className={`font-medium leading-relaxed text-slate-700 dark:text-slate-200 ${
+                          skalaFont === "kecil"
+                            ? "text-xs sm:text-sm"
+                            : skalaFont === "besar"
+                            ? "text-base sm:text-lg"
+                            : "text-sm sm:text-base"
+                        }`}
+                      >
+                        Langkah terbaik agar faidah kajian rutin tidak mudah
+                        menguap adalah...
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      {OPSI_DEMO.map((o) => {
+                        const aktif = opsiAktif === o.label;
+                        return (
+                          <button
+                            key={o.label}
+                            type="button"
+                            onClick={() => pilihOpsi(o.label)}
+                            className={`w-full text-left flex items-center gap-3 rounded-xl p-3 border transition-all cursor-pointer ${
+                              aktif
+                                ? "border-[#2563eb] bg-blue-50/80 dark:bg-blue-500/15"
+                                : "border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20"
+                            }`}
+                          >
+                            <span
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                                aktif
+                                  ? "bg-[#2563eb] text-white"
+                                  : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
+                              }`}
+                            >
+                              {aktif ? <Check className="h-3.5 w-3.5" /> : o.label}
+                            </span>
+                            <span className="text-xs sm:text-sm leading-snug text-slate-700 dark:text-slate-200">
+                              {o.teks}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Footer Label Peserta */}
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                    <span className="text-[#2563eb] dark:text-blue-400">
+                      Sisi Peserta · Fokus Membaca
                     </span>
-                    <h3
-                      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                      className="text-2xl sm:text-3xl font-normal leading-snug text-slate-900 dark:text-white"
-                    >
-                      Pengawasan Senyap &amp; Audit Otomatis.
-                    </h3>
-                    <p className="text-sm leading-[1.9] text-slate-600 dark:text-slate-300">
-                      Soal teracak per peserta, perpindahan tab tercatat
-                      berstempel waktu, dengan kendali reset dan ekspor Excel
-                      1 klik.
-                    </p>
+                    <span className="hidden sm:inline">Geser tirai ke kanan →</span>
+                  </div>
+                </div>
+
+                {/* ========================================================== *
+                 *  GARIS PEMISAH & HANDLE DRAG TIRAI (TOUCH-FRIENDLY!)       *
+                 * ========================================================== */}
+                <div
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Geser tirai perbandingan layar peserta dan X-Ray sistem"
+                  aria-valuemin={6}
+                  aria-valuemax={94}
+                  aria-valuenow={Math.round(posisiTirai)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowLeft")
+                      setPosisiTirai((p) => Math.max(6, p - 6));
+                    if (e.key === "ArrowRight")
+                      setPosisiTirai((p) => Math.min(94, p + 6));
+                  }}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    setSedangGeser(true);
+                    updatePosisiDariClientX(e.clientX);
+                  }}
+                  onPointerMove={(e) => {
+                    if (!sedangGeser) return;
+                    updatePosisiDariClientX(e.clientX);
+                  }}
+                  onPointerUp={(e) => {
+                    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                      e.currentTarget.releasePointerCapture(e.pointerId);
+                    }
+                    setSedangGeser(false);
+                  }}
+                  onPointerCancel={() => setSedangGeser(false)}
+                  style={{ left: `${posisiTirai}%` }}
+                  className={`absolute inset-y-0 z-30 -ml-6 w-12 flex items-center justify-center cursor-ew-resize touch-none ${
+                    sedangGeser ? "" : "transition-[left] duration-300 ease-out"
+                  }`}
+                >
+                  {/* Garis Vertikal Bercahaya */}
+                  <div className="h-full w-[2px] bg-gradient-to-b from-[#2563eb] via-white to-[#ea580c] shadow-[0_0_24px_rgba(37,99,235,0.75)]" />
+
+                  {/* Knob Bulat Tengah */}
+                  <div className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-white text-slate-950 shadow-[0_10px_32px_rgba(0,0,0,0.45)] ring-4 ring-blue-500/25">
+                    <MoveHorizontal className="h-5 w-5" />
                   </div>
                 </div>
               </div>
 
-              {/* Kolom Kanan: PINNED DEVICE STAGE (HP MOCKUP ↔ LAPTOP PROCTOR) */}
-              <div className="lg:col-span-8 lg:sticky lg:top-24">
-                <div className="relative flex min-h-[540px] items-center justify-center rounded-[2.25rem] bg-gradient-to-br from-slate-200/70 via-white to-blue-50/70 dark:from-white/[0.04] dark:via-[#0d1426] dark:to-blue-950/20 border border-slate-200/80 dark:border-white/10 p-6 sm:p-10">
-                  <AnimatePresence mode="wait">
-                    {tabSistem === "peserta" ? (
-                      /* === MOCKUP LAYAR HP PESERTA INTERAKTIF === */
-                      <motion.div
-                        key="device-hp"
-                        initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -18, scale: 0.97 }}
-                        transition={{ duration: 0.3 }}
-                        className="relative w-full max-w-[350px]"
-                      >
-                        {/* Frame Smartphone */}
-                        <div className="rounded-[2.6rem] bg-[#0b1120] p-3 shadow-[0_32px_80px_-20px_rgba(15,23,42,0.55)] ring-1 ring-white/15">
-                          <div className="overflow-hidden rounded-[2rem] bg-white dark:bg-[#0f172a] text-slate-900 dark:text-white">
-                            {/* Status Bar HP + Dynamic Island */}
-                            <div className="flex items-center justify-between px-5 pt-3 pb-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                              <span>20:14</span>
-                              <span className="h-4 w-20 rounded-full bg-slate-950" />
-                              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                                <Wifi className="h-3 w-3" />
-                                100%
-                              </span>
-                            </div>
+              {/* BAR SIMULASI INTERAKTIF DI THUMB-ZONE (UJI REAKSI KEDUA SISI!) */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 px-4 sm:px-6 py-3.5">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Coba uji sistem lalu geser tirainya:
+                </span>
 
-                            {/* Header Ruang Ujian HP */}
-                            <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 px-4 py-3">
-                              <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#1e3a8a] dark:text-blue-300">
-                                <Clock className="h-3.5 w-3.5" />
-                                {menitStr}:{detikStr}
-                              </div>
-
-                              <div className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 dark:bg-white/10 p-0.5">
-                                {(
-                                  [
-                                    ["kecil", "A-"],
-                                    ["normal", "A"],
-                                    ["besar", "A+"],
-                                  ] as const
-                                ).map(([k, l]) => (
-                                  <button
-                                    key={k}
-                                    type="button"
-                                    onClick={() => setSkalaFont(k)}
-                                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer ${
-                                      skalaFont === k
-                                        ? "bg-white dark:bg-white text-slate-950 shadow-xs"
-                                        : "text-slate-500 dark:text-slate-300"
-                                    }`}
-                                  >
-                                    {l}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-
-                            {/* Konten Soal di Layar HP */}
-                            <div className="p-4 space-y-4">
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="font-mono text-slate-400">
-                                  SOAL 04 / 20
-                                </span>
-                                <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                                  {tersimpan ? "✓ Tersimpan barusan" : "● Auto-save"}
-                                </span>
-                              </div>
-
-                              <div className="space-y-2">
-                                <p
-                                  dir="rtl"
-                                  className={`font-serif text-slate-900 dark:text-white leading-loose ${
-                                    skalaFont === "kecil"
-                                      ? "text-base"
-                                      : skalaFont === "besar"
-                                      ? "text-2xl"
-                                      : "text-xl"
-                                  }`}
-                                >
-                                  قَيِّدُوا الْعِلْمَ بِالْكِتَابِ
-                                </p>
-                                <p
-                                  className={`font-medium leading-relaxed text-slate-700 dark:text-slate-200 ${
-                                    skalaFont === "kecil"
-                                      ? "text-xs"
-                                      : skalaFont === "besar"
-                                      ? "text-[15px]"
-                                      : "text-[13px]"
-                                  }`}
-                                >
-                                  Langkah terbaik agar faidah kajian tidak mudah
-                                  menguap adalah...
-                                </p>
-                              </div>
-
-                              <div className="space-y-2">
-                                {OPSI_DEMO.map((o) => {
-                                  const aktif = opsiAktif === o.label;
-                                  return (
-                                    <button
-                                      key={o.label}
-                                      type="button"
-                                      onClick={() => pilihOpsi(o.label)}
-                                      className={`w-full text-left flex items-center gap-2.5 rounded-xl p-3 border transition-all cursor-pointer ${
-                                        aktif
-                                          ? "border-[#2563eb] bg-blue-50/80 dark:bg-blue-500/15"
-                                          : "border-slate-200/80 dark:border-white/10"
-                                      }`}
-                                    >
-                                      <span
-                                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
-                                          aktif
-                                            ? "bg-[#2563eb] text-white"
-                                            : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
-                                        }`}
-                                      >
-                                        {aktif ? <Check className="h-3 w-3" /> : o.label}
-                                      </span>
-                                      <span className="text-xs leading-snug text-slate-700 dark:text-slate-200">
-                                        {o.teks}
-                                      </span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModeOffline((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer border ${
+                      modeOffline
+                        ? "bg-orange-500/15 border-orange-500/40 text-[#ea580c] dark:text-orange-300"
+                        : "bg-slate-100 dark:bg-white/[0.06] border-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-white/10"
+                    }`}
+                  >
+                    {modeOffline ? (
+                      <Wifi className="h-3.5 w-3.5" />
                     ) : (
-                      /* === MOCKUP LAYAR MONITOR PROCTOR PENGAJAR === */
-                      <motion.div
-                        key="device-proctor"
-                        initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -18, scale: 0.97 }}
-                        transition={{ duration: 0.3 }}
-                        className="w-full"
-                      >
-                        <div className="rounded-2xl bg-[#0c1222] p-2.5 shadow-[0_32px_80px_-20px_rgba(15,23,42,0.5)] ring-1 ring-white/15">
-                          <div className="overflow-hidden rounded-xl bg-[#0f172a] border border-white/10 text-white">
-                            {/* Top Bar Monitor */}
-                            <div className="flex items-center justify-between border-b border-white/10 bg-[#0b1120] px-4 py-3 text-xs">
-                              <div className="flex items-center gap-2.5">
-                                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                                <span className="font-mono text-slate-300">
-                                  Live Proctor · 42 Aktif
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <span className="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 text-[11px] text-slate-200">
-                                  <RotateCcw className="h-3 w-3" />
-                                  Reset
-                                </span>
-                                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600/90 px-2.5 py-1 text-[11px] font-semibold text-white">
-                                  <FileSpreadsheet className="h-3 w-3" />
-                                  .xlsx
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="p-5 space-y-5">
-                              {/* Grid Peserta Live */}
-                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                                {PESERTA_PROCTOR.map((p) => (
-                                  <div
-                                    key={p.nama}
-                                    className={`rounded-xl border p-3 space-y-2 ${
-                                      p.status === "peringatan"
-                                        ? "bg-orange-500/10 border-orange-500/40"
-                                        : "bg-white/[0.03] border-white/10"
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[11px] font-bold">
-                                        {p.inisial}
-                                      </span>
-                                      <span
-                                        className={`h-2 w-2 rounded-full ${
-                                          p.status === "peringatan"
-                                            ? "bg-[#ea580c] animate-ping"
-                                            : p.status === "selesai"
-                                            ? "bg-blue-400"
-                                            : "bg-emerald-400"
-                                        }`}
-                                      />
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-semibold truncate">
-                                        {p.nama}
-                                      </p>
-                                      <p className="font-mono text-[10px] text-slate-400">
-                                        {p.progres} ·{" "}
-                                        <span
-                                          className={
-                                            p.status === "peringatan"
-                                              ? "text-orange-300"
-                                              : p.status === "selesai"
-                                              ? "text-blue-300"
-                                              : "text-emerald-300"
-                                          }
-                                        >
-                                          {p.status === "peringatan"
-                                            ? "1x Tab"
-                                            : p.status === "selesai"
-                                            ? "Selesai"
-                                            : "Fokus"}
-                                        </span>
-                                      </p>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-
-                              {/* Live Audit Toast */}
-                              <div className="flex items-center justify-between gap-3 rounded-xl bg-orange-500/15 border border-orange-500/35 px-4 py-3 text-xs">
-                                <div className="flex items-center gap-2.5 text-orange-200">
-                                  <AlertTriangle className="h-4 w-4 shrink-0 text-orange-400" />
-                                  <span>
-                                    <strong className="text-white">Rizki Pratama</strong>{" "}
-                                    berpindah tab (1/3 batas toleransi)
-                                  </span>
-                                </div>
-                                <span className="font-mono text-[11px] text-orange-300 shrink-0">
-                                  20:14 WIB
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>
+                      <WifiOff className="h-3.5 w-3.5" />
                     )}
-                  </AnimatePresence>
+                    {modeOffline ? "Sambungkan Sinyal" : "Uji Sinyal Putus"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPelanggaran((n) => (n >= 3 ? 0 : n + 1))}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200/80 dark:hover:bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
+                  >
+                    <AlertTriangle className="h-3.5 w-3.5 text-[#ea580c]" />
+                    {pelanggaran >= 3 ? "Reset Pindah Tab" : "Uji Pindah Tab"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSeedIndex((i) => i + 1)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200/80 dark:hover:bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
+                  >
+                    <Shuffle className="h-3.5 w-3.5 text-[#2563eb] dark:text-blue-400" />
+                    Acak Seed ({seedAktif})
+                  </button>
                 </div>
               </div>
             </div>
