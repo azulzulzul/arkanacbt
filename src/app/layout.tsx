@@ -42,7 +42,7 @@ export default function RootLayout({
                 try {
                   var tema = localStorage.getItem('arkana_tema');
                   var d = document.documentElement;
-                  if (tema === 'gelap' || (!tema && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                  if (tema === 'gelap' || ((!tema || tema === 'sistem') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     d.classList.add('dark');
                     d.style.colorScheme = 'dark';
                   } else {

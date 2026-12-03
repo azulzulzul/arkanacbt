@@ -15,24 +15,29 @@ export default function SakelarTema({
 
   useEffect(() => {
     setTerpasang(true);
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const terapkanKelasSistem = (gelap: boolean) => {
+      if (gelap) {
+        document.documentElement.classList.add("dark");
+        document.documentElement.style.colorScheme = "dark";
+      } else {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.style.colorScheme = "light";
+      }
+    };
+
     const tersimpan = localStorage.getItem("arkana_tema") as PilihanTema | null;
     if (tersimpan === "terang" || tersimpan === "gelap") {
       setTema(tersimpan);
     } else {
       setTema("sistem");
+      terapkanKelasSistem(mediaQuery.matches);
     }
 
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const tanganiPerubahanSistem = (e: MediaQueryListEvent) => {
       const modeTersimpan = localStorage.getItem("arkana_tema");
       if (!modeTersimpan || modeTersimpan === "sistem") {
-        if (e.matches) {
-          document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = "dark";
-        } else {
-          document.documentElement.classList.remove("dark");
-          document.documentElement.style.colorScheme = "light";
-        }
+        terapkanKelasSistem(e.matches);
       }
     };
 
