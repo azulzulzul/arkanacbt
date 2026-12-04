@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
     const payloadData = {
       nama_situs: namaSitus,
       logo_url: logoUrl,
-      deskripsi_situs: deskripsiSitus,
+      teks_sambutan: deskripsiSitus,
       mode_beranda: modeBeranda || "landing_page",
       sumber_landing: sumberLanding || "bawaan",
       nilai_kelulusan_bawaan: nilaiKelulusanDefault,

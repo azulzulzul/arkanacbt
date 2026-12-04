@@ -135,7 +135,7 @@ export default function AdminSidebar({
             </div>
             <div className="flex flex-col min-w-0">
               <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                {namaSitus}
+                ArkanaCBT
               </span>
               <div className="flex items-center gap-1">
                 <ShieldCheck className="h-3 w-3 text-blue-600 dark:text-blue-400" />

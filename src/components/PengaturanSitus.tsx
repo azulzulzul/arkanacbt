@@ -45,7 +45,7 @@ export default function PengaturanSitusForm({
   const [namaSitus, setNamaSitus] = useState(pengaturanAwal.nama_situs);
   const [logoUrl, setLogoUrl] = useState(pengaturanAwal.logo_url || "");
   const [deskripsiSitus, setDeskripsiSitus] = useState(
-    pengaturanAwal.deskripsi_situs || ""
+    pengaturanAwal.deskripsi_situs || pengaturanAwal.teks_sambutan || ""
   );
   const [modeBeranda, setModeBeranda] = useState(pengaturanAwal.mode_beranda);
   const [sumberLanding, setSumberLanding] = useState(
