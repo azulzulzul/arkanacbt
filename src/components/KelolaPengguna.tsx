@@ -337,6 +337,17 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
           </button>
 
           <button
+            onClick={() => setTabAktif("peserta")}
+            className={`pb-3 text-sm font-bold border-b-2 whitespace-nowrap transition-colors ${
+              tabAktif === "peserta"
+                ? "border-[#2563eb] text-[#2563eb] dark:text-blue-400"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            Daftar Peserta ({daftarPeserta.length})
+          </button>
+
+          <button
             onClick={() => setTabAktif("tertunda")}
             className={`pb-3 text-sm font-bold border-b-2 whitespace-nowrap transition-colors flex items-center gap-1.5 ${
               tabAktif === "tertunda"
@@ -346,17 +357,6 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
           >
             <Clock className="h-4 w-4" />
             <span>Penugasan Tertunda ({penugasanTertunda.length})</span>
-          </button>
-
-          <button
-            onClick={() => setTabAktif("peserta")}
-            className={`pb-3 text-sm font-bold border-b-2 whitespace-nowrap transition-colors ${
-              tabAktif === "peserta"
-                ? "border-[#2563eb] text-[#2563eb] dark:text-blue-400"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            Daftar Peserta ({daftarPeserta.length})
           </button>
 
           <button
