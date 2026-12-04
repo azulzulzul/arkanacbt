@@ -78,7 +78,8 @@ try {
   const titikWajib = [
     { file: "src/components/LandingBawaan.tsx", minimal: 1 },
     { file: "src/components/LoginForm.tsx", minimal: 1 },
-    { file: "src/components/AdminSidebar.tsx", minimal: 2 }, // desktop sidebar + mobile grid
+    { file: "src/components/AdminSidebar.tsx", minimal: 1 }, // desktop sidebar
+    { file: "src/components/PengaturanSitus.tsx", minimal: 1 }, // footer pengaturan admin
     { file: "src/components/AppShellPeserta.tsx", minimal: 2 }, // desktop sidebar + mobile footer
     { file: "src/app/verify/[kode]/page.tsx", minimal: 1 },
     { file: "src/app/page.tsx", minimal: 1 }, // fallback landing custom

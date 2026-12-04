@@ -353,10 +353,6 @@ export default function AdminSidebar({
                   </span>
                 </button>
               </div>
-
-              <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-white/10">
-                <KreditArkana rataTengah ukuran="xs" />
-              </div>
               </motion.div>
             </div>
           </>

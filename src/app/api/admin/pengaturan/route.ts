@@ -52,8 +52,29 @@ export async function POST(request: NextRequest) {
     const deskripsiSitus = (body.deskripsi_situs as string | undefined)?.trim() ?? "";
     const modeBeranda = body.mode_beranda as "landing" | "login" | "ujian" | undefined;
     const sumberLanding = body.sumber_landing as "bawaan" | "folder_khusus" | undefined;
-    const nilaiKelulusanDefault = typeof body.nilai_kelulusan_default === "number" ? body.nilai_kelulusan_default : (typeof body.nilai_kelulusan_bawaan === "number" ? body.nilai_kelulusan_bawaan : 70);
-    const batasPelanggaranDefault = typeof body.batas_pelanggaran_default === "number" ? body.batas_pelanggaran_default : (typeof body.batas_pelanggaran_bawaan === "number" ? body.batas_pelanggaran_bawaan : 3);
+    const nilaiKelulusanDefault = Math.min(
+      100,
+      Math.max(
+        0,
+        Math.round(
+          typeof body.nilai_kelulusan_default === "number"
+            ? body.nilai_kelulusan_default
+            : typeof body.nilai_kelulusan_bawaan === "number"
+            ? body.nilai_kelulusan_bawaan
+            : 70
+        )
+      )
+    );
+    const batasPelanggaranDefault = Math.max(
+      1,
+      Math.round(
+        typeof body.batas_pelanggaran_default === "number"
+          ? body.batas_pelanggaran_default
+          : typeof body.batas_pelanggaran_bawaan === "number"
+          ? body.batas_pelanggaran_bawaan
+          : 3
+      )
+    );
     const maksPercobaanBawaan = body.maks_percobaan_bawaan === null || body.maks_percobaan_bawaan === "" || body.maks_percobaan_bawaan === undefined ? null : Math.max(1, Number(body.maks_percobaan_bawaan));
     const gradeMumtazMin = typeof body.grade_mumtaz_min === "number" ? body.grade_mumtaz_min : 90;
     const gradeJayyidJiddanMin = typeof body.grade_jayyid_jiddan_min === "number" ? body.grade_jayyid_jiddan_min : 75;
@@ -74,6 +95,42 @@ export async function POST(request: NextRequest) {
         { error: "Nama situs tidak boleh kosong." },
         { status: 400 }
       );
+    }
+
+    if (logoUrl) {
+      const adalahDataUri = /^data:image\/(?:png|jpeg|jpg|webp);base64,/i.test(
+        logoUrl
+      );
+      const adalahUrlAman =
+        /^https?:\/\/.+/i.test(logoUrl) ||
+        (logoUrl.startsWith("/") && !logoUrl.startsWith("//"));
+
+      if (!adalahDataUri && !adalahUrlAman) {
+        return NextResponse.json(
+          {
+            error:
+              "URL ikon/logo harus berupa tautan http(s), path lokal (/), atau gambar PNG/JPG/WebP.",
+          },
+          { status: 400 }
+        );
+      }
+
+      if (adalahDataUri && logoUrl.length > 500_000) {
+        return NextResponse.json(
+          {
+            error:
+              "Ukuran data gambar ikon terlalu besar (maksimal 500 KB).",
+          },
+          { status: 400 }
+        );
+      }
+
+      if (!adalahDataUri && logoUrl.length > 1024) {
+        return NextResponse.json(
+          { error: "URL ikon/logo terlalu panjang (maksimal 1024 karakter)." },
+          { status: 400 }
+        );
+      }
     }
 
     if (gradeJayyidMin >= gradeJayyidJiddanMin || gradeJayyidJiddanMin >= gradeMumtazMin) {

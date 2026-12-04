@@ -22,6 +22,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
+import KreditArkana from "@/components/KreditArkana";
 import type { PengaturanSitus, Profil } from "@/types/database";
 import type { UserIdentity } from "@supabase/supabase-js";
 
@@ -257,6 +258,13 @@ export default function PengaturanSitusForm({
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setPesanError("File harus berupa gambar (PNG, JPG, atau WebP).");
+      e.target.value = "";
+      return;
+    }
+    const MAKS_FILE_BYTE = 2 * 1024 * 1024; // 2 MB
+    if (file.size > MAKS_FILE_BYTE) {
+      setPesanError("Ukuran berkas gambar maksimal 2 MB.");
+      e.target.value = "";
       return;
     }
 
@@ -277,7 +285,18 @@ export default function PengaturanSitusForm({
         const sy = (img.height - sisi) / 2;
         ctx.drawImage(img, sx, sy, sisi, sisi, 0, 0, ukuran, ukuran);
 
-        const dataUrl = canvas.toDataURL("image/png", 0.92);
+        let dataUrl = canvas.toDataURL("image/png", 0.92);
+        // Guardrail ukuran byte hasil ikon: jika PNG > 350 KB, kompres ke WebP
+        if (dataUrl.length > 350 * 1024) {
+          dataUrl = canvas.toDataURL("image/webp", 0.84);
+        }
+        if (dataUrl.length > 450 * 1024) {
+          setPesanError(
+            "Hasil kompresi ikon terlalu besar (maksimal 450 KB). Gunakan gambar yang lebih sederhana."
+          );
+          return;
+        }
+
         setLogoUrl(dataUrl);
         setPesanError(null);
       };
@@ -1116,6 +1135,10 @@ export default function PengaturanSitusForm({
           </form>
         </div>
       )}
+
+      <div className="pt-2 pb-4 text-center">
+        <KreditArkana rataTengah ukuran="xs" />
+      </div>
     </div>
   );
 }
