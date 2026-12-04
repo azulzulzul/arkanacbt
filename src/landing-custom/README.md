@@ -2,7 +2,7 @@
 
 Folder ini berisi komponen React (`.tsx`) untuk **Sumber Landing Page: Folder Khusus** yang dapat dipilih Admin di halaman `/admin/pengaturan`.
 
-- **Pembuat**: Kerangka awal Arkana-LMS (Fase 1)
+- **Pembuat**: Kerangka awal ArkanaCBT (Fase 1)
 - **Bagian di dalamnya**:
   - Header navigasi sederhana (`namaSitus`, tautan papan peringkat jika publik, tombol masuk/dasbor).
   - Banner penanda kerangka (`KERANGKA LANDING CUSTOM — BOLEH DIGANTI`).

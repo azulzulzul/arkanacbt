@@ -1,6 +1,6 @@
-# Panduan & Checklist Go-Live Arkana-LMS
+# Panduan & Checklist Go-Live ArkanaCBT
 
-Dokumen ini berisi panduan komprehensif langkah demi langkah dan checklist verifikasi pra-peluncuran (*Go-Live Checklist*) untuk memastikan sistem **Arkana-LMS** siap digunakan secara stabil, aman, dan berkinerja tinggi di lingkungan produksi.
+Dokumen ini berisi panduan komprehensif langkah demi langkah dan checklist verifikasi pra-peluncuran (*Go-Live Checklist*) untuk memastikan sistem **ArkanaCBT** siap digunakan secara stabil, aman, dan berkinerja tinggi di lingkungan produksi.
 
 ---
 

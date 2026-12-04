@@ -17,7 +17,6 @@ import {
   LogOut,
 } from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
-import SakelarTema from "./SakelarTema";
 import type { Profil } from "@/types/database";
 
 interface IdentitasRingkas {
@@ -364,21 +363,6 @@ export default function ProfilForm({
             </div>
           </div>
         )}
-      </div>
-
-      {/* Pengaturan Preferensi Tema */}
-      <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl border border-slate-200/80 dark:border-slate-800/80">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-black text-slate-900 dark:text-white">
-              Tema Tampilan Layar
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Sesuaikan mode terang atau gelap sesuai kenyamanan mata Anda
-            </p>
-          </div>
-          <SakelarTema ringkas />
-        </div>
       </div>
 
       {/* Tombol Keluar Akun (Sangat penting untuk pengguna Mobile) */}

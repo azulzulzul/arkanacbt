@@ -1,5 +1,5 @@
 -- ==============================================================================
--- SKEMA BASIS DATA ARKANA-LMS (SUPABASE POSTGRESQL + RLS)
+-- SKEMA BASIS DATA ARKANACBT (SUPABASE POSTGRESQL + RLS)
 -- Tempelkan seluruh isi berkas ini di Supabase Dashboard -> SQL Editor -> Run.
 -- ==============================================================================
 
@@ -49,9 +49,9 @@ CREATE TABLE IF NOT EXISTS public.log_perubahan_peran (
 
 CREATE TABLE IF NOT EXISTS public.pengaturan_situs (
   id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  nama_situs text NOT NULL DEFAULT 'Arkana-LMS',
+  nama_situs text NOT NULL DEFAULT 'ArkanaCBT',
   logo_url text,
-  teks_sambutan text DEFAULT 'Selamat datang di sistem ulangan online Arkana-LMS.',
+  teks_sambutan text DEFAULT 'Selamat datang di sistem ulangan online ArkanaCBT.',
   nilai_kelulusan_bawaan integer NOT NULL DEFAULT 70 CHECK (nilai_kelulusan_bawaan BETWEEN 0 AND 100),
   batas_pelanggaran_bawaan integer NOT NULL DEFAULT 3 CHECK (batas_pelanggaran_bawaan >= 1),
   maks_percobaan_bawaan integer DEFAULT 1,

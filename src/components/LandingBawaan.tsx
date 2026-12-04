@@ -30,6 +30,7 @@ import {
   Wifi,
 } from "lucide-react";
 import SakelarTema from "@/components/SakelarTema";
+import KreditArkana from "@/components/KreditArkana";
 import GatewayFlow from "@/components/ui/gateway-flow";
 import type { LandingSection, PengaturanSitus } from "@/types/database";
 
@@ -436,7 +437,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
           </p>
         </div>
 
-        {/* Kanan: Preview Real UI Panel Admin Arkana-LMS (/admin/hasil → Analisis Soal) */}
+        {/* Kanan: Preview Real UI Panel Admin ArkanaCBT (/admin/hasil → Analisis Soal) */}
         <div className="lg:col-span-8 min-w-0 w-full relative">
           <div className="w-full overflow-hidden rounded-2xl bg-[#070d1f] border border-slate-800/90 text-white shadow-[0_24px_65px_-16px_rgba(15,23,42,0.55)]">
             <div className="flex w-full min-w-0">
@@ -448,7 +449,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                       <GraduationCap className="h-3.5 w-3.5" />
                     </span>
                     <div className="leading-tight">
-                      <p className="font-semibold text-[10px] text-white">Arkana-LMS</p>
+                      <p className="font-semibold text-[10px] text-white">ArkanaCBT</p>
                       <p className="text-[8px] tracking-wider text-slate-400">ADMIN PANEL</p>
                     </div>
                   </div>
@@ -1597,10 +1598,13 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
       {/* Footer Minimalis */}
       <footer className="relative z-20 bg-[#070b14] border-t border-white/10 py-9 text-xs text-slate-400">
         <div className="mx-auto max-w-6xl px-6 sm:px-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>
-            &copy; {new Date().getFullYear()} {pengaturan.nama_situs}. Evaluasi
-            &amp; Muroja&apos;ah Kajian Terukur.
-          </p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+            <p>
+              &copy; {new Date().getFullYear()} {pengaturan.nama_situs}. Evaluasi
+              &amp; Muroja&apos;ah Kajian Terukur.
+            </p>
+            <KreditArkana varian="gelap" />
+          </div>
           <div className="flex items-center gap-7">
             <a href="#peta-pemahaman" className="hover:text-white transition-colors">
               Peta Pemahaman

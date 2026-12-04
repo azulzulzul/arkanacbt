@@ -11,13 +11,13 @@ export const metadata: Metadata = {
         ? `https://${process.env.VERCEL_URL}`
         : "https://arkana-lms.vercel.app")
   ),
-  title: "Arkana-LMS — Sistem Ulangan Online",
+  title: "ArkanaCBT — Sistem Ulangan Online",
   description:
     "Sistem latihan dan ulangan pilihan ganda online yang nyaman di handphone maupun komputer.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Arkana-LMS",
+    title: "ArkanaCBT",
   },
 };
 

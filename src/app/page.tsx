@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import LandingBawaan from "@/components/LandingBawaan";
+import KreditArkana from "@/components/KreditArkana";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { ambilLandingSections, ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
@@ -66,7 +67,14 @@ export default async function HomePage() {
           ujianPublik,
           leaderboardPublik: pengaturan.leaderboard_publik ? [] : null,
         };
-        return <LandingCustom {...props} />;
+        return (
+          <>
+            <LandingCustom {...props} />
+            <footer className="bg-[#070b14] border-t border-white/10 py-4 text-center">
+              <KreditArkana varian="gelap" rataTengah ukuran="xs" />
+            </footer>
+          </>
+        );
       }
     } catch {
       // Fallback otomatis ke Landing Page Bawaan jika folder khusus hilang/rusak

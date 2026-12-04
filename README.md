@@ -1,12 +1,14 @@
-# Arkana-LMS
+# ArkanaCBT
 
 Sistem ulangan online pilihan ganda berbasis web modern (**Next.js 15 App Router + TypeScript + Tailwind CSS v4 + Supabase + Vercel**) yang dirancang **mobile-first** untuk peserta di handphone serta memiliki antarmuka berbahasa Indonesia penuh.
+
+> **Peringatan Atribusi (Wajib):** Anda bebas memodifikasi, mengganti tema, dan menyesuaikan **ArkanaCBT** untuk kebutuhan lembaga Anda. Namun **credit kecil *"Made by Azul (Andika Zulfa Saputra)"* beserta tautan [instagram.com/andika.zulfa](https://instagram.com/andika.zulfa) di antarmuka aplikasi tidak boleh dihapus atau disembunyikan** (lihat berkas [NOTICE](./NOTICE)).
 
 ---
 
 ## 1. Fitur Utama & Modul Sistem
 
-Sistem Arkana-LMS telah selesai dibangun secara lengkap dari **Fase 1 hingga Fase 8**:
+Sistem ArkanaCBT telah selesai dibangun secara lengkap dari **Fase 1 hingga Fase 8**:
 
 1. **Autentikasi & Manajemen Pengguna (Fase 1)**:
    - Login ganda: Email + Kata Sandi dan Google OAuth (dengan tombol Tautkan Gmail).

@@ -346,7 +346,7 @@ export async function GET(request: NextRequest) {
         grade_label: gradeLabelDenganArab,
         tanggal_lulus: percobaan.waktu_selesai || new Date().toISOString(),
         kode_verifikasi: kodeVerifikasi,
-        penyelenggara: "Arkana-LMS",
+        penyelenggara: "ArkanaCBT",
       };
 
       const { data: sertifikatBaru, error: errSertifikatBaru } = await adminDb

@@ -13,6 +13,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import SakelarTema from "@/components/SakelarTema";
+import KreditArkana from "@/components/KreditArkana";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
@@ -203,7 +204,7 @@ export default async function HalamanVerifikasiSertifikat({
                 Sertifikat Tidak Ditemukan
               </h1>
               <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto pt-1 leading-relaxed">
-                Nomor seri <code className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded font-mono font-bold text-rose-600 dark:text-rose-400">{kodeBersih}</code> tidak terdaftar dalam sistem Arkana-LMS atau telah dibatalkan oleh lembaga penyelenggara.
+                Nomor seri <code className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded font-mono font-bold text-rose-600 dark:text-rose-400">{kodeBersih}</code> tidak terdaftar dalam sistem ArkanaCBT atau telah dibatalkan oleh lembaga penyelenggara.
               </p>
             </div>
 
@@ -215,6 +216,9 @@ export default async function HalamanVerifikasiSertifikat({
           </div>
         )}
       </main>
+      <footer className="relative z-10 pb-8 text-center">
+        <KreditArkana rataTengah />
+      </footer>
     </div>
   );
 }

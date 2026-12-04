@@ -349,7 +349,7 @@ export default function DesainerSertifikat({
         })
       )
       .replace(/\{\{kode\}\}/gi, "ARK-2026-DEMO")
-      .replace(/\{\{penyelenggara\}\}/gi, "Arkana-LMS");
+      .replace(/\{\{penyelenggara\}\}/gi, "ArkanaCBT");
     return teks;
   };
 

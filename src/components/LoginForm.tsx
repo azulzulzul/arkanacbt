@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import KreditArkana from "@/components/KreditArkana";
 import {
   Mail,
   Lock,
@@ -455,12 +456,15 @@ export default function LoginForm({ namaSitus }: { namaSitus: string }) {
           </button>
         </div>
 
-        {/* Bar Bawah Desktop: Hak Cipta & Kembali ke Beranda */}
-        <div className="hidden md:flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 pt-2">
-          <span>© {new Date().getFullYear()} {namaSitus}</span>
+        {/* Bar Bawah Desktop & Mobile: Hak Cipta, Credit & Kembali ke Beranda */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500 pt-2">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1">
+            <span className="hidden md:inline">© {new Date().getFullYear()} {namaSitus}</span>
+            <KreditArkana />
+          </div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"
+            className="hidden md:inline-flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"
           >
             <Globe className="h-3.5 w-3.5" />
             <span>Beranda</span>

@@ -17,10 +17,10 @@ self.addEventListener("push", function (event) {
   try {
     data = event.data.json();
   } catch {
-    data = { title: "Arkana-LMS", body: event.data.text() };
+    data = { title: "ArkanaCBT", body: event.data.text() };
   }
 
-  const title = data.title || "Arkana-LMS";
+  const title = data.title || "ArkanaCBT";
   const options = {
     body: data.body || "",
     icon: data.icon || "/pwa-icon/192",

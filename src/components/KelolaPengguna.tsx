@@ -468,7 +468,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
         {tabAktif === "tertunda" && (
           <div className="space-y-3">
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Daftar email yang telah ditetapkan perannya oleh Admin namun pemilik email belum pernah masuk / membuat akun di Arkana-LMS.
+              Daftar email yang telah ditetapkan perannya oleh Admin namun pemilik email belum pernah masuk / membuat akun di ArkanaCBT.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">

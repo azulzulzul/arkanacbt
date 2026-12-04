@@ -1,6 +1,6 @@
 # Panduan Mengganti Landing Page Khusus (Untuk Non-Teknis)
 
-Panduan ini menjelaskan cara membuat atau mengganti halaman depan (landing page) Arkana-LMS menggunakan folder khusus `src/landing-custom/` — termasuk jika Anda meminta bantuan AI untuk mendesainkannya.
+Panduan ini menjelaskan cara membuat atau mengganti halaman depan (landing page) ArkanaCBT menggunakan folder khusus `src/landing-custom/` — termasuk jika Anda meminta bantuan AI untuk mendesainkannya.
 
 ---
 

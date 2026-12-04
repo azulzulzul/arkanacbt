@@ -19,6 +19,7 @@ import {
   ArrowLeftRight,
 } from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
+import KreditArkana from "@/components/KreditArkana";
 import type { PeranPengguna } from "@/types/database";
 
 interface AdminSidebarProps {
@@ -240,6 +241,8 @@ export default function AdminSidebar({
           <LogOut className="h-3.5 w-3.5" />
           <span>Keluar dari Akun</span>
         </button>
+
+        <KreditArkana rataTengah ukuran="xs" jarakAtas="xs" />
       </div>
     </div>
   );
@@ -349,6 +352,10 @@ export default function AdminSidebar({
                     Keluar
                   </span>
                 </button>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-white/10">
+                <KreditArkana rataTengah ukuran="xs" />
               </div>
               </motion.div>
             </div>

@@ -673,7 +673,7 @@ export default function PengaturanSitusForm({
                   }
                   className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none"
                 >
-                  <option value="bawaan">Landing Page Bawaan Arkana-LMS</option>
+                  <option value="bawaan">Landing Page Bawaan ArkanaCBT</option>
                   <option value="folder_khusus">
                     Folder Kustom Ahli (src/landing-custom)
                   </option>

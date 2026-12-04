@@ -377,7 +377,7 @@ export default function DasborHasilAdmin() {
       const a = document.createElement("a");
       a.href = url;
       const tgl = new Date().toISOString().slice(0, 10);
-      a.download = `hasil-ujian-arkana-lms-${tgl}.csv`;
+      a.download = `hasil-ujian-arkanacbt-${tgl}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();

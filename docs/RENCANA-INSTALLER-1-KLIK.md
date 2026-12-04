@@ -1,6 +1,6 @@
 # Rencana Fitur: 1-Klik Installer ala WordPress (Vercel + Supabase)
 
-Dokumen ini menyimpan rancangan arsitektur **1-Klik Deploy & Setup Wizard (`/install`)** untuk **Arkana-LMS**, agar pengguna/lembaga baru dapat memasang aplikasi secara mandiri tanpa perlu copy-paste environment variables maupun menjalankan SQL secara manual di Supabase.
+Dokumen ini menyimpan rancangan arsitektur **1-Klik Deploy & Setup Wizard (`/install`)** untuk **ArkanaCBT**, agar pengguna/lembaga baru dapat memasang aplikasi secara mandiri tanpa perlu copy-paste environment variables maupun menjalankan SQL secara manual di Supabase.
 
 ---
 

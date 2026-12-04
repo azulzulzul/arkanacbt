@@ -3,7 +3,7 @@
 @variant dark (&:where(.dark, .dark *));
 
 /* ==============================================================================
- * SISTEM DESAIN ARKANA-LMS (Bagian 2A)
+ * SISTEM DESAIN ARKANACBT (Bagian 2A)
  * Prinsip utama: Keterbacaan tinggi, palet terkunci (Biru utama, Hijau sukses,
  * Oranye perhatian — TANPA kuning, Merah kesalahan), kontras WCAG AA.
  * ============================================================================== */
@@ -393,7 +393,7 @@ html:not(.dark) .stat-card-orange {
 }
 
 /* ========================================================================== */
-/* ANIMASI SOAL DAN PILIHAN GANDA (ARKANA-LMS 2026 SPEC)                      */
+/* ANIMASI SOAL DAN PILIHAN GANDA (ARKANACBT 2026 SPEC)                      */
 /* ========================================================================== */
 
 /* 1. Soal Masuk: Dari atas ke bawah, dari blur transparan menjadi solid */

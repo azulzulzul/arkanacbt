@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const pengaturan = await ambilPengaturanSitus();
-  const nama = pengaturan.nama_situs || "Arkana-LMS";
+  const nama = pengaturan.nama_situs || "ArkanaCBT";
 
   return {
     name: `${nama} — Sistem Ulangan Online`,

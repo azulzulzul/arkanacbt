@@ -29,7 +29,7 @@ export async function GET() {
 
     return NextResponse.json({
       status: "sehat",
-      situs: data?.nama_situs ?? "Arkana-LMS",
+      situs: data?.nama_situs ?? "ArkanaCBT",
       waktu: new Date().toISOString(),
     });
   } catch {

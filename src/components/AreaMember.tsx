@@ -161,7 +161,7 @@ export default function AreaMember({
               </div>
 
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white truncate">
-                {profil.nama_lengkap || "Peserta Arkana-LMS"}
+                {profil.nama_lengkap || "Peserta ArkanaCBT"}
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 truncate">
                 {profil.email}
