@@ -28,6 +28,7 @@ export const PENGATURAN_BAWAAN: PengaturanSitus = {
   notif_terbit_judul: "📝 Ujian Baru: {judul}",
   notif_terbit_isi:
     "{jumlah} soal • {durasi}. Sudah dibuka sekarang, yuk kerjakan sebelum terlambat!",
+  tanya_ustadz_aktif: false,
   updated_at: new Date().toISOString(),
 };
 

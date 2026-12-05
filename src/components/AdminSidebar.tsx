@@ -1,11 +1,13 @@
 "use client";
 
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard,
   BookOpen,
+  MessageSquareText,
   BarChart3,
   Trophy,
   Award,
@@ -43,6 +45,31 @@ export default function AdminSidebar({
   const router = useRouter();
   const supabase = buatKlienSupabaseBrowser();
   const adalahAdmin = peran === "admin";
+  const [pesanBelumDibaca, setPesanBelumDibaca] = useState(0);
+
+  const muatJumlahPesanBelumDibaca = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/pesan?ringkasan=1", {
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      setPesanBelumDibaca(Number(json.belum_dibaca || 0));
+    } catch {
+      // Abaikan
+    }
+  }, []);
+
+  useEffect(() => {
+    muatJumlahPesanBelumDibaca();
+    const tanganiEvent = () => {
+      muatJumlahPesanBelumDibaca();
+    };
+    window.addEventListener("arkana:pesan-diubah", tanganiEvent);
+    return () => {
+      window.removeEventListener("arkana:pesan-diubah", tanganiEvent);
+    };
+  }, [muatJumlahPesanBelumDibaca]);
 
   async function tanganiKeluar() {
     await supabase.auth.signOut();
@@ -75,6 +102,15 @@ export default function AdminSidebar({
       ikon: BookOpen,
       tepat: false,
       tampil: true,
+    },
+    {
+      href: "/admin/pesan",
+      label: "Pesan",
+      labelSingkat: "Pesan",
+      ikon: MessageSquareText,
+      tepat: false,
+      tampil: true,
+      badge: pesanBelumDibaca > 0 ? pesanBelumDibaca : undefined,
     },
     {
       href: "/admin/hasil",
@@ -188,7 +224,18 @@ export default function AdminSidebar({
                         : "text-slate-400 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300"
                     }`}
                   />
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate flex-1">{item.label}</span>
+                  {"badge" in item && item.badge ? (
+                    <span
+                      className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums ${
+                        aktif
+                          ? "bg-white/25 text-white"
+                          : "bg-blue-600 text-white"
+                      }`}
+                    >
+                      {item.badge > 99 ? "99+" : item.badge}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}
@@ -301,13 +348,18 @@ export default function AdminSidebar({
                       className="group flex flex-col items-center gap-1.5 focus:outline-none"
                     >
                       <span
-                        className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-all duration-200 active:scale-95 ${
+                        className={`relative flex h-14 w-14 items-center justify-center rounded-2xl transition-all duration-200 active:scale-95 ${
                           aktif
                             ? "bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/30"
                             : "bg-slate-100/95 dark:bg-white/[0.08] text-slate-800 dark:text-slate-100 group-hover:bg-slate-200/80 dark:group-hover:bg-white/[0.14]"
                         }`}
                       >
                         <Ikon className="h-6 w-6" strokeWidth={1.8} />
+                        {"badge" in item && item.badge ? (
+                          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white ring-2 ring-white dark:ring-[#0f172a]">
+                            {item.badge > 99 ? "99+" : item.badge}
+                          </span>
+                        ) : null}
                       </span>
                       <span
                         className={`text-[11px] leading-tight text-center tracking-tight ${

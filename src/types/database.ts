@@ -37,6 +37,7 @@ export interface PengaturanSitus {
   notif_terbit_aktif?: boolean;
   notif_terbit_judul?: string | null;
   notif_terbit_isi?: string | null;
+  tanya_ustadz_aktif?: boolean;
   updated_at?: string;
   diperbarui_pada?: string;
 }
@@ -98,6 +99,8 @@ export interface Ujian {
   jadwal_selesai: string | null;
   tampilkan_pembahasan: TampilkanPembahasan;
   batas_pelanggaran: number;
+  aktif_pesan_peserta?: boolean;
+  prompt_pesan_peserta?: string | null;
   status: StatusUjian;
   dibuat_oleh: string | null;
   created_at: string;
@@ -107,7 +110,9 @@ export interface Ujian {
 
 export type StatusSoal = "draf" | "aktif" | "arsip";
 export type ArahTeks = "ltr" | "rtl" | "auto";
-export type KunciJawaban = "A" | "B" | "C" | "D";
+export type HurufOpsi = "A" | "B" | "C" | "D";
+/** Format tunggal ("A") atau multi-jawaban terurut ("A,C" / "A,B,D") */
+export type KunciJawaban = string;
 
 export interface Soal {
   id: string;
@@ -176,6 +181,30 @@ export interface PercobaanUjian {
   alasan_anulir: string | null;
   dianulir_oleh: string | null;
   dianulir_pada: string | null;
+  pesan_dilewati?: boolean;
+  created_at: string;
+}
+
+export type KategoriPesanPeserta = "pertanyaan" | "kritik_saran";
+export type SumberPesanPeserta = "pasca_ujian" | "tanya_ustadz";
+export type StatusBacaPesan = "belum_dibaca" | "sudah_dibaca" | "selesai";
+
+export interface PesanPeserta {
+  id: string;
+  ujian_id: string | null;
+  percobaan_id: string | null;
+  peserta_id: string | null;
+  sumber: SumberPesanPeserta;
+  kategori: KategoriPesanPeserta;
+  isi: string;
+  anonim: boolean;
+  status_baca: StatusBacaPesan;
+  balasan: string | null;
+  dibalas_oleh: string | null;
+  dibalas_pada: string | null;
+  judul_ujian_snapshot: string | null;
+  nama_peserta_snapshot: string | null;
+  nilai_snapshot: number | null;
   created_at: string;
 }
 
@@ -183,7 +212,7 @@ export interface JawabanPeserta {
   id: string;
   percobaan_id: string;
   soal_id: string;
-  jawaban_dipilih: "A" | "B" | "C" | "D" | null;
+  jawaban_dipilih: string | null;
   ragu_ragu: boolean;
   benar: boolean | null;
   updated_at: string;
@@ -200,6 +229,7 @@ export interface LogPelanggaran {
 export interface SoalSiswa {
   id: string;
   nomor: number;
+  jumlah_kunci?: number;
   pertanyaan_html: string;
   pertanyaan_dir: ArahTeks;
   gambar_soal_url: string | null;

@@ -114,12 +114,13 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(ujianUrl);
       }
 
-      // Editor Soal hanya boleh membuka /admin, /admin/ujian, dan /admin/soal
+      // Editor Soal hanya boleh membuka /admin, /admin/ujian, /admin/soal, dan /admin/pesan
       if (peran === "editor_soal") {
         const diizinkan =
           pathname === "/admin" ||
           pathname.startsWith("/admin/ujian") ||
-          pathname.startsWith("/admin/soal");
+          pathname.startsWith("/admin/soal") ||
+          pathname.startsWith("/admin/pesan");
 
         if (!diizinkan) {
           const redirectUrl = request.nextUrl.clone();

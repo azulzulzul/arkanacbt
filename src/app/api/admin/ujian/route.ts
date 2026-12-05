@@ -96,6 +96,16 @@ function validasiPayloadUjian(body: Record<string, unknown>) {
     return { error: "Pengaturan tampilkan pembahasan tidak valid." };
   }
 
+  const aktifPesanPeserta =
+    body.aktif_pesan_peserta !== undefined
+      ? Boolean(body.aktif_pesan_peserta)
+      : false;
+  const promptPesanPeserta =
+    typeof body.prompt_pesan_peserta === "string" &&
+    body.prompt_pesan_peserta.trim()
+      ? body.prompt_pesan_peserta.trim().slice(0, 300)
+      : null;
+
   const status = (body.status as StatusUjian) || "draf";
   if (!STATUS_VALID.includes(status)) {
     return { error: "Status ujian tidak valid." };
@@ -118,6 +128,8 @@ function validasiPayloadUjian(body: Record<string, unknown>) {
       jadwal_selesai: jadwalSelesai,
       tampilkan_pembahasan: tampilkanPembahasan,
       batas_pelanggaran: batasPelanggaran,
+      aktif_pesan_peserta: aktifPesanPeserta,
+      prompt_pesan_peserta: promptPesanPeserta,
       status,
     },
   };
