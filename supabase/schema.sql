@@ -348,66 +348,79 @@ ALTER TABLE public.sertifikat ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.log_kesalahan_render ENABLE ROW LEVEL SECURITY;
 
 -- PROFIL
+DROP POLICY IF EXISTS "Profil: baca milik sendiri atau admin" ON public.profil;
 CREATE POLICY "Profil: baca milik sendiri atau admin"
   ON public.profil FOR SELECT
   USING (id = auth.uid() OR public.get_my_role() = 'admin');
 
+DROP POLICY IF EXISTS "Profil: update nama dan whatsapp milik sendiri" ON public.profil;
 CREATE POLICY "Profil: update nama dan whatsapp milik sendiri"
   ON public.profil FOR UPDATE
   USING (id = auth.uid())
   WITH CHECK (id = auth.uid() AND peran = (SELECT peran FROM public.profil WHERE id = auth.uid()));
 
 -- PENUGASAN PERAN & LOG PERUBAHAN PERAN (Hanya Admin)
+DROP POLICY IF EXISTS "Penugasan peran: hanya admin" ON public.penugasan_peran_email;
 CREATE POLICY "Penugasan peran: hanya admin"
   ON public.penugasan_peran_email FOR ALL
   USING (public.get_my_role() = 'admin')
   WITH CHECK (public.get_my_role() = 'admin');
 
+DROP POLICY IF EXISTS "Log perubahan peran: hanya admin" ON public.log_perubahan_peran;
 CREATE POLICY "Log perubahan peran: hanya admin"
   ON public.log_perubahan_peran FOR SELECT
   USING (public.get_my_role() = 'admin');
 
 -- PENGATURAN SITUS & LANDING SECTIONS (Publik baca, hanya Admin ubah)
+DROP POLICY IF EXISTS "Pengaturan situs: baca publik" ON public.pengaturan_situs;
 CREATE POLICY "Pengaturan situs: baca publik"
   ON public.pengaturan_situs FOR SELECT
   USING (true);
 
+DROP POLICY IF EXISTS "Pengaturan situs: ubah hanya admin" ON public.pengaturan_situs;
 CREATE POLICY "Pengaturan situs: ubah hanya admin"
   ON public.pengaturan_situs FOR ALL
   USING (public.get_my_role() = 'admin')
   WITH CHECK (public.get_my_role() = 'admin');
 
+DROP POLICY IF EXISTS "Landing sections: baca publik" ON public.landing_sections;
 CREATE POLICY "Landing sections: baca publik"
   ON public.landing_sections FOR SELECT
   USING (true);
 
+DROP POLICY IF EXISTS "Landing sections: ubah hanya admin" ON public.landing_sections;
 CREATE POLICY "Landing sections: ubah hanya admin"
   ON public.landing_sections FOR ALL
   USING (public.get_my_role() = 'admin')
   WITH CHECK (public.get_my_role() = 'admin');
 
 -- UJIAN (Admin & Editor Soal kelola; Peserta baca ujian terbit)
+DROP POLICY IF EXISTS "Ujian: admin dan editor kelola" ON public.ujian;
 CREATE POLICY "Ujian: admin dan editor kelola"
   ON public.ujian FOR ALL
   USING (public.get_my_role() IN ('admin', 'editor_soal'))
   WITH CHECK (public.get_my_role() IN ('admin', 'editor_soal'));
 
+DROP POLICY IF EXISTS "Ujian: peserta baca ujian terbit" ON public.ujian;
 CREATE POLICY "Ujian: peserta baca ujian terbit"
   ON public.ujian FOR SELECT
   USING (status = 'terbit');
 
 -- SOAL (KHUSUS Admin & Editor Soal; Peserta DILARANG akses langsung agar kunci_jawaban aman)
+DROP POLICY IF EXISTS "Soal: hanya admin dan editor_soal" ON public.soal;
 CREATE POLICY "Soal: hanya admin dan editor_soal"
   ON public.soal FOR ALL
   USING (public.get_my_role() IN ('admin', 'editor_soal'))
   WITH CHECK (public.get_my_role() IN ('admin', 'editor_soal'));
 
 -- PERCOBAAN UJIAN (Peserta baca milik sendiri; Admin baca semua)
+DROP POLICY IF EXISTS "Percobaan: peserta baca milik sendiri atau admin" ON public.percobaan_ujian;
 CREATE POLICY "Percobaan: peserta baca milik sendiri atau admin"
   ON public.percobaan_ujian FOR SELECT
   USING (peserta_id = auth.uid() OR public.get_my_role() = 'admin');
 
 -- JAWABAN PESERTA (Peserta baca milik sendiri; Admin baca semua)
+DROP POLICY IF EXISTS "Jawaban: peserta baca milik sendiri atau admin" ON public.jawaban_peserta;
 CREATE POLICY "Jawaban: peserta baca milik sendiri atau admin"
   ON public.jawaban_peserta FOR SELECT
   USING (
@@ -418,27 +431,32 @@ CREATE POLICY "Jawaban: peserta baca milik sendiri atau admin"
   );
 
 -- LOG PELANGGARAN (Hanya Admin baca; tulis lewat server service_role)
+DROP POLICY IF EXISTS "Log pelanggaran: hanya admin baca" ON public.log_pelanggaran;
 CREATE POLICY "Log pelanggaran: hanya admin baca"
   ON public.log_pelanggaran FOR SELECT
   USING (public.get_my_role() = 'admin');
 
 -- TEMPLATE SERTIFIKAT & FONT (Hanya Admin)
+DROP POLICY IF EXISTS "Template sertifikat: hanya admin" ON public.template_sertifikat;
 CREATE POLICY "Template sertifikat: hanya admin"
   ON public.template_sertifikat FOR ALL
   USING (public.get_my_role() = 'admin')
   WITH CHECK (public.get_my_role() = 'admin');
 
+DROP POLICY IF EXISTS "Font template sertifikat: hanya admin" ON public.font_template_sertifikat;
 CREATE POLICY "Font template sertifikat: hanya admin"
   ON public.font_template_sertifikat FOR ALL
   USING (public.get_my_role() = 'admin')
   WITH CHECK (public.get_my_role() = 'admin');
 
 -- SERTIFIKAT (Peserta baca miliknya, Admin baca semua; verifikasi publik lewat server)
+DROP POLICY IF EXISTS "Sertifikat: peserta baca milik sendiri atau admin" ON public.sertifikat;
 CREATE POLICY "Sertifikat: peserta baca milik sendiri atau admin"
   ON public.sertifikat FOR SELECT
   USING (peserta_id = auth.uid() OR public.get_my_role() = 'admin');
 
 -- LOG KESALAHAN RENDER (Hanya Admin)
+DROP POLICY IF EXISTS "Log kesalahan render: hanya admin" ON public.log_kesalahan_render;
 CREATE POLICY "Log kesalahan render: hanya admin"
   ON public.log_kesalahan_render FOR SELECT
   USING (public.get_my_role() = 'admin');
@@ -455,25 +473,30 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- Kebijakan Storage: media-soal & aset-situs publik untuk baca, staf untuk unggah
+DROP POLICY IF EXISTS "Media soal: baca publik" ON storage.objects;
 CREATE POLICY "Media soal: baca publik"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'media-soal');
 
+DROP POLICY IF EXISTS "Media soal: staf kelola" ON storage.objects;
 CREATE POLICY "Media soal: staf kelola"
   ON storage.objects FOR ALL
   USING (bucket_id = 'media-soal' AND public.get_my_role() IN ('admin', 'editor_soal'))
   WITH CHECK (bucket_id = 'media-soal' AND public.get_my_role() IN ('admin', 'editor_soal'));
 
+DROP POLICY IF EXISTS "Aset situs: baca publik" ON storage.objects;
 CREATE POLICY "Aset situs: baca publik"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'aset-situs');
 
+DROP POLICY IF EXISTS "Aset situs: admin kelola" ON storage.objects;
 CREATE POLICY "Aset situs: admin kelola"
   ON storage.objects FOR ALL
   USING (bucket_id = 'aset-situs' AND public.get_my_role() = 'admin')
   WITH CHECK (bucket_id = 'aset-situs' AND public.get_my_role() = 'admin');
 
 -- Bucket template-sertifikat TIDAK publik: hanya admin / server (service_role)
+DROP POLICY IF EXISTS "Template sertifikat storage: hanya admin" ON storage.objects;
 CREATE POLICY "Template sertifikat storage: hanya admin"
   ON storage.objects FOR ALL
   USING (bucket_id = 'template-sertifikat' AND public.get_my_role() = 'admin')

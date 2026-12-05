@@ -17,9 +17,10 @@ export async function GET() {
       .from("push_subscriptions")
       .select("id", { count: "exact", head: true });
 
+    const terkonfigurasi = await apakahPushTerkonfigurasi();
     return NextResponse.json({
       sukses: true,
-      terkonfigurasi: apakahPushTerkonfigurasi(),
+      terkonfigurasi,
       jumlah_perangkat: error ? 0 : count || 0,
       tabel_siap: !error,
     });
@@ -41,11 +42,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!apakahPushTerkonfigurasi()) {
+    if (!(await apakahPushTerkonfigurasi())) {
       return NextResponse.json(
         {
           error:
-            "Kunci VAPID belum dikonfigurasi di environment server (NEXT_PUBLIC_VAPID_PUBLIC_KEY & VAPID_PRIVATE_KEY).",
+            "Kunci VAPID belum dikonfigurasi di environment server maupun database.",
         },
         { status: 400 }
       );

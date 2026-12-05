@@ -25,7 +25,25 @@ export default function TombolPushNotifikasi({
   const [aktif, setAktif] = useState(false);
   const [memuat, setMemuat] = useState(false);
 
-  const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
+  const [vapidPublicKey, setVapidPublicKey] = useState(
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ""
+  );
+
+  useEffect(() => {
+    if (vapidPublicKey) return;
+    let aktifMount = true;
+    fetch("/api/push/config")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { vapidPublicKey?: string } | null) => {
+        if (aktifMount && data?.vapidPublicKey) {
+          setVapidPublicKey(data.vapidPublicKey);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      aktifMount = false;
+    };
+  }, [vapidPublicKey]);
 
   useEffect(() => {
     if (

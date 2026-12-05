@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import LandingBawaan from "@/components/LandingBawaan";
 import KreditArkana from "@/components/KreditArkana";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
+import { cekStatusInstalasi } from "@/lib/instalasi";
 import { ambilLandingSections, ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import type { LandingCustomProps } from "@/types/database";
@@ -9,6 +10,14 @@ import type { LandingCustomProps } from "@/types/database";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const statusInstalasi = await cekStatusInstalasi();
+  if (
+    statusInstalasi.status === "belum_terinstal" ||
+    statusInstalasi.status === "env_belum_siap"
+  ) {
+    redirect("/install");
+  }
+
   const [pengguna, pengaturan] = await Promise.all([
     dapatkanPenggunaSaatIni(),
     ambilPengaturanSitus(),

@@ -9,20 +9,136 @@ function bersihkanEnv(nilai: string | undefined): string {
   return (nilai || "").trim().replace(/^["']|["']$/g, "").trim();
 }
 
-export function apakahPushTerkonfigurasi(): boolean {
-  return Boolean(
-    bersihkanEnv(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) &&
-      bersihkanEnv(process.env.VAPID_PRIVATE_KEY)
-  );
+export async function ambilVapidPublicKey(): Promise<string> {
+  const dariEnv = bersihkanEnv(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
+  if (dariEnv) return dariEnv;
+
+  try {
+    const adminDb = buatKlienSupabaseAdmin();
+    const { data } = await adminDb
+      .from("pengaturan_situs")
+      .select("vapid_public_key")
+      .eq("id", 1)
+      .maybeSingle();
+    return bersihkanEnv(
+      (data as { vapid_public_key?: string | null } | null)?.vapid_public_key ??
+        undefined
+    );
+  } catch {
+    return "";
+  }
 }
 
-function inisialisasiWebPush(): boolean {
-  const publicKey = bersihkanEnv(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
-  const privateKey = bersihkanEnv(process.env.VAPID_PRIVATE_KEY);
+async function ambilKunciVapid(): Promise<{
+  publicKey: string;
+  privateKey: string;
+}> {
+  const envPublic = bersihkanEnv(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
+  const envPrivate = bersihkanEnv(process.env.VAPID_PRIVATE_KEY);
+  if (envPublic && envPrivate) {
+    return { publicKey: envPublic, privateKey: envPrivate };
+  }
+
+  try {
+    const adminDb = buatKlienSupabaseAdmin();
+    const [{ data: pengaturan }, { data: rahasia }] = await Promise.all([
+      adminDb
+        .from("pengaturan_situs")
+        .select("vapid_public_key")
+        .eq("id", 1)
+        .maybeSingle(),
+      adminDb
+        .from("rahasia_sistem")
+        .select("nilai")
+        .eq("kunci", "vapid_private_key")
+        .maybeSingle(),
+    ]);
+
+    const dbPublic = bersihkanEnv(
+      (pengaturan as { vapid_public_key?: string | null } | null)
+        ?.vapid_public_key ?? undefined
+    );
+    const dbPrivate = bersihkanEnv(
+      (rahasia as { nilai?: string | null } | null)?.nilai ?? undefined
+    );
+
+    return {
+      publicKey: envPublic || dbPublic,
+      privateKey: envPrivate || dbPrivate,
+    };
+  } catch {
+    return { publicKey: envPublic, privateKey: envPrivate };
+  }
+}
+
+export async function apakahPushTerkonfigurasi(): Promise<boolean> {
+  const { publicKey, privateKey } = await ambilKunciVapid();
+  return Boolean(publicKey && privateKey);
+}
+
+/**
+ * Membuat pasangan kunci VAPID baru HANYA jika belum ada di env maupun database.
+ * Tidak pernah menimpa kunci lama agar langganan push aktif tidak rusak.
+ */
+export async function generateDanSimpanVapidJikaBelumAda(): Promise<{
+  publicKey: string;
+  baruDibuat: boolean;
+}> {
+  const ada = await ambilKunciVapid();
+  if (ada.publicKey && ada.privateKey) {
+    return { publicKey: ada.publicKey, baruDibuat: false };
+  }
+
+  const keys = webpush.generateVAPIDKeys();
+  const adminDb = buatKlienSupabaseAdmin();
+
+  const { error: errRahasia } = await adminDb.from("rahasia_sistem").upsert(
+    {
+      kunci: "vapid_private_key",
+      nilai: keys.privateKey,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "kunci" }
+  );
+
+  if (errRahasia) {
+    throw new Error(
+      `Gagal menyimpan kunci privat VAPID: ${errRahasia.message}`
+    );
+  }
+
+  return { publicKey: keys.publicKey, baruDibuat: true };
+}
+
+async function inisialisasiWebPush(): Promise<boolean> {
+  const { publicKey, privateKey } = await ambilKunciVapid();
+  if (!publicKey || !privateKey) return false;
+
   const originSitus = ambilOriginSitus();
-  const fallbackSubject = originSitus.startsWith("https://")
+  let fallbackSubject = originSitus.startsWith("https://")
     ? originSitus
     : "mailto:admin@localhost.localdomain";
+
+  if (!bersihkanEnv(process.env.VAPID_SUBJECT)) {
+    try {
+      const adminDb = buatKlienSupabaseAdmin();
+      const { data: adminPertama } = await adminDb
+        .from("profil")
+        .select("email")
+        .eq("peran", "admin")
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      const emailAdmin = bersihkanEnv(
+        (adminPertama as { email?: string | null } | null)?.email ?? undefined
+      );
+      if (emailAdmin && emailAdmin.includes("@")) {
+        fallbackSubject = `mailto:${emailAdmin}`;
+      }
+    } catch {
+      // Gunakan fallback origin/default
+    }
+  }
 
   let subject = bersihkanEnv(process.env.VAPID_SUBJECT) || fallbackSubject;
 
@@ -33,8 +149,6 @@ function inisialisasiWebPush(): boolean {
   ) {
     subject = subject.includes("@") ? `mailto:${subject}` : fallbackSubject;
   }
-
-  if (!publicKey || !privateKey) return false;
 
   webpush.setVapidDetails(subject, publicKey, privateKey);
   return true;
@@ -65,7 +179,7 @@ export async function kirimPushKeSemua({
   isi: string;
   url?: string;
 }): Promise<{ terkirim: number; gagal: number; total: number }> {
-  if (!inisialisasiWebPush()) {
+  if (!(await inisialisasiWebPush())) {
     return { terkirim: 0, gagal: 0, total: 0 };
   }
 

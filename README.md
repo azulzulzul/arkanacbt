@@ -4,6 +4,8 @@ Sistem ulangan online pilihan ganda berbasis web modern (**Next.js 15 App Router
 
 > **Peringatan Atribusi (Wajib):** Anda bebas memodifikasi, mengganti tema, dan menyesuaikan **ArkanaCBT** untuk kebutuhan lembaga Anda. Namun **credit kecil *"Made by Azul (Andika Zulfa Saputra)"* beserta tautan [instagram.com/andika.zulfa](https://instagram.com/andika.zulfa) di antarmuka aplikasi tidak boleh dihapus atau disembunyikan** (lihat berkas [NOTICE](./NOTICE)).
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fazulzulzul%2Farkanacbt&integration-ids=oac_VqOgBHqhEoFTPzGkPd7L0iH6&env=INSTALL_TOKEN&envDescription=Buat%20Kode%20Keamanan%20Instalasi%20(min.%205%20karakter%3A%20huruf%2C%20angka%2C%20-%2C%20_%20tanpa%20spasi)%20dan%20ingat%20kode%20ini%20untuk%20halaman%20%2Finstall)
+
 ---
 
 ## 1. Fitur Utama & Modul Sistem
@@ -63,16 +65,29 @@ Sistem ArkanaCBT telah selesai dibangun secara lengkap dari **Fase 1 hingga Fase
 
 ---
 
-## 3. Cara Menyiapkan Supabase
+## 3. Cara Instalasi Cepat (Wizard `/install`) & Jalur Manual Supabase
 
+### A. Instalasi Cepat via Wizard `/install` (Direkomendasikan)
+1. Klik tombol **Deploy with Vercel** di atas (atau hubungkan **Supabase Integration** di proyek Vercel Anda, yang otomatis menyuntikkan env Supabase & `POSTGRES_URL_NON_POOLING`).
+2. Saat proses deploy, isi kolom **Kode Keamanan Instalasi** (`INSTALL_TOKEN`) dengan kode rahasia bebas (minimal 5 karakter, misalnya `cbt26` atau `smk01`) — **pastikan Anda mengingat kode ini** untuk dipakai di halaman `/install`.
+3. Segera buka `https://<domain-anda>/install` setelah deploy selesai:
+   - **Langkah 1:** Cek kesiapan koneksi database.
+   - **Langkah 2:** Masukkan **Kode Keamanan Instalasi** yang tadi Anda buat lalu klik **Siapkan Sekarang**.
+   - **Langkah 3:** Isi nama lembaga & buat akun Admin pertama (kunci Web Push VAPID juga otomatis dibuat). Setelah selesai, `/install` otomatis terkunci permanen.
+
+### B. Jalur Manual via Supabase SQL Editor
 1. Buat proyek baru di dasbor Supabase (pilih region terdekat, misalnya Singapore).
 2. Buka menu **SQL Editor** -> **New Query**.
-3. Salin seluruh isi berkas `supabase/schema.sql`, tempel ke SQL Editor, lalu klik **Run**.
-   - Skrip ini otomatis membuat semua tabel, indeks, trigger, kebijakan **Row Level Security (RLS)**, serta 3 bucket penyimpanan (`media-soal`, `aset-situs`, dan `template-sertifikat`).
+3. Jalankan berkas SQL berikut secara berurutan:
+   - `supabase/schema.sql`
+   - `supabase/migrasi-fase-8.sql`
+   - `supabase/migrasi-fase-9.sql`
+   - `supabase/migrasi-fase-10.sql`
+   - `supabase/migrasi-installer.sql`
 4. Ambil kunci koneksi dari **Project Settings -> API**:
    - `Project URL` -> untuk `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon public` key -> untuk `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` key -> untuk `SUPABASE_SERVICE_ROLE_KEY` (**rahasia, hanya di server**)
+   - `anon public` key (atau `Publishable key`) -> untuk `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `service_role` key (atau `Secret key`) -> untuk `SUPABASE_SERVICE_ROLE_KEY` (**rahasia, hanya di server**)
 
 ---
 
@@ -87,6 +102,8 @@ Sistem ArkanaCBT telah selesai dibangun secara lengkap dari **Fase 1 hingga Fase
    - Tambahkan ke **Redirect URLs**:
      - `http://localhost:3000/auth/callback`
      - `https://<subdomain-anda>/auth/callback` (isi setelah subdomain final ditentukan)
+3. **Catatan Custom SMTP (Penting untuk Pendaftaran Mandiri & Lupa Kata Sandi):**
+   - SMTP bawaan Supabase memiliki *rate limit* yang sangat ketat. Jika lembaga mengaktifkan pendaftaran mandiri peserta dengan verifikasi email atau fitur *Lupa Kata Sandi*, disarankan mengatur **Custom SMTP** sendiri di **Project Settings -> Auth -> SMTP Settings**.
 
 ---
 

@@ -2,11 +2,20 @@ import { redirect } from "next/navigation";
 import Antigravity from "@/components/Antigravity";
 import LoginForm from "@/components/LoginForm";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
+import { cekStatusInstalasi } from "@/lib/instalasi";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
+  const statusInstalasi = await cekStatusInstalasi();
+  if (
+    statusInstalasi.status === "belum_terinstal" ||
+    statusInstalasi.status === "env_belum_siap"
+  ) {
+    redirect("/install");
+  }
+
   const [pengguna, pengaturan] = await Promise.all([
     dapatkanPenggunaSaatIni(),
     ambilPengaturanSitus(),
