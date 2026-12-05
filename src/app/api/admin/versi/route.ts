@@ -50,7 +50,7 @@ export async function GET() {
     // 1. Coba ambil dari GitHub Releases terlebih dahulu
     const resRelease = await fetch(
       `https://api.github.com/repos/${REPO_PUBLIK}/releases/latest`,
-      { headers, next: { revalidate: 3600 } }
+      { headers, next: { revalidate: 900 } }
     ).catch(() => null);
 
     if (resRelease?.ok) {
@@ -68,7 +68,7 @@ export async function GET() {
     if (!versiTerbaru) {
       const resTags = await fetch(
         `https://api.github.com/repos/${REPO_PUBLIK}/tags?per_page=1`,
-        { headers, next: { revalidate: 3600 } }
+        { headers, next: { revalidate: 900 } }
       ).catch(() => null);
 
       if (resTags?.ok) {
