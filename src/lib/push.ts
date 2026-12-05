@@ -1,5 +1,6 @@
 import * as webpushNS from "web-push";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { ambilOriginSitus } from "@/lib/situs";
 
 const webpush =
   (webpushNS as unknown as { default?: typeof webpushNS }).default ?? webpushNS;
@@ -18,18 +19,19 @@ export function apakahPushTerkonfigurasi(): boolean {
 function inisialisasiWebPush(): boolean {
   const publicKey = bersihkanEnv(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
   const privateKey = bersihkanEnv(process.env.VAPID_PRIVATE_KEY);
-  let subject =
-    bersihkanEnv(process.env.VAPID_SUBJECT) ||
-    "mailto:admin@arkana-lms.vercel.app";
+  const originSitus = ambilOriginSitus();
+  const fallbackSubject = originSitus.startsWith("https://")
+    ? originSitus
+    : "mailto:admin@localhost.localdomain";
+
+  let subject = bersihkanEnv(process.env.VAPID_SUBJECT) || fallbackSubject;
 
   if (
     !subject.startsWith("mailto:") &&
     !subject.startsWith("https://") &&
     !subject.startsWith("http://")
   ) {
-    subject = subject.includes("@")
-      ? `mailto:${subject}`
-      : "mailto:admin@arkana-lms.vercel.app";
+    subject = subject.includes("@") ? `mailto:${subject}` : fallbackSubject;
   }
 
   if (!publicKey || !privateKey) return false;

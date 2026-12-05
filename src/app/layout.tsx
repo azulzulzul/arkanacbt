@@ -3,14 +3,10 @@ import { Suspense } from "react";
 import "./globals.css";
 import NavigasiLoadingBar from "@/components/NavigasiLoadingBar";
 import DaftarkanServiceWorker from "@/components/DaftarkanServiceWorker";
+import { ambilOriginSitus } from "@/lib/situs";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ||
-      (process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : "https://arkana-lms.vercel.app")
-  ),
+  metadataBase: new URL(ambilOriginSitus()),
   title: "ArkanaCBT — Sistem Ulangan Online",
   description:
     "Sistem latihan dan ulangan pilihan ganda online yang nyaman di handphone maupun komputer.",

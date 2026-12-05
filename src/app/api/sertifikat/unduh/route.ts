@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, StandardFonts, type PDFFont } from "pdf-lib";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
+import { ambilOriginSitus } from "@/lib/situs";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { dapatkanInfoGrade } from "@/lib/grade";
 import {
@@ -408,8 +409,7 @@ export async function GET(request: NextRequest) {
       : (dataSertifikat as { grade_label?: string }).grade_label || "";
 
     // 4. Buat QR Code Verifikasi
-    const baseUrl =
-      process.env.NEXT_PUBLIC_APP_URL || "https://arkana-lms.vercel.app";
+    const baseUrl = ambilOriginSitus(request.url);
     const urlVerifikasi = `${baseUrl}/verify/${sertifikat.kode_verifikasi}`;
     const qrBuffer = await QRCode.toBuffer(urlVerifikasi, {
       margin: 1,
