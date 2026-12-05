@@ -4,7 +4,7 @@ Sistem ulangan online pilihan ganda berbasis web modern (**Next.js 15 App Router
 
 > **Peringatan Atribusi (Wajib):** Anda bebas memodifikasi, mengganti tema, dan menyesuaikan **ArkanaCBT** untuk kebutuhan lembaga Anda. Namun **credit kecil *"Made by Azul (Andika Zulfa Saputra)"* beserta tautan [instagram.com/andika.zulfa](https://instagram.com/andika.zulfa) di antarmuka aplikasi tidak boleh dihapus atau disembunyikan** (lihat berkas [NOTICE](./NOTICE)).
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fazulzulzul%2Farkanacbt&integration-ids=oac_VqOgBHqhEoFTPzGkPd7L0iH6&env=INSTALL_TOKEN&envDescription=Buat%20Kode%20Keamanan%20Instalasi%20(min.%205%20karakter%3A%20huruf%2C%20angka%2C%20-%2C%20_%20tanpa%20spasi)%20dan%20ingat%20kode%20ini%20untuk%20halaman%20%2Finstall)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fazulzulzul%2Farkanacbt&integration-ids=oac_VqOgBHqhEoFTPzGkPd7L0iH6&env=INSTALL_TOKEN&envDescription=Buat%20Kode%20Keamanan%20Instalasi%20%28min.%205%20karakter%3A%20huruf%2C%20angka%2C%20-%2C%20_%20tanpa%20spasi%29%20dan%20ingat%20kode%20ini%20untuk%20halaman%20%2Finstall)
 
 ---
 
