@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { LayoutDashboard, BookOpen, BarChart3, Settings, Menu } from "lucide-react";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopbar from "./AdminTopbar";
+import BannerMigrasiAdmin from "./BannerMigrasiAdmin";
 import RippleGrid from "./ui/RippleGrid";
 import type { PeranPengguna } from "@/types/database";
 
@@ -92,6 +93,7 @@ export default function AdminLayoutShell({
           onBukaMobile={() => setMobileTerbuka(true)}
         />
         <main className="flex-1 w-full max-w-7xl mx-auto p-3.5 sm:p-6 lg:p-8 pb-24 lg:pb-8">
+          {adalahAdmin && <BannerMigrasiAdmin />}
           {children}
         </main>
       </div>

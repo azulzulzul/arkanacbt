@@ -90,11 +90,8 @@ Secara teknis di dunia *open source*, tidak ada kode yang 100% mustahil dihapus,
 ## 5. Urutan Pengerjaan & Status Saat Ini
 
 - [x] **Fondasi Atribusi & Hukum:** `src/lib/atribusi.ts`, `src/components/KreditArkana.tsx`, `scripts/cek-atribusi.mjs`, hook `prebuild`, CI `.github/workflows/atribusi.yml`, `LICENSE`, `NOTICE`, dan peringatan atribusi di `README.md`.
-- [ ] **Tahap 1 — Sanitasi Rilis Publik & Penguatan Atribusi:**
-  - Hapus hardcode `arkana-lms.vercel.app` & `admin@arkana-lms.vercel.app`, seragamkan `NEXT_PUBLIC_SITE_URL`, dan lengkapi `.env.example`.
-  - Tambahkan metadata `authors`/`creator` di `src/app/layout.tsx` (saat ini belum ada), lalu tambahkan pengecekannya dan perkuat deteksi anti-sembunyi di `scripts/cek-atribusi.mjs`.
-  - Perbaiki jalur manual `README.md` (migrasi 8/9/10) dan selaraskan `version` di `package.json` (`1.0.0`). Tombol *Deploy with Vercel* **tidak** dipasang di tahap ini — dipasang di Tahap 4 setelah installer selesai, karena tombol tanpa `/install` menghasilkan deploy yang tidak bisa dipakai.
-  - Opsional: sederhanakan `vercel.json` (`buildCommand` memanggil `cek-atribusi.mjs` padahal `prebuild` di `package.json` sudah menjalankannya, sehingga berjalan dua kali).
-- [ ] **Tahap 2 — 1-Klik Installer `/install` (Fase A):** Selesaikan installer Vercel + Supabase (termasuk rancangan peran `demo_admin` & RLS *read-only* di skema SQL sejak awal) sesuai `docs/RENCANA-INSTALLER-1-KLIK.md`.
-- [ ] **Tahap 3 — Akun Demo Admin (*Read-Only*):** Implementasikan UI & alur login `demo_admin` (di project Supabase demo terpisah berisi data dummy), banner mode demo, penjagaan `403` di seluruh endpoint tulis/Server Actions, nonaktifkan ekspor & push, serta proteksi anti-ambil-alih akun demo.
-- [ ] **Tahap 4 — Clean Initial Push (`v1.0.0`) & Uji Repo Publik:** Lakukan 1 commit awal bersih (tanpa dokumen perencanaan/internal + pemindaian secret) ke repositori *public* baru, pasang tombol *Deploy with Vercel* (dengan `&env=INSTALL_TOKEN`) setelah installer lolos uji, lalu uji penuh dari akun kosong.
+- [x] **Sanitasi URL & Domain Dinamis:** `src/lib/situs.ts` (`ambilOriginSitus`), pembersihan hardcode `arkana-lms.vercel.app` & `NEXT_PUBLIC_APP_URL`, serta pembaruan `.env.example` dan jalur manual `README.md`.
+- [x] **1-Klik Installer `/install` & Rilis Awal `v1.0.0`:** wizard `/install`, auto-VAPID DB, tombol *Deploy with Vercel*, dan clean initial push ke `https://github.com/azulzulzul/arkanacbt`.
+- [ ] **Penguatan Metadata & Atribusi (Lanjutan):** tambahkan metadata `authors`/`creator` di `src/app/layout.tsx`, selaraskan `version` di `package.json` (`1.0.0`), dan sederhanakan `vercel.json` jika perlu.
+- [ ] **Migration Runner & Update User (`v1.1.0`):** bangun runner migrasi di `/admin` (`schema_migrations`), tambah panduan jalur Fork di `README.md`, dan siapkan workflow sinkronisasi berbasis tag + PR (mengecualikan `.github/workflows/`) sesuai `docs/RENCANA-INSTALLER-1-KLIK.md`.
+- [ ] **Akun Demo Admin (*Read-Only*):** rancang peran `demo_admin` di migrasi DB bernomor (`ALTER TABLE ... CHECK`) & RLS *read-only*, UI & alur login `demo_admin` (di project Supabase demo terpisah berisi data dummy), banner mode demo, penjagaan `403` di seluruh endpoint tulis, nonaktifkan ekspor & push, serta proteksi anti-ambil-alih akun demo.

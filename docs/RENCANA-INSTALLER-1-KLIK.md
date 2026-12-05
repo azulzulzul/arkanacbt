@@ -111,7 +111,16 @@ Yang terjadi saat tombol diklik:
 - **Langsung berfungsi setelah wizard:** login email + kata sandi untuk admin yang dibuat installer, database, bank soal, ujian, sertifikat PDF, PWA, dan push notifikasi.
 - **Pendaftaran mandiri & lupa kata sandi:** karena `signUp` dan `resetPasswordForEmail` sudah dipakai di `LoginForm.tsx`, SMTP bawaan Supabase yang sangat terbatas akan jadi hambatan → README wajib menjelaskan **Custom SMTP** dan pengaturan "Confirm email".
 - **Login Google (Gmail):** opsional; diaktifkan admin di Dashboard Supabase (*Authentication → Providers → Google*) dengan OAuth Client ID milik lembaga masing-masing.
-- **Strategi update pasca-instalasi:** tabel `schema_migrations` mencatat versi migrasi yang sudah dijalankan. `CREATE TABLE IF NOT EXISTS` **tidak** mengubah tipe kolom/constraint lama (mis. `CHECK` pada `profil.peran`), sehingga perubahan seperti itu wajib ditulis sebagai migrasi bernomor terpisah. Sediakan panduan sinkronisasi untuk repo hasil clone/fork di README.
+- **Strategi update pasca-instalasi (Rencana `v1.1.0`):**
+  1. **Migration Runner (`/admin` + `POST /api/admin/migrasi`):**
+     - Tabel `schema_migrations` mencatat versi migrasi yang sudah dijalankan (`0001_skema_awal`, `0002_...`, dst.).
+     - Pengecekan versi dilakukan di lapisan terpisah yang hanya membaca `schema_migrations` (tidak langsung menanyakan kolom baru di halaman utama).
+     - Wajibkan migrasi yang kompatibel mundur (tambah kolom dulu, hapus belakangan), dan saat ada migrasi tertunda tampilkan banner 1-klik **"Perbarui Database"** khusus Admin (dengan lock atomik agar 2 admin tidak menjalankan bersamaan).
+     - Untuk database lama yang sudah berjalan sebelum `schema_migrations` ada, sediakan langkah *baseline* (deteksi skema yang sudah ada lalu tandai `0001_skema_awal` tanpa mengulang DDL).
+  2. **Sinkronisasi Kode untuk Pengguna:**
+     - **Jalur Fork (Rekomendasi untuk update 1-klik):** User melakukan *Fork* repo `arkanacbt` lalu import ke Vercel; untuk update cukup klik **"Sync fork → Update branch"** di web GitHub.
+     - **Jalur Tombol *Deploy with Vercel* (Clone):** Karena Vercel membuat repo baru tanpa histori bersama, workflow sinkronisasi otomatis (`v1.1.0`) harus: (a) dipicu manual dengan memilih tag rilis (bukan `main`), (b) memakai `--allow-unrelated-histories` pada sinkron pertama, (c) membuka **Pull Request** ke `main` (bukan push langsung, agar bisa cek Preview Vercel), dan (d) mengecualikan folder `.github/workflows/` dari merge (karena `GITHUB_TOKEN` bawaan diblokir GitHub untuk mengubah file workflow).
+     - Ingatkan pengguna agar hanya memodifikasi di zona aman (`src/landing-custom/`, `public/landing-custom/`, dan pengaturan DB) agar tidak konflik saat update.
 - **Jalur manual tetap didukung:** README bagian 3–5 (SQL Editor + `ADMIN_EMAILS`) dipertahankan, tetapi harus diperbaiki agar menyebut urutan `schema.sql` + migrasi 8, 9, 10 (atau berkas gabungan hasil generate).
 - **Butir uji wajib sebelum rilis publik** (gunakan repo publik sementara):
   - Tombol *Deploy with Vercel* dari akun GitHub & Vercel kosong (bandingkan parameter `integration-ids` dengan alur Marketplace `stores`).
@@ -123,14 +132,13 @@ Yang terjadi saat tombol diklik:
 
 ---
 
-## 4. Daftar Tugas Implementasi (Saat Siap Dikerjakan)
-- [ ] **Skema SQL:** tambahkan `DROP POLICY IF EXISTS` sebelum seluruh `CREATE POLICY` di `supabase/schema.sql` (termasuk `storage.objects`); gabungkan migrasi 8, 9, 10; tambahkan tabel `rahasia_sistem` (RLS terkunci total) dan `schema_migrations`; tambahkan kolom `sudah_terinstal`, `status_instalasi`, `instalasi_berjalan_sejak`, `vapid_public_key` pada `pengaturan_situs`; backfill `sudah_terinstal`; `NOTIFY pgrst, 'reload schema'`. Rancang juga perubahan `CHECK` peran untuk `demo_admin` (lihat dokumen open source).
-- [ ] **Skrip generator:** `scripts/gabung-sql.mjs` → `src/lib/install-sql.generated.ts` + pemeriksaan sinkron di `prebuild`/CI.
-- [ ] **Env Supabase:** fallback `PUBLISHABLE_KEY` / `SECRET_KEY` di `src/lib/supabase/client.ts`, `server.ts`, `admin.ts`, dan `src/middleware.ts` (akses statis di kode client); perbarui pesan error `admin.ts`.
-- [ ] **URL & identitas:** `layout.tsx` (`NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` dengan `https://`), `app/ujian/[id]/page.tsx`, `api/sertifikat/unduh/route.ts` (hapus `NEXT_PUBLIC_APP_URL`), `.env.example`; hapus semua `arkana-lms.vercel.app`.
-- [ ] **Push/VAPID:** `src/lib/push.ts` async + fallback DB (env diprioritaskan), `VAPID_SUBJECT` dari email admin, `GET /api/push/config`, ubah `TombolPushNotifikasi.tsx` & `BannerPushMelayang.tsx`, sesuaikan `api/admin/push/route.ts` & `api/admin/ujian/route.ts`.
-- [ ] **Dependensi/konfigurasi:** `pg` ke `serverExternalPackages` di `next.config.ts`; `@types/pg` ke `devDependencies`.
-- [ ] **API installer (`runtime = "nodejs"`):** `/api/install/status`, `/api/install/database` (strip `sslmode`, SSL aman, 1 transaksi), `/api/install/selesai` (klaim atomik + rollback `deleteUser` + `revalidateTag`), dengan `INSTALL_TOKEN` wajib di production dan 403 setelah terinstal.
-- [ ] **`cekStatusInstalasi()`:** fungsi terpusat yang membedakan `PGRST205`/`42P01` dari error lain; dipakai di `app/page.tsx`, `app/login/page.tsx`, `/install`, dan semua `/api/install/*`.
-- [ ] **UI wizard `/install`:** input token, 3 langkah + progress indikator, pesan *menunggu redeploy*, penguncian otomatis setelah selesai.
-- [ ] **README:** perbaiki jalur manual (migrasi 8, 9, 10), tambahkan panduan Custom SMTP & sinkronisasi update, dan **terakhir** pasang tombol *Deploy with Vercel* (repo publik + `&env=INSTALL_TOKEN`) setelah installer lolos uji.
+## 4. Daftar Tugas Implementasi (Status `v1.0.0` & Rencana `v1.1.0`)
+- [x] **Skema SQL & Generator:** `DROP POLICY IF EXISTS` di `supabase/schema.sql`, `supabase/migrasi-installer.sql` (`rahasia_sistem`, `schema_migrations`, kolom status/VAPID, backfill), dan `scripts/gabung-sql.mjs` → `src/lib/install-sql.generated.ts`.
+- [x] **Env Supabase & Dependensi:** fallback `PUBLISHABLE_KEY` / `SECRET_KEY` di `client.ts`, `server.ts`, `admin.ts`, `middleware.ts`, serta `pg` di `next.config.ts`.
+- [x] **URL & Identitas:** `src/lib/situs.ts` (`ambilOriginSitus`), `layout.tsx`, `ujian/[id]/page.tsx`, `api/sertifikat/unduh/route.ts`, `push.ts`, `.env.example`.
+- [x] **Push/VAPID DB:** `src/lib/push.ts` async + `generateDanSimpanVapidJikaBelumAda()`, `GET /api/push/config`, `TombolPushNotifikasi.tsx`, `BannerPushMelayang.tsx`, `api/admin/push/route.ts`.
+- [x] **API & UI Installer `/install`:** `src/lib/instalasi.ts` (`cekStatusInstalasi`), `/api/install/status`, `/api/install/database`, `/api/install/selesai`, `src/app/install/page.tsx`, `WizardInstalasi.tsx` (bahasa ramah awam + latar Antigravity).
+- [x] **README & Rilis Awal:** jalur manual + tombol *Deploy with Vercel* (`azulzulzul/arkanacbt` + `&env=INSTALL_TOKEN`) + clean initial push `v1.0.0`.
+- [ ] **Uji End-to-End Akun Kosong (`v1.0.0`):** uji tombol *Deploy with Vercel* + Supabase Integration dari akun kosong, cek redirect URL Marketplace, dan jalankan `/install` sampai selesai.
+- [x] **Migration Runner (`v1.1.0`):** daftar migrasi bernomor di `scripts/gabung-sql.mjs`, `src/lib/migrasi.ts`, deteksi baseline instalasi lama, banner `BannerMigrasiAdmin.tsx` di panel admin, dan endpoint `GET/POST /api/admin/migrasi` (dengan PostgreSQL advisory lock atomik).
+- [ ] **Workflow Sinkronisasi (`v1.1.0`):** panduan jalur Fork sudah masuk `README.md`; workflow sinkronisasi manual berbasis tag + PR (mengecualikan `.github/workflows/`) disiapkan setelah lolos uji di repo clone.

@@ -75,7 +75,14 @@ Sistem ArkanaCBT telah selesai dibangun secara lengkap dari **Fase 1 hingga Fase
    - **Langkah 2:** Masukkan **Kode Keamanan Instalasi** yang tadi Anda buat lalu klik **Siapkan Sekarang**.
    - **Langkah 3:** Isi nama lembaga & buat akun Admin pertama (kunci Web Push VAPID juga otomatis dibuat). Setelah selesai, `/install` otomatis terkunci permanen.
 
-### B. Jalur Manual via Supabase SQL Editor
+### B. Jalur Fork GitHub (Direkomendasikan Jika Ingin Update 1-Klik)
+1. Klik tombol **Fork** di repositori ini (`https://github.com/azulzulzul/arkanacbt`).
+2. Di Vercel, pilih **Add New Project -> Import** repo hasil fork Anda, hubungkan **Supabase Integration**, lalu tambahkan variabel `INSTALL_TOKEN` (minimal 5 karakter) sebelum klik **Deploy**.
+3. Setelah deploy selesai, buka `https://<domain-anda>/install` seperti biasa.
+4. **Cara Update ke Versi Baru:** Setiap ada rilis fitur baru di ArkanaCBT, cukup buka repo fork Anda di GitHub lalu klik **Sync fork -> Update branch** (Vercel otomatis deploy ulang). Jika ada perubahan struktur database, otomatis muncul banner **"Perbarui Database Sekarang"** di halaman `/admin`.
+   - *Tips:* Simpan kustomisasi landing page hanya di folder `src/landing-custom/` dan `public/landing-custom/` agar tidak konflik saat update.
+
+### C. Jalur Manual via Supabase SQL Editor
 1. Buat proyek baru di dasbor Supabase (pilih region terdekat, misalnya Singapore).
 2. Buka menu **SQL Editor** -> **New Query**.
 3. Jalankan berkas SQL berikut secara berurutan:
