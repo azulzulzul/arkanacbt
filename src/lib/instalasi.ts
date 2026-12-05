@@ -118,11 +118,28 @@ function adalahErrorTabelBelumAda(
   if (!err) return false;
   const code = (err.code || "").toUpperCase();
   const msg = (err.message || "").toLowerCase();
+  if (code === "42703" || code === "PGRST204" || msg.includes("column")) {
+    return false;
+  }
   return (
     code === "PGRST205" ||
     code === "42P01" ||
-    msg.includes("does not exist") ||
-    msg.includes("could not find the table")
+    msg.includes("could not find the table") ||
+    (msg.includes("relation") && msg.includes("does not exist"))
+  );
+}
+
+function adalahErrorKolomBelumAda(
+  err: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!err) return false;
+  const code = (err.code || "").toUpperCase();
+  const msg = (err.message || "").toLowerCase();
+  return (
+    code === "42703" ||
+    code === "PGRST204" ||
+    (msg.includes("column") &&
+      (msg.includes("does not exist") || msg.includes("could not find")))
   );
 }
 
@@ -142,52 +159,9 @@ export async function cekStatusInstalasi(): Promise<HasilCekInstalasi> {
 
   try {
     const adminDb = buatKlienSupabaseAdmin();
-    const { data: pengaturan, error: errPengaturan } = await adminDb
-      .from("pengaturan_situs")
-      .select("id, sudah_terinstal, status_instalasi")
-      .eq("id", 1)
-      .maybeSingle();
 
-    if (errPengaturan) {
-      if (adalahErrorTabelBelumAda(errPengaturan)) {
-        return {
-          status: "belum_terinstal",
-          tabelSiap: false,
-          sudahAdaAdmin: false,
-        };
-      }
-
-      // Kasus khusus: tabel pengaturan_situs sudah ada (instalasi lama),
-      // tetapi kolom sudah_terinstal belum ditambahkan lewat migrasi-installer.sql
-      const code = (errPengaturan.code || "").toUpperCase();
-      const msg = (errPengaturan.message || "").toLowerCase();
-      if (code === "42703" || msg.includes("column")) {
-        const { count } = await adminDb
-          .from("profil")
-          .select("id", { count: "exact", head: true })
-          .eq("peran", "admin");
-        if ((count ?? 0) > 0) {
-          return {
-            status: "terinstal",
-            tabelSiap: true,
-            sudahAdaAdmin: true,
-          };
-        }
-        return {
-          status: "belum_terinstal",
-          tabelSiap: false,
-          sudahAdaAdmin: false,
-        };
-      }
-
-      return {
-        status: "error",
-        tabelSiap: false,
-        sudahAdaAdmin: false,
-        pesanError: errPengaturan.message,
-      };
-    }
-
+    // 1. Cek apakah tabel profil sudah ada dan sudah memiliki minimal 1 admin.
+    //    Jika ya, instalasi lama dianggap sudah terinstal meski migrasi-installer.sql belum dijalankan.
     const { count: jumlahAdmin, error: errAdmin } = await adminDb
       .from("profil")
       .select("id", { count: "exact", head: true })
@@ -203,23 +177,60 @@ export async function cekStatusInstalasi(): Promise<HasilCekInstalasi> {
       }
       return {
         status: "error",
-        tabelSiap: true,
+        tabelSiap: false,
         sudahAdaAdmin: false,
         pesanError: errAdmin.message,
       };
     }
 
     const sudahAdaAdmin = (jumlahAdmin ?? 0) > 0;
-    const sudahTerinstal =
-      Boolean(
-        (pengaturan as { sudah_terinstal?: boolean } | null)?.sudah_terinstal
-      ) || sudahAdaAdmin;
+    if (sudahAdaAdmin) {
+      return {
+        status: "terinstal",
+        tabelSiap: true,
+        sudahAdaAdmin: true,
+      };
+    }
+
+    // 2. Jika belum ada admin, cek kolom sudah_terinstal pada pengaturan_situs
+    const { data: pengaturan, error: errPengaturan } = await adminDb
+      .from("pengaturan_situs")
+      .select("id, sudah_terinstal, status_instalasi")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (errPengaturan) {
+      if (adalahErrorKolomBelumAda(errPengaturan)) {
+        return {
+          status: "belum_terinstal",
+          tabelSiap: false,
+          sudahAdaAdmin: false,
+        };
+      }
+      if (adalahErrorTabelBelumAda(errPengaturan)) {
+        return {
+          status: "belum_terinstal",
+          tabelSiap: false,
+          sudahAdaAdmin: false,
+        };
+      }
+      return {
+        status: "error",
+        tabelSiap: false,
+        sudahAdaAdmin: false,
+        pesanError: errPengaturan.message,
+      };
+    }
+
+    const sudahTerinstal = Boolean(
+      (pengaturan as { sudah_terinstal?: boolean } | null)?.sudah_terinstal
+    );
 
     if (sudahTerinstal) {
       return {
         status: "terinstal",
         tabelSiap: true,
-        sudahAdaAdmin,
+        sudahAdaAdmin: false,
       };
     }
 
