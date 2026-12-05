@@ -243,22 +243,23 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
       )}
 
       {/* Tombol Tambah Staf & Pencarian */}
-      <div className="glass-card rounded-2xl p-5 space-y-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 flex-1 min-w-[240px]">
-            <div className="relative w-full max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+      <div className="glass-card rounded-2xl p-3.5 sm:p-5 space-y-4 shadow-xs">
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="relative flex-1 min-w-0 max-w-md">
+              <Search className="absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 placeholder="Cari nama, email, atau WhatsApp..."
                 value={cari}
                 onChange={(e) => setCari(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20"
+                className="w-full min-h-[40px] sm:min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20"
               />
             </div>
             <button
+              type="button"
               onClick={() => muatData()}
-              className="p-2.5 min-h-[46px] min-w-[46px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+              className="h-[40px] w-[40px] sm:h-[46px] sm:w-[46px] shrink-0 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
               title="Segarkan data"
               aria-label="Segarkan data"
             >
@@ -269,10 +270,14 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
           <button
             type="button"
             onClick={() => setBukaFormTambah(!bukaFormTambah)}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-[#1d4ed8] transition-all"
+            title={bukaFormTambah ? "Tutup Formulir" : "Tambah Staf"}
+            aria-label={bukaFormTambah ? "Tutup Formulir" : "Tambah Staf"}
+            className="inline-flex h-[40px] w-[40px] sm:h-auto sm:w-auto sm:min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2563eb] sm:px-5 sm:py-2.5 text-sm font-bold text-white shadow-xs hover:bg-[#1d4ed8] transition-all"
           >
             <UserPlus className="h-4 w-4" />
-            <span>{bukaFormTambah ? "Tutup Formulir" : "Tambah Staf"}</span>
+            <span className="hidden sm:inline">
+              {bukaFormTambah ? "Tutup Formulir" : "Tambah Staf"}
+            </span>
           </button>
         </div>
 
