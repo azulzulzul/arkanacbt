@@ -18,6 +18,7 @@ import {
   Phone,
   Mail,
   Calendar,
+  UserCog,
 } from "lucide-react";
 import type { PeranPengguna, Profil } from "@/types/database";
 
@@ -64,6 +65,14 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
   const [pesanError, setPesanError] = useState<string | null>(null);
   const [cari, setCari] = useState("");
   const [detailPengguna, setDetailPengguna] = useState<Profil | null>(null);
+  const [promosiPengguna, setPromosiPengguna] = useState<Profil | null>(null);
+
+  const ringkasKeterangan = (ket: string | null) => {
+    if (!ket) return "";
+    const matchOleh = ket.match(/oleh\s+(?:admin\s+)?([^\s]+@[^\s]+)/i);
+    if (matchOleh) return `oleh ${matchOleh[1]}`;
+    return ket.length > 32 ? `${ket.slice(0, 32)}…` : ket;
+  };
 
   const muatData = useCallback(async () => {
     setSedangMemuat(true);
@@ -146,6 +155,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
 
       setPesanSukses(data.pesan);
       setDetailPengguna((prev) => (prev && prev.id === targetId ? null : prev));
+      setPromosiPengguna((prev) => (prev && prev.id === targetId ? null : prev));
       muatData();
     } catch (err: unknown) {
       setPesanError(err instanceof Error ? err.message : "Terjadi kesalahan.");
@@ -446,43 +456,55 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                             <button
                               type="button"
                               onClick={() => setDetailPengguna(staf)}
-                              className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors"
-                              title="Lihat detail & aksi"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                              title="Lihat Detail"
+                              aria-label="Lihat Detail"
                             >
-                              <Eye className="h-3.5 w-3.5 text-[#2563eb] dark:text-blue-400" />
-                              <span>Detail</span>
+                              <Eye className="h-4 w-4" />
                             </button>
 
                             {!adalahAdminIni && (
-                              <div className="hidden md:flex items-center gap-1.5">
-                                {staf.peran === "admin" ? (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      tanganiUbahPeran(staf.id, staf.email, "editor_soal")
-                                    }
-                                    className="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
-                                  >
-                                    Ubah ke Editor Soal
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => tanganiUbahPeran(staf.id, staf.email, "admin")}
-                                    className="text-xs px-2.5 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 font-semibold transition-colors"
-                                  >
-                                    Jadikan Admin
-                                  </button>
-                                )}
+                              <>
                                 <button
                                   type="button"
-                                  onClick={() => tanganiUbahPeran(staf.id, staf.email, "peserta")}
-                                  className="text-xs px-2.5 py-1.5 rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-[#c2410c] dark:text-orange-400 transition-colors"
-                                  title="Cabut peran staf menjadi peserta biasa"
+                                  onClick={() => setPromosiPengguna(staf)}
+                                  className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 transition-colors"
+                                  title="Ubah / Promosikan Peran"
+                                  aria-label="Ubah / Promosikan Peran"
                                 >
-                                  Cabut Peran
+                                  <UserCog className="h-4 w-4" />
                                 </button>
-                              </div>
+
+                                <div className="hidden md:flex items-center gap-1.5">
+                                  {staf.peran === "admin" ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        tanganiUbahPeran(staf.id, staf.email, "editor_soal")
+                                      }
+                                      className="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                                    >
+                                      Ubah ke Editor Soal
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => tanganiUbahPeran(staf.id, staf.email, "admin")}
+                                      className="text-xs px-2.5 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 font-semibold transition-colors"
+                                    >
+                                      Jadikan Admin
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => tanganiUbahPeran(staf.id, staf.email, "peserta")}
+                                    className="text-xs px-2.5 py-1.5 rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-[#c2410c] dark:text-orange-400 transition-colors"
+                                    title="Cabut peran staf menjadi peserta biasa"
+                                  >
+                                    Cabut Peran
+                                  </button>
+                                </div>
+                              </>
                             )}
                           </div>
                         </td>
@@ -614,11 +636,21 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                           <button
                             type="button"
                             onClick={() => setDetailPengguna(peserta)}
-                            className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors"
-                            title="Lihat detail & aksi"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                            title="Lihat Detail"
+                            aria-label="Lihat Detail"
                           >
-                            <Eye className="h-3.5 w-3.5 text-[#2563eb] dark:text-blue-400" />
-                            <span>Detail</span>
+                            <Eye className="h-4 w-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setPromosiPengguna(peserta)}
+                            className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 transition-colors"
+                            title="Promosikan Peran"
+                            aria-label="Promosikan Peran"
+                          >
+                            <UserCog className="h-4 w-4" />
                           </button>
 
                           <div className="hidden md:flex items-center gap-1.5">
@@ -677,9 +709,9 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                           <p className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white font-mono truncate">
                             {log.target_email}
                           </p>
-                          <p className="md:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          <p className="md:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                             {new Date(log.dibuat_pada || Date.now()).toLocaleDateString("id-ID")}
-                            {log.keterangan ? ` • ${log.keterangan}` : ""}
+                            {log.keterangan ? ` • ${ringkasKeterangan(log.keterangan)}` : ""}
                           </p>
                         </td>
                         <td className="py-3 sm:py-3.5 px-2 sm:px-4 whitespace-nowrap">
@@ -850,6 +882,94 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                 )}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Cepat Promosikan / Ubah Peran */}
+      {promosiPengguna && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+          onClick={() => setPromosiPengguna(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Ubah / Promosikan Peran
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                  {promosiPengguna.nama_lengkap || "(Belum mengisi nama)"}
+                </p>
+                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                  {promosiPengguna.email}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPromosiPengguna(null)}
+                aria-label="Tutup modal"
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {promosiPengguna.peran !== "editor_soal" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    tanganiUbahPeran(promosiPengguna.id, promosiPengguna.email, "editor_soal")
+                  }
+                  className="w-full text-left rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 p-3 transition-colors"
+                >
+                  <p className="text-xs font-bold text-[#2563eb] dark:text-blue-400">
+                    {promosiPengguna.peran === "admin" ? "Ubah ke Editor Soal" : "Jadikan Editor Soal"}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Dapat membuat dan mengelola ujian serta bank soal.
+                  </p>
+                </button>
+              )}
+
+              {promosiPengguna.peran !== "admin" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    tanganiUbahPeran(promosiPengguna.id, promosiPengguna.email, "admin")
+                  }
+                  className="w-full text-left rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 p-3 transition-colors"
+                >
+                  <p className="text-xs font-bold text-[#1d4ed8] dark:text-blue-300">
+                    Jadikan Admin
+                  </p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                    Akses penuh seluruh sistem, pengguna, hasil, dan pengaturan.
+                  </p>
+                </button>
+              )}
+
+              {promosiPengguna.peran !== "peserta" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    tanganiUbahPeran(promosiPengguna.id, promosiPengguna.email, "peserta")
+                  }
+                  className="w-full text-left rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/50 p-3 transition-colors"
+                >
+                  <p className="text-xs font-bold text-[#c2410c] dark:text-orange-400">
+                    Cabut Peran (Jadi Peserta)
+                  </p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                    Kembalikan akses menjadi peserta ujian biasa.
+                  </p>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
