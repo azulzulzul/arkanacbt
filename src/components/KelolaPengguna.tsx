@@ -13,6 +13,11 @@ import {
   AlertCircle,
   Search,
   RefreshCw,
+  Eye,
+  X,
+  Phone,
+  Mail,
+  Calendar,
 } from "lucide-react";
 import type { PeranPengguna, Profil } from "@/types/database";
 
@@ -58,6 +63,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
   const [pesanSukses, setPesanSukses] = useState<string | null>(null);
   const [pesanError, setPesanError] = useState<string | null>(null);
   const [cari, setCari] = useState("");
+  const [detailPengguna, setDetailPengguna] = useState<Profil | null>(null);
 
   const muatData = useCallback(async () => {
     setSedangMemuat(true);
@@ -139,6 +145,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
       }
 
       setPesanSukses(data.pesan);
+      setDetailPengguna((prev) => (prev && prev.id === targetId ? null : prev));
       muatData();
     } catch (err: unknown) {
       setPesanError(err instanceof Error ? err.message : "Terjadi kesalahan.");
@@ -388,13 +395,13 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
         {tabAktif === "staf" && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider">
+              <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs uppercase tracking-wider">
                 <tr>
-                  <th className="py-3 px-4">Nama Lengkap & Email</th>
-                  <th className="py-3 px-4">Peran</th>
-                  <th className="py-3 px-4">WhatsApp</th>
-                  <th className="py-3 px-4">Tanggal Masuk</th>
-                  <th className="py-3 px-4 text-right">Aksi</th>
+                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-4">Nama & Email</th>
+                  <th className="py-2.5 sm:py-3 px-2 sm:px-4">Peran</th>
+                  <th className="hidden md:table-cell py-3 px-4">WhatsApp</th>
+                  <th className="hidden md:table-cell py-3 px-4">Tanggal Masuk</th>
+                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -409,63 +416,75 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                     const adalahAdminIni = staf.email.toLowerCase() === adminEmail.toLowerCase();
                     return (
                       <tr key={staf.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="py-3.5 px-4">
-                          <p className="font-bold text-slate-900 dark:text-white">
+                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 max-w-[165px] sm:max-w-none">
+                          <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
                             {staf.nama_lengkap || "(Belum mengisi nama)"}
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">{staf.email}</p>
+                          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
+                            {staf.email}
+                          </p>
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-3 sm:py-3.5 px-2 sm:px-4 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold ${
                               staf.peran === "admin"
                                 ? "bg-blue-50 dark:bg-blue-950/60 text-[#1d4ed8] dark:text-blue-300 border border-blue-200 dark:border-blue-800/60"
                                 : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                             }`}
                           >
-                            {staf.peran === "admin" ? "Admin" : "Editor Soal"}
+                            {staf.peran === "admin" ? "Admin" : "Editor"}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-mono text-xs">
+                        <td className="hidden md:table-cell py-3.5 px-4 text-slate-600 dark:text-slate-300 font-mono text-xs">
                           {staf.nomor_whatsapp || "-"}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
+                        <td className="hidden md:table-cell py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
                           {new Date(staf.dibuat_pada || staf.created_at || Date.now()).toLocaleDateString("id-ID")}
                         </td>
-                        <td className="py-3.5 px-4 text-right">
-                          {adalahAdminIni ? (
-                            <span className="text-xs text-slate-400 italic">Akun Anda</span>
-                          ) : (
-                            <div className="flex items-center justify-end gap-2">
-                              {staf.peran === "admin" ? (
+                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setDetailPengguna(staf)}
+                              className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors"
+                              title="Lihat detail & aksi"
+                            >
+                              <Eye className="h-3.5 w-3.5 text-[#2563eb] dark:text-blue-400" />
+                              <span>Detail</span>
+                            </button>
+
+                            {!adalahAdminIni && (
+                              <div className="hidden md:flex items-center gap-1.5">
+                                {staf.peran === "admin" ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      tanganiUbahPeran(staf.id, staf.email, "editor_soal")
+                                    }
+                                    className="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                                  >
+                                    Ubah ke Editor Soal
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => tanganiUbahPeran(staf.id, staf.email, "admin")}
+                                    className="text-xs px-2.5 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 font-semibold transition-colors"
+                                  >
+                                    Jadikan Admin
+                                  </button>
+                                )}
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    tanganiUbahPeran(staf.id, staf.email, "editor_soal")
-                                  }
-                                  className="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                                  onClick={() => tanganiUbahPeran(staf.id, staf.email, "peserta")}
+                                  className="text-xs px-2.5 py-1.5 rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-[#c2410c] dark:text-orange-400 transition-colors"
+                                  title="Cabut peran staf menjadi peserta biasa"
                                 >
-                                  Ubah ke Editor Soal
+                                  Cabut Peran
                                 </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => tanganiUbahPeran(staf.id, staf.email, "admin")}
-                                  className="text-xs px-2.5 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 font-semibold transition-colors"
-                                >
-                                  Jadikan Admin
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => tanganiUbahPeran(staf.id, staf.email, "peserta")}
-                                className="text-xs px-2.5 py-1.5 rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-[#c2410c] dark:text-orange-400 transition-colors"
-                                title="Cabut peran staf menjadi peserta biasa"
-                              >
-                                Cabut Peran
-                              </button>
-                            </div>
-                          )}
+                              </div>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -484,13 +503,13 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider">
+                <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs uppercase tracking-wider">
                   <tr>
-                    <th className="py-3 px-4">Alamat Email</th>
-                    <th className="py-3 px-4">Peran Tertunda</th>
-                    <th className="py-3 px-4">Nama Awal</th>
-                    <th className="py-3 px-4">Waktu Ditugaskan</th>
-                    <th className="py-3 px-4 text-right">Aksi</th>
+                    <th className="py-2.5 sm:py-3 px-2.5 sm:px-4">Alamat Email</th>
+                    <th className="py-2.5 sm:py-3 px-2 sm:px-4">Peran</th>
+                    <th className="hidden md:table-cell py-3 px-4">Nama Awal</th>
+                    <th className="hidden md:table-cell py-3 px-4">Waktu Ditugaskan</th>
+                    <th className="py-2.5 sm:py-3 px-2.5 sm:px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -503,17 +522,26 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                   ) : (
                     penugasanTertunda.map((p) => (
                       <tr key={p.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white font-mono">{p.email}</td>
-                        <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-200 dark:border-blue-800/60">
-                            {p.peran === "admin" ? "Admin" : "Editor Soal"}
+                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 max-w-[180px] sm:max-w-none">
+                          <p className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white font-mono truncate">
+                            {p.email}
+                          </p>
+                          {p.nama_awal && (
+                            <p className="md:hidden text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                              {p.nama_awal}
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-3 sm:py-3.5 px-2 sm:px-4 whitespace-nowrap">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-200 dark:border-blue-800/60">
+                            {p.peran === "admin" ? "Admin" : "Editor"}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{p.nama_awal || "-"}</td>
-                        <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
+                        <td className="hidden md:table-cell py-3.5 px-4 text-slate-600 dark:text-slate-300">{p.nama_awal || "-"}</td>
+                        <td className="hidden md:table-cell py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
                           {new Date(p.dibuat_pada || Date.now()).toLocaleString("id-ID")}
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-right">
                           <button
                             type="button"
                             onClick={() => tanganiHapusTertunda(p.id, p.email)}
@@ -537,13 +565,13 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
         {tabAktif === "peserta" && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider">
+              <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs uppercase tracking-wider">
                 <tr>
-                  <th className="py-3 px-4">Nama Lengkap</th>
-                  <th className="py-3 px-4">Alamat Email</th>
-                  <th className="py-3 px-4">Nomor WhatsApp</th>
-                  <th className="py-3 px-4">Status Profil</th>
-                  <th className="py-3 px-4 text-right">Aksi</th>
+                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-4">Nama & Email</th>
+                  <th className="hidden md:table-cell py-3 px-4">Alamat Email</th>
+                  <th className="hidden md:table-cell py-3 px-4">Nomor WhatsApp</th>
+                  <th className="py-2.5 sm:py-3 px-2 sm:px-4">Status</th>
+                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -556,38 +584,59 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                 ) : (
                   daftarPeserta.map((peserta) => (
                     <tr key={peserta.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors">
-                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">
-                        {peserta.nama_lengkap || "(Belum mengisi)"}
+                      <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 max-w-[165px] sm:max-w-none">
+                        <p className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
+                          {peserta.nama_lengkap || "(Belum mengisi)"}
+                        </p>
+                        <p className="md:hidden text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                          {peserta.email}
+                        </p>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono text-xs">{peserta.email}</td>
-                      <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono text-xs">{peserta.nomor_whatsapp || "-"}</td>
-                      <td className="py-3.5 px-4">
+                      <td className="hidden md:table-cell py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono text-xs">
+                        {peserta.email}
+                      </td>
+                      <td className="hidden md:table-cell py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono text-xs">
+                        {peserta.nomor_whatsapp || "-"}
+                      </td>
+                      <td className="py-3 sm:py-3.5 px-2 sm:px-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold ${
                             peserta.profil_lengkap
                               ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60"
                               : "bg-orange-50 dark:bg-orange-950/60 text-orange-800 dark:text-orange-400 border border-orange-200 dark:border-orange-800/60"
                           }`}
                         >
-                          {peserta.profil_lengkap ? "Lengkap" : "Belum Lengkap"}
+                          {peserta.profil_lengkap ? "Lengkap" : "Belum"}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
-                            onClick={() => tanganiUbahPeran(peserta.id, peserta.email, "editor_soal")}
-                            className="text-xs px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                            onClick={() => setDetailPengguna(peserta)}
+                            className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors"
+                            title="Lihat detail & aksi"
                           >
-                            Jadikan Editor
+                            <Eye className="h-3.5 w-3.5 text-[#2563eb] dark:text-blue-400" />
+                            <span>Detail</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => tanganiUbahPeran(peserta.id, peserta.email, "admin")}
-                            className="text-xs px-2.5 py-1 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 font-semibold transition-colors"
-                          >
-                            Jadikan Admin
-                          </button>
+
+                          <div className="hidden md:flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => tanganiUbahPeran(peserta.id, peserta.email, "editor_soal")}
+                              className="text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                            >
+                              Jadikan Editor
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => tanganiUbahPeran(peserta.id, peserta.email, "admin")}
+                              className="text-xs px-2.5 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 font-semibold transition-colors"
+                            >
+                              Jadikan Admin
+                            </button>
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -606,12 +655,12 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider">
+                <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs uppercase tracking-wider">
                   <tr>
-                    <th className="py-3 px-4">Target Email</th>
-                    <th className="py-3 px-4">Perubahan Peran</th>
-                    <th className="py-3 px-4">Keterangan</th>
-                    <th className="py-3 px-4">Waktu</th>
+                    <th className="py-2.5 sm:py-3 px-2.5 sm:px-4">Target Email</th>
+                    <th className="py-2.5 sm:py-3 px-2 sm:px-4">Perubahan Peran</th>
+                    <th className="hidden md:table-cell py-3 px-4">Keterangan</th>
+                    <th className="hidden md:table-cell py-3 px-4">Waktu</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -624,19 +673,25 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                   ) : (
                     logRiwayat.map((log) => (
                       <tr key={log.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white font-mono">
-                          {log.target_email}
+                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 max-w-[180px] sm:max-w-none">
+                          <p className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white font-mono truncate">
+                            {log.target_email}
+                          </p>
+                          <p className="md:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            {new Date(log.dibuat_pada || Date.now()).toLocaleDateString("id-ID")}
+                            {log.keterangan ? ` • ${log.keterangan}` : ""}
+                          </p>
                         </td>
-                        <td className="py-3.5 px-4">
-                          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <td className="py-3 sm:py-3.5 px-2 sm:px-4 whitespace-nowrap">
+                          <span className="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300">
                             {log.peran_lama || "(Awal)"} →{" "}
                             <span className="text-[#2563eb] dark:text-blue-400 font-bold">{log.peran_baru}</span>
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400">
+                        <td className="hidden md:table-cell py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400">
                           {log.keterangan || "-"}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
+                        <td className="hidden md:table-cell py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
                           {new Date(log.dibuat_pada || Date.now()).toLocaleString("id-ID")}
                         </td>
                       </tr>
@@ -648,6 +703,156 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
           </div>
         )}
       </div>
+
+      {/* Modal Detail Pengguna & Aksi */}
+      {detailPengguna && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+          onClick={() => setDetailPengguna(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                  {detailPengguna.nama_lengkap || "(Belum mengisi nama)"}
+                </h3>
+                <p className="text-xs font-mono text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  {detailPengguna.email}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailPengguna(null)}
+                aria-label="Tutup modal"
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 text-xs">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Peran</p>
+                <p className="mt-1 font-bold text-slate-900 dark:text-white">
+                  {detailPengguna.peran === "admin"
+                    ? "Admin"
+                    : detailPengguna.peran === "editor_soal"
+                      ? "Editor Soal"
+                      : "Peserta"}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status Profil</p>
+                <p
+                  className={`mt-1 font-bold ${
+                    detailPengguna.profil_lengkap
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-orange-600 dark:text-orange-400"
+                  }`}
+                >
+                  {detailPengguna.profil_lengkap ? "Lengkap" : "Belum Lengkap"}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <Phone className="h-3 w-3" /> WhatsApp
+                </p>
+                <p className="mt-1 font-mono font-semibold text-slate-700 dark:text-slate-200">
+                  {detailPengguna.nomor_whatsapp || "-"}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <Calendar className="h-3 w-3" /> Tanggal Masuk
+                </p>
+                <p className="mt-1 font-semibold text-slate-700 dark:text-slate-200">
+                  {new Date(detailPengguna.dibuat_pada || detailPengguna.created_at || Date.now()).toLocaleDateString("id-ID")}
+                </p>
+              </div>
+
+              <div className="col-span-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/60">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <Mail className="h-3 w-3" /> Email
+                </p>
+                <p className="mt-1 font-mono text-slate-700 dark:text-slate-200 break-all">
+                  {detailPengguna.email}
+                </p>
+              </div>
+            </div>
+
+            {detailPengguna.email.toLowerCase() === adminEmail.toLowerCase() ? (
+              <p className="text-center text-xs italic text-slate-500 dark:text-slate-400 py-1">
+                Ini adalah akun Anda yang sedang aktif.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-2 pt-1">
+                {detailPengguna.peran === "peserta" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => tanganiUbahPeran(detailPengguna.id, detailPengguna.email, "editor_soal")}
+                      className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-xs font-bold text-[#2563eb] dark:text-blue-400 transition-colors"
+                    >
+                      Jadikan Editor Soal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => tanganiUbahPeran(detailPengguna.id, detailPengguna.email, "admin")}
+                      className="w-full min-h-[40px] rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-xs font-bold text-[#1d4ed8] dark:text-blue-300 transition-colors"
+                    >
+                      Jadikan Admin
+                    </button>
+                  </>
+                )}
+
+                {detailPengguna.peran === "admin" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => tanganiUbahPeran(detailPengguna.id, detailPengguna.email, "editor_soal")}
+                      className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-xs font-bold text-[#2563eb] dark:text-blue-400 transition-colors"
+                    >
+                      Ubah ke Editor Soal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => tanganiUbahPeran(detailPengguna.id, detailPengguna.email, "peserta")}
+                      className="w-full min-h-[40px] rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-xs font-bold text-[#c2410c] dark:text-orange-400 transition-colors"
+                    >
+                      Cabut Peran (Jadi Peserta)
+                    </button>
+                  </>
+                )}
+
+                {detailPengguna.peran === "editor_soal" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => tanganiUbahPeran(detailPengguna.id, detailPengguna.email, "admin")}
+                      className="w-full min-h-[40px] rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-xs font-bold text-[#1d4ed8] dark:text-blue-300 transition-colors"
+                    >
+                      Jadikan Admin
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => tanganiUbahPeran(detailPengguna.id, detailPengguna.email, "peserta")}
+                      className="w-full min-h-[40px] rounded-xl border border-orange-200 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-xs font-bold text-[#c2410c] dark:text-orange-400 transition-colors"
+                    >
+                      Cabut Peran (Jadi Peserta)
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
