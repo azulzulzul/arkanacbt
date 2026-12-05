@@ -581,9 +581,6 @@ export default function PengaturanSitusForm({
                     <p className="text-sm font-bold text-slate-900 dark:text-white">
                       Ikon Aplikasi (PWA Android/iOS, Push Notifikasi &amp; Beranda)
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Unggah gambar persegi (otomatis diubah ke 512×512 PNG) atau tempel URL gambar, lalu klik Simpan Pengaturan.
-                    </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">

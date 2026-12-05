@@ -165,34 +165,46 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
 
   return (
     <div className="space-y-6">
-      {/* Kartu Ringkasan & Tombol Aksi */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="glass-card hover-lift rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Admin Aktif</p>
-            <p className="text-2xl font-black text-[#1d4ed8] dark:text-blue-400 mt-1">{ringkasan.admin}</p>
+      {/* Kartu Ringkasan (3 Kolom Kompak di Mobile & Desktop) */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="glass-card hover-lift rounded-2xl p-3 sm:p-5 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+              Admin
+            </p>
+            <p className="text-xl sm:text-2xl font-black text-[#1d4ed8] dark:text-blue-400 mt-0.5 sm:mt-1 tabular-nums">
+              {ringkasan.admin}
+            </p>
           </div>
-          <div className="h-11 w-11 rounded-2xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
+          <div className="hidden sm:flex h-11 w-11 shrink-0 rounded-2xl bg-blue-50 dark:bg-blue-950/60 items-center justify-center text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
             <ShieldCheck className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="glass-card hover-lift rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Editor Soal</p>
-            <p className="text-2xl font-black text-[#2563eb] dark:text-blue-400 mt-1">{ringkasan.editor}</p>
+        <div className="glass-card hover-lift rounded-2xl p-3 sm:p-5 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+              Editor Soal
+            </p>
+            <p className="text-xl sm:text-2xl font-black text-[#2563eb] dark:text-blue-400 mt-0.5 sm:mt-1 tabular-nums">
+              {ringkasan.editor}
+            </p>
           </div>
-          <div className="h-11 w-11 rounded-2xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
+          <div className="hidden sm:flex h-11 w-11 shrink-0 rounded-2xl bg-blue-50 dark:bg-blue-950/60 items-center justify-center text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
             <Edit3 className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="glass-card hover-lift rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Peserta Terdaftar</p>
-            <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{ringkasan.peserta}</p>
+        <div className="glass-card hover-lift rounded-2xl p-3 sm:p-5 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+              Peserta
+            </p>
+            <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 sm:mt-1 tabular-nums">
+              {ringkasan.peserta}
+            </p>
           </div>
-          <div className="h-11 w-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+          <div className="hidden sm:flex h-11 w-11 shrink-0 rounded-2xl bg-slate-100 dark:bg-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
             <Users className="h-5 w-5" />
           </div>
         </div>

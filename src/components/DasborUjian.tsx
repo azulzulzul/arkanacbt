@@ -441,36 +441,64 @@ export default function DasborUjian() {
       )}
 
       {/* Bar Pencarian & Filter Elegan */}
-      <div className="glass-card shadow-kartu-bawah rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
-            {/* Input Pencarian */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={kataKunci}
-                onChange={(e) => setKataKunci(e.target.value)}
-                placeholder="Cari judul atau materi ujian..."
-                className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-3 text-sm text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
-              />
+      <div className="glass-card shadow-kartu-bawah rounded-2xl p-3.5 sm:p-5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+            {/* Input Pencarian (+ Tombol Segarkan ringkas di Mobile) */}
+            <div className="flex items-center gap-2 flex-1 max-w-md">
+              <div className="relative flex-1 min-w-0">
+                <Search className="pointer-events-none absolute left-3 sm:left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={kataKunci}
+                  onChange={(e) => setKataKunci(e.target.value)}
+                  placeholder="Cari judul atau materi ujian..."
+                  className="w-full min-h-[40px] sm:min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2 pl-9 sm:pl-10 pr-3 text-xs sm:text-sm text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={muatDaftarUjian}
+                disabled={sedangMuat}
+                aria-label="Muat Ulang"
+                title="Muat Ulang"
+                className="sm:hidden inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`h-4 w-4 text-slate-500 dark:text-slate-400 ${
+                    sedangMuat ? "animate-spin" : ""
+                  }`}
+                />
+              </button>
             </div>
 
-            {/* Dropdown Filter Status */}
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
-            >
-              <option value="semua">Semua Status</option>
-              <option value="draf">Draf</option>
-              <option value="terbit">Terbit</option>
-              <option value="ditutup">Ditutup</option>
-              <option value="arsip">Arsip</option>
-            </select>
+            {/* Dropdown Status & Tombol Aksi */}
+            <div className="grid grid-cols-2 gap-2 sm:contents">
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="w-full sm:w-auto min-h-[40px] sm:min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/10"
+              >
+                <option value="semua">Semua Status</option>
+                <option value="draf">Draf</option>
+                <option value="terbit">Terbit</option>
+                <option value="ditutup">Ditutup</option>
+                <option value="arsip">Arsip</option>
+              </select>
+
+              <button
+                type="button"
+                onClick={bukaModalTambah}
+                className="sm:hidden inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#2563eb] px-3 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1d4ed8]"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Buat Ujian</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-2.5">
             <button
               type="button"
               onClick={muatDaftarUjian}
@@ -483,7 +511,7 @@ export default function DasborUjian() {
                   sedangMuat ? "animate-spin" : ""
                 }`}
               />
-              <span className="hidden sm:inline">Segarkan</span>
+              <span>Segarkan</span>
             </button>
 
             <button

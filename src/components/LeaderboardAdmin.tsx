@@ -142,65 +142,65 @@ export default function LeaderboardAdmin({
   return (
     <div className="space-y-6">
       {/* Kartu Ringkasan Metrik Leaderboard */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="glass-card hover-lift rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
-              <Users className="h-5 w-5" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="glass-card hover-lift rounded-2xl p-3.5 sm:p-5 shadow-xs">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
+              <Users className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 Peserta Unik
               </p>
-              <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 leading-tight">
                 {statistik.total_peserta_unik}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="glass-card hover-lift rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60">
-              <CheckCircle2 className="h-5 w-5" />
+        <div className="glass-card hover-lift rounded-2xl p-3.5 sm:p-5 shadow-xs">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60">
+              <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 Tingkat Kelulusan
               </p>
-              <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5 leading-tight">
                 {statistik.tingkat_kelulusan}%
               </p>
             </div>
           </div>
         </div>
 
-        <div className="glass-card hover-lift rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
-              <TrendingUp className="h-5 w-5" />
+        <div className="glass-card hover-lift rounded-2xl p-3.5 sm:p-5 shadow-xs">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#2563eb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
+              <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 Rata-rata Skor
               </p>
-              <p className="text-2xl font-black text-[#2563eb] dark:text-blue-400 mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-[#2563eb] dark:text-blue-400 mt-0.5 leading-tight">
                 {statistik.rata_rata_skor}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="glass-card hover-lift rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 dark:bg-orange-950/60 text-[#ea580c] dark:text-orange-400 border border-orange-100 dark:border-orange-900/60">
-              <FileSpreadsheet className="h-5 w-5" />
+        <div className="glass-card hover-lift rounded-2xl p-3.5 sm:p-5 shadow-xs">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-orange-50 dark:bg-orange-950/60 text-[#ea580c] dark:text-orange-400 border border-orange-100 dark:border-orange-900/60">
+              <FileSpreadsheet className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 Total Percobaan
               </p>
-              <p className="text-2xl font-black text-[#ea580c] dark:text-orange-400 mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-[#ea580c] dark:text-orange-400 mt-0.5 leading-tight">
                 {statistik.total_percobaan}
               </p>
             </div>
@@ -209,34 +209,20 @@ export default function LeaderboardAdmin({
       </div>
 
       {/* Filter & Bar Pencarian */}
-      <div className="glass-card rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2.5">
+      <div className="glass-card rounded-2xl p-3.5 sm:p-5 shadow-xs flex flex-col gap-2.5 sm:gap-3">
+        <div className="lg:order-1 order-2 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:items-center lg:gap-2.5">
             {/* Periode */}
             <select
               value={periode}
               onChange={(e) =>
                 setPeriode(e.target.value as "mingguan" | "bulanan" | "semua")
               }
-              className="min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-3.5 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
+              className="w-full lg:w-auto min-h-[40px] lg:min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
             >
               <option value="mingguan">Periode: Minggu Ini</option>
               <option value="bulanan">Periode: Bulan Ini</option>
               <option value="semua">Periode: Semua Waktu</option>
-            </select>
-
-            {/* Filter Ujian */}
-            <select
-              value={ujianId}
-              onChange={(e) => setUjianId(e.target.value)}
-              className="min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-3.5 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
-            >
-              <option value="semua">Semua Ujian</option>
-              {daftarUjian.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.judul}
-                </option>
-              ))}
             </select>
 
             {/* Mode Nilai */}
@@ -245,19 +231,33 @@ export default function LeaderboardAdmin({
               onChange={(e) =>
                 setModeNilai(e.target.value as "terbaru" | "rata_rata")
               }
-              className="min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-3.5 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
+              className="w-full lg:w-auto min-h-[40px] lg:min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
             >
               <option value="terbaru">Nilai Percobaan Terakhir</option>
               <option value="rata_rata">Nilai Rata-rata Percobaan</option>
             </select>
+
+            {/* Filter Ujian */}
+            <select
+              value={ujianId}
+              onChange={(e) => setUjianId(e.target.value)}
+              className="col-span-2 lg:col-span-1 w-full lg:w-auto min-h-[40px] lg:min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
+            >
+              <option value="semua">Semua Ujian</option>
+              {daftarUjian.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.judul}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             <button
               type="button"
               onClick={muatData}
               disabled={sedangMuat}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
               title="Segarkan Data"
             >
               <RefreshCw
@@ -268,16 +268,31 @@ export default function LeaderboardAdmin({
           </div>
         </div>
 
-        {/* Input Pencarian */}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={kataKunci}
-            onChange={(e) => setKataKunci(e.target.value)}
-            placeholder="Cari berdasarkan nama peserta atau email..."
-            className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 py-2 pl-10 pr-4 text-sm text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
-          />
+        {/* Input Pencarian (+ Tombol Segarkan ringkas di Mobile) */}
+        <div className="lg:order-2 order-1 flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="pointer-events-none absolute left-3 sm:left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={kataKunci}
+              onChange={(e) => setKataKunci(e.target.value)}
+              placeholder="Cari berdasarkan nama peserta atau email..."
+              className="w-full min-h-[40px] lg:min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80 py-2 pl-9 sm:pl-10 pr-3 sm:pr-4 text-xs sm:text-sm text-slate-900 dark:text-white transition-colors focus:border-[#2563eb] focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={muatData}
+            disabled={sedangMuat}
+            aria-label="Segarkan Data"
+            title="Segarkan Data"
+            className="lg:hidden inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${sedangMuat ? "animate-spin" : ""}`}
+            />
+          </button>
         </div>
       </div>
 
