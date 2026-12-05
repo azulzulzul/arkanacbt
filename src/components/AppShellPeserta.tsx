@@ -3,7 +3,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowLeftRight,
   BookOpen,
   Trophy,
   Award,
@@ -52,7 +54,27 @@ export default function AppShellPeserta({
   const [sedangKeluar, setSedangKeluar] = useState(false);
   const [tampilTooltipMateri, setTampilTooltipMateri] = useState(false);
   const [adalahModeGelap, setAdalahModeGelap] = useState(false);
+  const [adminPillTerbuka, setAdminPillTerbuka] = useState(false);
   const timerTooltipRef = useRef<NodeJS.Timeout | null>(null);
+  const adminPillRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!adminPillTerbuka) return;
+    const tanganiKlikLuar = (e: MouseEvent | TouchEvent) => {
+      if (
+        adminPillRef.current &&
+        !adminPillRef.current.contains(e.target as Node)
+      ) {
+        setAdminPillTerbuka(false);
+      }
+    };
+    document.addEventListener("mousedown", tanganiKlikLuar);
+    document.addEventListener("touchstart", tanganiKlikLuar);
+    return () => {
+      document.removeEventListener("mousedown", tanganiKlikLuar);
+      document.removeEventListener("touchstart", tanganiKlikLuar);
+    };
+  }, [adminPillTerbuka]);
 
   useEffect(() => {
     const cekTema = () => {
@@ -456,6 +478,54 @@ export default function AppShellPeserta({
           </Link>
         </div>
       </nav>
+
+      {/* Floating Switch-to-Admin Button Khusus Mobile (Untuk Admin / Editor Soal) */}
+      {adalahStaf && (
+        <div
+          ref={adminPillRef}
+          className="fixed right-4 bottom-20 z-40 lg:hidden"
+        >
+          <motion.div
+            animate={{ y: [0, -6, 0] }}
+            transition={{ repeat: Infinity, duration: 2.8, ease: "easeInOut" }}
+          >
+            <motion.button
+              type="button"
+              layout
+              onClick={() => {
+                if (!adminPillTerbuka) {
+                  setAdminPillTerbuka(true);
+                } else {
+                  setAdminPillTerbuka(false);
+                  router.push("/admin");
+                }
+              }}
+              aria-label={
+                adminPillTerbuka
+                  ? "Masuk ke Portal Admin"
+                  : "Tampilkan tombol Portal Admin"
+              }
+              transition={{ type: "spring", stiffness: 420, damping: 30 }}
+              className="flex h-11 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-3 text-white shadow-[0_12px_30px_-6px_rgba(37,99,235,0.6)] ring-2 ring-white/80 dark:ring-slate-900/90 backdrop-blur-md cursor-pointer active:scale-95"
+            >
+              <ArrowLeftRight className="h-4 w-4 shrink-0" />
+              <AnimatePresence initial={false}>
+                {adminPillTerbuka && (
+                  <motion.span
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: "auto" }}
+                    exit={{ opacity: 0, width: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden whitespace-nowrap pr-1 text-xs font-bold tracking-wide"
+                  >
+                    Admin
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
