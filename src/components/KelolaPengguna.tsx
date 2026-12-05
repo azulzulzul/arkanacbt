@@ -458,16 +458,6 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                         </td>
                         <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setDetailPengguna(staf)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
-                              title="Lihat Detail"
-                              aria-label="Lihat Detail"
-                            >
-                              <Eye className="h-4 w-4" />
-                            </button>
-
                             {!adalahAdminIni && (
                               <>
                                 <button
@@ -511,6 +501,16 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                                 </div>
                               </>
                             )}
+
+                            <button
+                              type="button"
+                              onClick={() => setDetailPengguna(staf)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                              title="Lihat Detail"
+                              aria-label="Lihat Detail"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -640,16 +640,6 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
-                            onClick={() => setDetailPengguna(peserta)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
-                            title="Lihat Detail"
-                            aria-label="Lihat Detail"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </button>
-
-                          <button
-                            type="button"
                             onClick={() => setPromosiPengguna(peserta)}
                             className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#1d4ed8] dark:text-blue-300 transition-colors"
                             title="Promosikan Peran"
@@ -674,6 +664,16 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                               Jadikan Admin
                             </button>
                           </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setDetailPengguna(peserta)}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#2563eb] dark:text-blue-400 transition-colors"
+                            title="Lihat Detail"
+                            aria-label="Lihat Detail"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
