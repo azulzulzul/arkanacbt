@@ -181,14 +181,24 @@ async function kirimKeDaftarLangganan(
     judul,
     isi,
     url = "/ujian",
+    image,
   }: {
     judul: string;
     isi: string;
     url?: string;
+    image?: string;
   }
 ): Promise<{ terkirim: number; gagal: number; total: number }> {
   if (daftarLangganan.length === 0) {
     return { terkirim: 0, gagal: 0, total: 0 };
+  }
+
+  let imageAbsolut: string | undefined;
+  const imgBersih = (image || "").trim();
+  if (imgBersih) {
+    imageAbsolut = imgBersih.startsWith("http")
+      ? imgBersih
+      : `${ambilOriginSitus()}${imgBersih.startsWith("/") ? "" : "/"}${imgBersih}`;
   }
 
   const payload = JSON.stringify({
@@ -197,6 +207,7 @@ async function kirimKeDaftarLangganan(
     url,
     icon: "/pwa-icon/192",
     badge: "/pwa-icon/192",
+    ...(imageAbsolut ? { image: imageAbsolut } : {}),
   });
 
   let terkirim = 0;
@@ -244,10 +255,12 @@ export async function kirimPushKeSemua({
   judul,
   isi,
   url = "/ujian",
+  image,
 }: {
   judul: string;
   isi: string;
   url?: string;
+  image?: string;
 }): Promise<{ terkirim: number; gagal: number; total: number }> {
   if (!(await inisialisasiWebPush())) {
     return { terkirim: 0, gagal: 0, total: 0 };
@@ -262,7 +275,12 @@ export async function kirimPushKeSemua({
     return { terkirim: 0, gagal: 0, total: 0 };
   }
 
-  return kirimKeDaftarLangganan(adminDb, daftarLangganan, { judul, isi, url });
+  return kirimKeDaftarLangganan(adminDb, daftarLangganan, {
+    judul,
+    isi,
+    url,
+    image,
+  });
 }
 
 export async function kirimPushKeUserIds({
@@ -270,11 +288,13 @@ export async function kirimPushKeUserIds({
   judul,
   isi,
   url = "/ujian",
+  image,
 }: {
   userIds: string[];
   judul: string;
   isi: string;
   url?: string;
+  image?: string;
 }): Promise<{ terkirim: number; gagal: number; total: number }> {
   const unik = Array.from(new Set(userIds.filter(Boolean)));
   if (unik.length === 0) {
@@ -294,18 +314,25 @@ export async function kirimPushKeUserIds({
     return { terkirim: 0, gagal: 0, total: 0 };
   }
 
-  return kirimKeDaftarLangganan(adminDb, daftarLangganan, { judul, isi, url });
+  return kirimKeDaftarLangganan(adminDb, daftarLangganan, {
+    judul,
+    isi,
+    url,
+    image,
+  });
 }
 
 export async function kirimPushKeStaf({
   judul,
   isi,
   url = "/admin/pesan",
+  image,
   hanyaAdmin = false,
 }: {
   judul: string;
   isi: string;
   url?: string;
+  image?: string;
   hanyaAdmin?: boolean;
 }): Promise<{ terkirim: number; gagal: number; total: number }> {
   const adminDb = buatKlienSupabaseAdmin();
@@ -316,5 +343,5 @@ export async function kirimPushKeStaf({
     .in("peran", peranTarget);
 
   const userIds = (stafList || []).map((s) => s.id);
-  return kirimPushKeUserIds({ userIds, judul, isi, url });
+  return kirimPushKeUserIds({ userIds, judul, isi, url, image });
 }

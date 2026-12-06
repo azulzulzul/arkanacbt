@@ -25,6 +25,7 @@ self.addEventListener("push", function (event) {
     body: data.body || "",
     icon: data.icon || "/pwa-icon/192",
     badge: data.badge || "/pwa-icon/192",
+    ...(data.image ? { image: data.image } : {}),
     vibrate: [120, 60, 120],
     data: {
       url: data.url || "/ujian",

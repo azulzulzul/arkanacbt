@@ -37,6 +37,8 @@ export default function AdminTopbar({
       bagian.push({ label: "Kelola Soal" });
     } else if (pathname === "/admin/pesan") {
       bagian.push({ label: "Pesan Peserta" });
+    } else if (pathname === "/admin/notifikasi") {
+      bagian.push({ label: "Push Notifikasi" });
     } else if (pathname === "/admin/hasil") {
       bagian.push({ label: "Hasil & Percobaan" });
     } else if (pathname === "/admin/leaderboard") {

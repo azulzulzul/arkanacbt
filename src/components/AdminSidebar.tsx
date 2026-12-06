@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   BookOpen,
   MessageSquareText,
+  Bell,
   BarChart3,
   Trophy,
   Award,
@@ -147,6 +148,14 @@ export default function AdminSidebar({
       tepat: false,
       tampil: true,
       badge: pesanBelumDibaca > 0 ? pesanBelumDibaca : undefined,
+    },
+    {
+      href: "/admin/notifikasi",
+      label: "Push Notifikasi",
+      labelSingkat: "Notifikasi",
+      ikon: Bell,
+      tepat: false,
+      tampil: adalahAdmin,
     },
     {
       href: "/admin/hasil",
