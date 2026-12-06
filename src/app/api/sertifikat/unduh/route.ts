@@ -10,6 +10,7 @@ import { ambilOriginSitus } from "@/lib/situs";
 import { buatTokenQrSertifikat } from "@/lib/sertifikat-token";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { dapatkanInfoGrade } from "@/lib/grade";
+import { pastikanSertifikatTerbit } from "@/lib/sertifikat-server";
 import {
   buatNamaFileSertifikat,
   ELEMEN_DEFAULT_SERTIFIKAT,
@@ -69,12 +70,6 @@ function escapeXml(teks: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
-}
-
-function buatKodeSertifikat(): string {
-  const acak = Math.random().toString(36).substring(2, 7).toUpperCase();
-  const waktu = Date.now().toString(36).slice(-4).toUpperCase();
-  return `ARK-${waktu}-${acak}`;
 }
 
 function normalisasiBobotFont(weight?: string): number {
@@ -310,69 +305,26 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // 2. Selalu ambil template aktif terbaru agar perubahan di Desainer Sertifikat langsung berlaku
-    let { data: templateAktif } = await adminDb
-      .from("template_sertifikat")
-      .select("*")
-      .eq("aktif", true)
-      .maybeSingle();
-
-    if (!templateAktif) {
-      const { data: firstTemplate } = await adminDb
-        .from("template_sertifikat")
-        .select("*")
-        .limit(1)
-        .maybeSingle();
-      templateAktif = firstTemplate;
-    }
-
-    // 3. Ambil atau buat baris sertifikat di public.sertifikat
-    const { data: sertifikatAda } = await adminDb
-      .from("sertifikat")
-      .select("*")
-      .eq("percobaan_id", percobaanId)
-      .maybeSingle();
-
-    let sertifikat = sertifikatAda as Sertifikat | null;
-    const infoGrade = dapatkanInfoGrade(percobaan.grade);
+    // 2 & 3. Selalu ambil template aktif terbaru & pastikan baris sertifikat terbit
+    const { sertifikat, templateAktif } = await pastikanSertifikatTerbit(
+      adminDb,
+      {
+        percobaanId: percobaan.id,
+        pesertaId: percobaan.peserta_id,
+        ujianId: percobaan.ujian_id,
+        namaPeserta: percobaan.profil.nama_lengkap || "Peserta Ujian",
+        judulUjian: percobaan.ujian.judul || "Ujian Pembelajaran",
+        nilai: Number(percobaan.nilai) || 0,
+        grade: percobaan.grade,
+        waktuSelesai: percobaan.waktu_selesai,
+        namaPenyelenggara: "ArkanaCBT",
+      }
+    );
 
     if (!sertifikat) {
-      const kodeVerifikasi = buatKodeSertifikat();
-      const gradeLabelDenganArab = infoGrade.grade
-        ? `${infoGrade.label} (${infoGrade.arab})`
-        : "";
-      const snapshotData = {
-        nama_peserta: percobaan.profil.nama_lengkap || "Peserta Ujian",
-        judul_ujian: percobaan.ujian.judul || "Ujian Pembelajaran",
-        nilai: Number(percobaan.nilai) || 0,
-        grade: infoGrade.grade,
-        grade_label: gradeLabelDenganArab,
-        tanggal_lulus: percobaan.waktu_selesai || new Date().toISOString(),
-        kode_verifikasi: kodeVerifikasi,
-        penyelenggara: "ArkanaCBT",
-      };
-
-      const { data: sertifikatBaru, error: errSertifikatBaru } = await adminDb
-        .from("sertifikat")
-        .insert({
-          kode_verifikasi: kodeVerifikasi,
-          percobaan_id: percobaan.id,
-          peserta_id: percobaan.peserta_id,
-          ujian_id: percobaan.ujian_id,
-          template_id: templateAktif?.id || null,
-          snapshot_data_json: snapshotData,
-          snapshot_template_json: templateAktif || {},
-          status: "valid",
-        })
-        .select("*")
-        .single();
-
-      if (errSertifikatBaru || !sertifikatBaru) {
-        return new Response("Gagal membuat sertifikat kelulusan.", {
-          status: 500,
-        });
-      }
-      sertifikat = sertifikatBaru as Sertifikat;
+      return new Response("Gagal membuat sertifikat kelulusan.", {
+        status: 500,
+      });
     }
 
     const dataSertifikat = sertifikat.snapshot_data_json;

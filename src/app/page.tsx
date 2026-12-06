@@ -3,11 +3,16 @@ import LandingBawaan from "@/components/LandingBawaan";
 import KreditArkana from "@/components/KreditArkana";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { cekStatusInstalasi } from "@/lib/instalasi";
+import { buatMetadataWebUtama } from "@/lib/og-utama";
 import { ambilLandingSections, ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import type { LandingCustomProps } from "@/types/database";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  return buatMetadataWebUtama();
+}
 
 export default async function HomePage() {
   const statusInstalasi = await cekStatusInstalasi();

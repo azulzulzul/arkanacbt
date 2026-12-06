@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUp, ChevronRight, Home } from "lucide-react";
+import { ArrowUp, ChevronRight, Home, Share2 } from "lucide-react";
 import SakelarTema from "./SakelarTema";
 import TombolPushNotifikasi from "./TombolPushNotifikasi";
+import ModalShareWeb from "./ModalShareWeb";
 import type { InfoVersiRilis } from "./BannerUpdateVersi";
 
 interface AdminTopbarProps {
@@ -15,10 +17,12 @@ interface AdminTopbarProps {
 }
 
 export default function AdminTopbar({
+  namaSitus,
   infoVersi,
   onBukaInfoVersi,
 }: AdminTopbarProps) {
   const pathname = usePathname();
+  const [modalShareWebTerbuka, setModalShareWebTerbuka] = useState(false);
 
   // Susun breadcrumb berdasarkan rute saat ini
   const dapatkanBreadcrumb = () => {
@@ -118,10 +122,27 @@ export default function AdminTopbar({
           <span>Sistem Aktif</span>
         </div>
 
+        {/* Bagikan Website Utama */}
+        <button
+          type="button"
+          onClick={() => setModalShareWebTerbuka(true)}
+          title="Bagikan tautan website utama"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
+        >
+          <Share2 className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Bagikan Web</span>
+        </button>
+
         {/* Tombol Push Notifikasi & Sakelar Tema */}
         <TombolPushNotifikasi ringkas />
         <SakelarTema ringkas />
       </div>
+
+      <ModalShareWeb
+        terbuka={modalShareWebTerbuka}
+        namaSitus={namaSitus}
+        onTutup={() => setModalShareWebTerbuka(false)}
+      />
     </header>
   );
 }

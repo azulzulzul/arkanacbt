@@ -3,6 +3,7 @@ import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { hitungGrade } from "@/lib/grade";
+import { pastikanSertifikatTerbit } from "@/lib/sertifikat-server";
 import {
   evaluasiJawabanAllOrNothing,
   normalisasiJawabanString,
@@ -199,6 +200,25 @@ export async function POST(request: NextRequest) {
         { error: errUpdate?.message || "Gagal menyimpan hasil penilaian ujian." },
         { status: 500 }
       );
+    }
+
+    // 7. Terbitkan sertifikat otomatis segera setelah peserta dinyatakan lulus
+    if (lulus) {
+      try {
+        await pastikanSertifikatTerbit(adminDb, {
+          percobaanId: percobaanUpdated.id,
+          pesertaId: percobaan.peserta_id,
+          ujianId: percobaan.ujian_id,
+          namaPeserta: sesi.profil.nama_lengkap || sesi.profil.email || "Peserta Ujian",
+          judulUjian: ujian?.judul || "Ujian Pembelajaran",
+          nilai,
+          grade,
+          waktuSelesai: sekarang.toISOString(),
+          namaPenyelenggara: pengaturan.nama_situs || "ArkanaCBT",
+        });
+      } catch {
+        // Kegagalan terbit otomatis tidak membatalkan penyimpanan hasil; tetap ada fallback saat unduh
+      }
     }
 
     return NextResponse.json({

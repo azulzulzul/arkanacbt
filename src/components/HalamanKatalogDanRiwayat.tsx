@@ -24,6 +24,7 @@ import {
 import { dapatkanInfoGrade } from "@/lib/grade";
 import RekamanMateriNonaktif from "@/components/RekamanMateriNonaktif";
 import ModalShareUjian from "@/components/ModalShareUjian";
+import ModalShareWeb from "@/components/ModalShareWeb";
 import { Component as TombolKilau } from "@/components/ui/button";
 import type { PercobaanUjian, Ujian } from "@/types/database";
 
@@ -129,6 +130,7 @@ export default function HalamanKatalogDanRiwayat({
     id: string;
     judul: string;
   } | null>(null);
+  const [modalShareWebTerbuka, setModalShareWebTerbuka] = useState(false);
   const sekarang = new Date();
 
   // Periksa apakah ada ulangan aktif yang sedang berlangsung
@@ -159,6 +161,14 @@ export default function HalamanKatalogDanRiwayat({
               <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-slate-300">
                 {namaSitus}
               </span>
+              <button
+                type="button"
+                onClick={() => setModalShareWebTerbuka(true)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3 py-1 text-[11px] font-bold text-white border border-white/20 transition-colors cursor-pointer"
+              >
+                <Share2 className="h-3 w-3" />
+                <span>Ajak Murojaah</span>
+              </button>
             </div>
 
             <h1 className="text-2xl font-black tracking-tight sm:text-3xl text-white">
@@ -421,16 +431,15 @@ export default function HalamanKatalogDanRiwayat({
                   : null;
                 const nilaiKkm = ujian.nilai_kelulusan;
 
-                // Tentukan varian kartu ala notifikasi modern (Information / Success / Warning Mepet KKM / Error)
+                // Tentukan varian kartu ala notifikasi modern (Success / Warning / Error / Info)
                 let varianKartu: VarianKartuStatus = "info";
                 if (percobaanAktif) {
                   varianKartu = "peringatan";
                 } else if (percobaanTerakhir && nilaiTerakhir !== null) {
-                  const mepetKkm = Math.abs(nilaiTerakhir - nilaiKkm) <= 10;
-                  if (mepetKkm) {
-                    varianKartu = "peringatan";
-                  } else if (percobaanTerakhir.lulus) {
+                  if (percobaanTerakhir.lulus) {
                     varianKartu = "sukses";
+                  } else if (Math.abs(nilaiTerakhir - nilaiKkm) <= 10) {
+                    varianKartu = "peringatan";
                   } else {
                     varianKartu = "gagal";
                   }
@@ -769,6 +778,12 @@ export default function HalamanKatalogDanRiwayat({
       <ModalShareUjian
         ujian={ujianDibagikan}
         onTutup={() => setUjianDibagikan(null)}
+      />
+
+      <ModalShareWeb
+        terbuka={modalShareWebTerbuka}
+        namaSitus={namaSitus}
+        onTutup={() => setModalShareWebTerbuka(false)}
       />
     </div>
   );

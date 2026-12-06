@@ -4,9 +4,14 @@ import LoginForm from "@/components/LoginForm";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { cekGoogleAuthAktif } from "@/lib/google-auth";
 import { cekStatusInstalasi } from "@/lib/instalasi";
+import { buatMetadataWebUtama } from "@/lib/og-utama";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  return buatMetadataWebUtama();
+}
 
 export default async function LoginPage() {
   const statusInstalasi = await cekStatusInstalasi();
