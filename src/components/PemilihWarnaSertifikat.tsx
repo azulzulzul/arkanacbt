@@ -6,6 +6,7 @@ import { Pipette, ChevronDown, Check } from "lucide-react";
 interface PemilihWarnaSertifikatProps {
   nilai: string;
   onChange: (hexBaru: string) => void;
+  onAktifkanPipetCanvas?: () => void;
 }
 
 const PRESET_WARNA = [
@@ -96,6 +97,7 @@ function hsvKeHex(h: number, s: number, v: number): string {
 export default function PemilihWarnaSertifikat({
   nilai,
   onChange,
+  onAktifkanPipetCanvas,
 }: PemilihWarnaSertifikatProps) {
   const [terbuka, setTerbuka] = useState(false);
   const [hsv, setHsv] = useState(() => hexKeHsv(nilai || "#0F172A"));
@@ -159,6 +161,11 @@ export default function PemilihWarnaSertifikat({
   async function pakaiEyedropper() {
     setInfoPipet(null);
     if (!dukungEyedropper) {
+      if (onAktifkanPipetCanvas) {
+        setTerbuka(false);
+        onAktifkanPipetCanvas();
+        return;
+      }
       setInfoPipet("Pipet layar hanya didukung di Chrome / Edge desktop.");
       return;
     }
@@ -264,7 +271,7 @@ export default function PemilihWarnaSertifikat({
               title={
                 dukungEyedropper
                   ? "Eyedropper: ambil sampel warna dari layar"
-                  : "Eyedropper tersedia di Chrome / Edge desktop"
+                  : "Pipet Canvas: tap langsung warna pada gambar sertifikat"
               }
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
             >
