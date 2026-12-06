@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   MessageCircleQuestion,
@@ -43,6 +43,8 @@ function formatWaktu(iso: string | null): string {
 export default function TombolTanyaUstadzMelayang() {
   const [aktif, setAktif] = useState(false);
   const [modalTerbuka, setModalTerbuka] = useState(false);
+  const [pillTerbuka, setPillTerbuka] = useState(false);
+  const pillRef = useRef<HTMLDivElement | null>(null);
   const [tab, setTab] = useState<"tanya" | "riwayat">("tanya");
   const [riwayat, setRiwayat] = useState<ItemTanyaUstadz[]>([]);
   const [petaDibaca, setPetaDibaca] = useState<Record<string, string>>({});
@@ -161,6 +163,21 @@ export default function TombolTanyaUstadzMelayang() {
     }
   }, [modalTerbuka, tab, riwayat, tandaiSemuaTerjawabSudahDibaca]);
 
+  useEffect(() => {
+    if (!pillTerbuka) return;
+    const tanganiKlikLuar = (e: MouseEvent | TouchEvent) => {
+      if (pillRef.current && !pillRef.current.contains(e.target as Node)) {
+        setPillTerbuka(false);
+      }
+    };
+    document.addEventListener("mousedown", tanganiKlikLuar);
+    document.addEventListener("touchstart", tanganiKlikLuar);
+    return () => {
+      document.removeEventListener("mousedown", tanganiKlikLuar);
+      document.removeEventListener("touchstart", tanganiKlikLuar);
+    };
+  }, [pillTerbuka]);
+
   if (!aktif) return null;
 
   const jumlahBelumDibaca = riwayat.filter((r) => {
@@ -242,24 +259,84 @@ export default function TombolTanyaUstadzMelayang() {
   return (
     <>
       {/* Floating Button di Kanan Bawah di Atas Mobile Navbar (Khusus Peserta) */}
-      <div className="fixed right-4 bottom-20 lg:right-6 lg:bottom-6 z-40">
+      <div
+        ref={pillRef}
+        className="fixed right-4 bottom-20 lg:right-6 lg:bottom-6 z-40"
+      >
         <motion.div
           animate={{ y: [0, -5, 0] }}
           transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
         >
+          {/* Mobile (< lg): 2-tap (Tap 1 expand icon -> label, Tap 2 buka modal) */}
+          <motion.button
+            type="button"
+            layout
+            onClick={() => {
+              if (!pillTerbuka) {
+                setPillTerbuka(true);
+                return;
+              }
+              setPillTerbuka(false);
+              if (jumlahBelumDibaca > 0) {
+                setTab("riwayat");
+                tandaiSemuaTerjawabSudahDibaca(riwayat);
+              } else {
+                setTab("tanya");
+              }
+              setModalTerbuka(true);
+              setErrorMsg(null);
+              setSuksesMsg(null);
+            }}
+            aria-label={
+              pillTerbuka ? "Buka modal Tanya Ustadz" : "Tampilkan Tanya Ustadz"
+            }
+            transition={{ type: "spring", stiffness: 420, damping: 30 }}
+            className="lg:hidden relative flex h-12 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-3.5 text-white shadow-[0_12px_30px_-6px_rgba(37,99,235,0.65)] ring-2 ring-white/85 dark:ring-slate-900/90 active:scale-95 transition-colors cursor-pointer"
+          >
+            <MessageCircleQuestion className="h-5 w-5 shrink-0" />
+            <AnimatePresence initial={false}>
+              {pillTerbuka && (
+                <motion.span
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: "auto" }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden whitespace-nowrap text-xs font-bold tracking-wide"
+                >
+                  Tanya Ustadz
+                </motion.span>
+              )}
+            </AnimatePresence>
+            {jumlahBelumDibaca > 0 && (
+              <span
+                title={`${jumlahBelumDibaca} balasan baru belum dibaca`}
+                className={
+                  pillTerbuka
+                    ? "flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-400 px-1 text-[10px] font-black text-slate-950 shadow-xs"
+                    : "absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-400 px-1 text-[10px] font-black text-slate-950 ring-2 ring-white dark:ring-slate-900 shadow-xs"
+                }
+              >
+                {jumlahBelumDibaca}
+              </span>
+            )}
+          </motion.button>
+
+          {/* Desktop (>= lg): Langsung tampil penuh, 1 klik buka modal */}
           <button
             type="button"
             onClick={() => {
               if (jumlahBelumDibaca > 0) {
                 setTab("riwayat");
                 tandaiSemuaTerjawabSudahDibaca(riwayat);
+              } else {
+                setTab("tanya");
               }
               setModalTerbuka(true);
               setErrorMsg(null);
               setSuksesMsg(null);
             }}
             aria-label="Tanya Ustadz"
-            className="group relative flex h-12 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-3.5 sm:px-4 text-white shadow-[0_12px_30px_-6px_rgba(37,99,235,0.65)] ring-2 ring-white/85 dark:ring-slate-900/90 hover:from-blue-600 hover:to-indigo-500 active:scale-95 transition-all cursor-pointer"
+            className="hidden lg:flex group relative h-12 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-4 text-white shadow-[0_12px_30px_-6px_rgba(37,99,235,0.65)] ring-2 ring-white/85 dark:ring-slate-900/90 hover:from-blue-600 hover:to-indigo-500 active:scale-95 transition-all cursor-pointer"
           >
             <MessageCircleQuestion className="h-5 w-5 shrink-0" />
             <span className="text-xs font-bold tracking-wide whitespace-nowrap">
