@@ -54,7 +54,13 @@ export default function AdminSidebar({
       });
       if (!res.ok) return;
       const json = await res.json();
-      setPesanBelumDibaca(Number(json.belum_dibaca || 0));
+      const jumlahBaru = Number(json.belum_dibaca || 0);
+      setPesanBelumDibaca((prev) => {
+        if (jumlahBaru !== prev) {
+          window.dispatchEvent(new CustomEvent("arkana:pesan-baru-masuk"));
+        }
+        return jumlahBaru;
+      });
     } catch {
       // Abaikan
     }
@@ -62,12 +68,42 @@ export default function AdminSidebar({
 
   useEffect(() => {
     muatJumlahPesanBelumDibaca();
+
     const tanganiEvent = () => {
       muatJumlahPesanBelumDibaca();
     };
+    const tanganiVisibility = () => {
+      if (document.visibilityState === "visible") {
+        muatJumlahPesanBelumDibaca();
+      }
+    };
+    const tanganiSwMessage = (event: MessageEvent) => {
+      if (event.data?.type === "ARKANA_PUSH_MASUK") {
+        muatJumlahPesanBelumDibaca();
+      }
+    };
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        muatJumlahPesanBelumDibaca();
+      }
+    }, 15000);
+
     window.addEventListener("arkana:pesan-diubah", tanganiEvent);
+    window.addEventListener("focus", tanganiEvent);
+    document.addEventListener("visibilitychange", tanganiVisibility);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", tanganiSwMessage);
+    }
+
     return () => {
+      window.clearInterval(interval);
       window.removeEventListener("arkana:pesan-diubah", tanganiEvent);
+      window.removeEventListener("focus", tanganiEvent);
+      document.removeEventListener("visibilitychange", tanganiVisibility);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.removeEventListener("message", tanganiSwMessage);
+      }
     };
   }, [muatJumlahPesanBelumDibaca]);
 
@@ -226,13 +262,7 @@ export default function AdminSidebar({
                   />
                   <span className="truncate flex-1">{item.label}</span>
                   {"badge" in item && item.badge ? (
-                    <span
-                      className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums ${
-                        aktif
-                          ? "bg-white/25 text-white"
-                          : "bg-blue-600 text-white"
-                      }`}
-                    >
+                    <span className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-black text-white shadow-xs tabular-nums">
                       {item.badge > 99 ? "99+" : item.badge}
                     </span>
                   ) : null}

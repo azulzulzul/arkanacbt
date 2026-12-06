@@ -170,25 +170,24 @@ export function formatTemplateNotifikasi(
     .replace(/\{kkm\}/gi, String(variabel.kkm));
 }
 
-export async function kirimPushKeSemua({
-  judul,
-  isi,
-  url = "/ujian",
-}: {
-  judul: string;
-  isi: string;
-  url?: string;
-}): Promise<{ terkirim: number; gagal: number; total: number }> {
-  if (!(await inisialisasiWebPush())) {
-    return { terkirim: 0, gagal: 0, total: 0 };
+async function kirimKeDaftarLangganan(
+  adminDb: ReturnType<typeof buatKlienSupabaseAdmin>,
+  daftarLangganan: Array<{
+    endpoint: string;
+    p256dh: string;
+    auth: string;
+  }>,
+  {
+    judul,
+    isi,
+    url = "/ujian",
+  }: {
+    judul: string;
+    isi: string;
+    url?: string;
   }
-
-  const adminDb = buatKlienSupabaseAdmin();
-  const { data: daftarLangganan, error } = await adminDb
-    .from("push_subscriptions")
-    .select("id, endpoint, p256dh, auth");
-
-  if (error || !daftarLangganan || daftarLangganan.length === 0) {
+): Promise<{ terkirim: number; gagal: number; total: number }> {
+  if (daftarLangganan.length === 0) {
     return { terkirim: 0, gagal: 0, total: 0 };
   }
 
@@ -239,4 +238,83 @@ export async function kirimPushKeSemua({
   }
 
   return { terkirim, gagal, total: daftarLangganan.length };
+}
+
+export async function kirimPushKeSemua({
+  judul,
+  isi,
+  url = "/ujian",
+}: {
+  judul: string;
+  isi: string;
+  url?: string;
+}): Promise<{ terkirim: number; gagal: number; total: number }> {
+  if (!(await inisialisasiWebPush())) {
+    return { terkirim: 0, gagal: 0, total: 0 };
+  }
+
+  const adminDb = buatKlienSupabaseAdmin();
+  const { data: daftarLangganan, error } = await adminDb
+    .from("push_subscriptions")
+    .select("endpoint, p256dh, auth");
+
+  if (error || !daftarLangganan || daftarLangganan.length === 0) {
+    return { terkirim: 0, gagal: 0, total: 0 };
+  }
+
+  return kirimKeDaftarLangganan(adminDb, daftarLangganan, { judul, isi, url });
+}
+
+export async function kirimPushKeUserIds({
+  userIds,
+  judul,
+  isi,
+  url = "/ujian",
+}: {
+  userIds: string[];
+  judul: string;
+  isi: string;
+  url?: string;
+}): Promise<{ terkirim: number; gagal: number; total: number }> {
+  const unik = Array.from(new Set(userIds.filter(Boolean)));
+  if (unik.length === 0) {
+    return { terkirim: 0, gagal: 0, total: 0 };
+  }
+  if (!(await inisialisasiWebPush())) {
+    return { terkirim: 0, gagal: 0, total: 0 };
+  }
+
+  const adminDb = buatKlienSupabaseAdmin();
+  const { data: daftarLangganan, error } = await adminDb
+    .from("push_subscriptions")
+    .select("endpoint, p256dh, auth")
+    .in("user_id", unik);
+
+  if (error || !daftarLangganan || daftarLangganan.length === 0) {
+    return { terkirim: 0, gagal: 0, total: 0 };
+  }
+
+  return kirimKeDaftarLangganan(adminDb, daftarLangganan, { judul, isi, url });
+}
+
+export async function kirimPushKeStaf({
+  judul,
+  isi,
+  url = "/admin/pesan",
+  hanyaAdmin = false,
+}: {
+  judul: string;
+  isi: string;
+  url?: string;
+  hanyaAdmin?: boolean;
+}): Promise<{ terkirim: number; gagal: number; total: number }> {
+  const adminDb = buatKlienSupabaseAdmin();
+  const peranTarget = hanyaAdmin ? ["admin"] : ["admin", "editor_soal"];
+  const { data: stafList } = await adminDb
+    .from("profil")
+    .select("id")
+    .in("peran", peranTarget);
+
+  const userIds = (stafList || []).map((s) => s.id);
+  return kirimPushKeUserIds({ userIds, judul, isi, url });
 }

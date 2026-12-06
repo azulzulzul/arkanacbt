@@ -31,7 +31,21 @@ self.addEventListener("push", function (event) {
     },
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(title, options),
+      clients
+        .matchAll({ type: "window", includeUncontrolled: true })
+        .then(function (windowClients) {
+          for (let i = 0; i < windowClients.length; i++) {
+            windowClients[i].postMessage({
+              type: "ARKANA_PUSH_MASUK",
+              url: options.data.url,
+            });
+          }
+        }),
+    ])
+  );
 });
 
 self.addEventListener("notificationclick", function (event) {

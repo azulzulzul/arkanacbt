@@ -6,6 +6,7 @@ import {
   TAG_CACHE_PENGATURAN,
 } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { kirimPushKeUserIds } from "@/lib/push";
 import type { StatusBacaPesan } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -368,22 +369,52 @@ export async function PATCH(request: NextRequest) {
       .from("pesan_peserta")
       .update(patchData)
       .eq("id", id)
-      .select("id, status_baca, balasan, dibalas_pada")
+      .select(
+        "id, status_baca, balasan, dibalas_pada, peserta_id, sumber, ujian_id, percobaan_id"
+      )
       .single();
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    const namaPembalas =
+      typeof body.balasan === "string"
+        ? sesi.profil.nama_lengkap?.trim() ||
+          (sesi.profil.peran === "admin" ? "Admin" : "Pengajar")
+        : undefined;
+
+    // Jika mengirim balasan, kirim Web Push ke peserta pengirim (termasuk pesan anonim)
+    if (typeof body.balasan === "string" && data?.peserta_id) {
+      try {
+        const targetUrl =
+          data.sumber === "pasca_ujian" && data.ujian_id && data.percobaan_id
+            ? `/ujian/${data.ujian_id}/hasil?percobaan_id=${data.percobaan_id}`
+            : "/ujian";
+        const cuplikanBalasan =
+          data.balasan && data.balasan.length > 95
+            ? `${data.balasan.slice(0, 95)}…`
+            : data.balasan || "";
+
+        await kirimPushKeUserIds({
+          userIds: [data.peserta_id],
+          judul: `💬 Dijawab oleh ${namaPembalas}`,
+          isi: cuplikanBalasan,
+          url: targetUrl,
+        });
+      } catch {
+        // Kegagalan push tidak membatalkan penyimpanan balasan
+      }
+    }
+
     return NextResponse.json({
       sukses: true,
       data: {
-        ...data,
-        dibalas_oleh_nama:
-          typeof body.balasan === "string"
-            ? sesi.profil.nama_lengkap?.trim() ||
-              (sesi.profil.peran === "admin" ? "Admin" : "Pengajar")
-            : undefined,
+        id: data.id,
+        status_baca: data.status_baca,
+        balasan: data.balasan,
+        dibalas_pada: data.dibalas_pada,
+        dibalas_oleh_nama: namaPembalas,
       },
     });
   } catch (err: unknown) {

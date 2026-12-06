@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, ChevronRight, Home } from "lucide-react";
 import SakelarTema from "./SakelarTema";
+import TombolPushNotifikasi from "./TombolPushNotifikasi";
 import type { InfoVersiRilis } from "./BannerUpdateVersi";
 
 interface AdminTopbarProps {
@@ -30,6 +31,8 @@ export default function AdminTopbar({
     } else if (pathname.includes("/admin/ujian/") && pathname.endsWith("/soal")) {
       bagian.push({ label: "Ujian", href: "/admin/ujian" });
       bagian.push({ label: "Kelola Soal" });
+    } else if (pathname === "/admin/pesan") {
+      bagian.push({ label: "Pesan Peserta" });
     } else if (pathname === "/admin/hasil") {
       bagian.push({ label: "Hasil & Percobaan" });
     } else if (pathname === "/admin/leaderboard") {
@@ -115,7 +118,8 @@ export default function AdminTopbar({
           <span>Sistem Aktif</span>
         </div>
 
-        {/* Sakelar Tema */}
+        {/* Tombol Push Notifikasi & Sakelar Tema */}
+        <TombolPushNotifikasi ringkas />
         <SakelarTema ringkas />
       </div>
     </header>

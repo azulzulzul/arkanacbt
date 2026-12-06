@@ -3,6 +3,7 @@ import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { lengkapiNamaPembalas } from "@/lib/pesan";
+import { kirimPushKeStaf } from "@/lib/push";
 import type { KategoriPesanPeserta } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -271,6 +272,21 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: errInsert.message }, { status: 500 });
       }
 
+      // Kirim push notifikasi ke Admin & Editor Soal (non-blocking terhadap respons)
+      try {
+        const labelPengirim = anonim
+          ? "Peserta Anonim"
+          : sesi.profil.nama_lengkap || sesi.profil.email || "Peserta";
+        const cuplikan = isi.length > 90 ? `${isi.slice(0, 90)}…` : isi;
+        await kirimPushKeStaf({
+          judul: "❓ Pertanyaan Baru (Tanya Ustadz)",
+          isi: `${labelPengirim}: "${cuplikan}"`,
+          url: "/admin/pesan",
+        });
+      } catch {
+        // Kegagalan push tidak membatalkan pengiriman pertanyaan
+      }
+
       return NextResponse.json(
         {
           sukses: true,
@@ -409,6 +425,33 @@ export async function POST(request: NextRequest) {
         );
       }
       return NextResponse.json({ error: errInsert.message }, { status: 500 });
+    }
+
+    // Kirim push notifikasi ke Admin & Editor Soal
+    try {
+      const labelPengirim = anonim ? "Peserta Anonim" : namaSnapshot || "Peserta";
+      const punyaPertanyaan = barisBersih.some(
+        (b) => b.kategori === "pertanyaan"
+      );
+      const punyaKritik = barisBersih.some(
+        (b) => b.kategori === "kritik_saran"
+      );
+      const judulPush = punyaPertanyaan && punyaKritik
+        ? `📩 Pertanyaan & Masukan Baru (${ujian.judul})`
+        : punyaPertanyaan
+        ? `❓ Pertanyaan Baru (${ujian.judul})`
+        : `💬 Kritik & Saran Baru (${ujian.judul})`;
+      const teksUtama = barisBersih[0]?.isi || "";
+      const cuplikan =
+        teksUtama.length > 90 ? `${teksUtama.slice(0, 90)}…` : teksUtama;
+
+      await kirimPushKeStaf({
+        judul: judulPush,
+        isi: `${labelPengirim}: "${cuplikan}"`,
+        url: "/admin/pesan",
+      });
+    } catch {
+      // Kegagalan push tidak membatalkan pengiriman pesan
     }
 
     return NextResponse.json(

@@ -130,52 +130,90 @@ export default function DasborPesanAdmin({ peran }: DasborPesanAdminProps) {
     }
   };
 
-  const muatData = useCallback(async () => {
-    setSedangMuat(true);
-    setErrorMsg(null);
-    try {
-      const qs = new URLSearchParams();
-      if (tabAktif === "pertanyaan" || tabAktif === "kritik_saran") {
-        qs.set("kategori", tabAktif);
-      } else if (tabAktif === "tanya_ustadz") {
-        qs.set("sumber", "tanya_ustadz");
+  const muatData = useCallback(
+    async (senyap = false) => {
+      if (!senyap) {
+        setSedangMuat(true);
+        setErrorMsg(null);
       }
-      if (filterUjianId) qs.set("ujian_id", filterUjianId);
-      if (filterStatus) qs.set("status_baca", filterStatus);
-      if (kataCari.trim()) qs.set("cari", kataCari.trim());
-
-      const res = await fetch(`/api/admin/pesan?${qs.toString()}`, {
-        cache: "no-store",
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Gagal memuat pesan peserta.");
-      }
-
-      setBelumMigrasi(Boolean(json.belum_migrasi));
-      setTanyaUstadzAktif(Boolean(json.tanya_ustadz_aktif));
-      setStatistik(
-        json.statistik || {
-          total: 0,
-          belum_dibaca: 0,
-          pertanyaan: 0,
-          kritik_saran: 0,
-          tanya_ustadz: 0,
+      try {
+        const qs = new URLSearchParams();
+        if (tabAktif === "pertanyaan" || tabAktif === "kritik_saran") {
+          qs.set("kategori", tabAktif);
+        } else if (tabAktif === "tanya_ustadz") {
+          qs.set("sumber", "tanya_ustadz");
         }
-      );
-      setDaftarUjian(json.daftar_ujian || []);
-      setDaftarPesan(json.pesan || []);
-    } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Gagal memuat pesan peserta."
-      );
-    } finally {
-      setSedangMuat(false);
-    }
-  }, [tabAktif, filterUjianId, filterStatus, kataCari]);
+        if (filterUjianId) qs.set("ujian_id", filterUjianId);
+        if (filterStatus) qs.set("status_baca", filterStatus);
+        if (kataCari.trim()) qs.set("cari", kataCari.trim());
+
+        const res = await fetch(`/api/admin/pesan?${qs.toString()}`, {
+          cache: "no-store",
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || "Gagal memuat pesan peserta.");
+        }
+
+        setBelumMigrasi(Boolean(json.belum_migrasi));
+        setTanyaUstadzAktif(Boolean(json.tanya_ustadz_aktif));
+        setStatistik(
+          json.statistik || {
+            total: 0,
+            belum_dibaca: 0,
+            pertanyaan: 0,
+            kritik_saran: 0,
+            tanya_ustadz: 0,
+          }
+        );
+        setDaftarUjian(json.daftar_ujian || []);
+        setDaftarPesan(json.pesan || []);
+      } catch (err: unknown) {
+        if (!senyap) {
+          setErrorMsg(
+            err instanceof Error ? err.message : "Gagal memuat pesan peserta."
+          );
+        }
+      } finally {
+        if (!senyap) {
+          setSedangMuat(false);
+        }
+      }
+    },
+    [tabAktif, filterUjianId, filterStatus, kataCari]
+  );
 
   useEffect(() => {
-    muatData();
+    muatData(false);
+  }, [muatData]);
+
+  // Sinkronisasi otomatis saat ada pesan baru masuk tanpa refresh manual
+  useEffect(() => {
+    const tanganiRefreshSenyap = () => {
+      muatData(true);
+    };
+    const tanganiSwMessage = (event: MessageEvent) => {
+      if (event.data?.type === "ARKANA_PUSH_MASUK") {
+        muatData(true);
+      }
+    };
+
+    window.addEventListener("arkana:pesan-baru-masuk", tanganiRefreshSenyap);
+    window.addEventListener("focus", tanganiRefreshSenyap);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", tanganiSwMessage);
+    }
+
+    return () => {
+      window.removeEventListener(
+        "arkana:pesan-baru-masuk",
+        tanganiRefreshSenyap
+      );
+      window.removeEventListener("focus", tanganiRefreshSenyap);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.removeEventListener("message", tanganiSwMessage);
+      }
+    };
   }, [muatData]);
 
   async function tanganiToggleTanyaUstadz() {
@@ -393,7 +431,7 @@ export default function DasborPesanAdmin({ peran }: DasborPesanAdminProps) {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={muatData}
+            onClick={() => muatData(false)}
             disabled={sedangMuat}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >

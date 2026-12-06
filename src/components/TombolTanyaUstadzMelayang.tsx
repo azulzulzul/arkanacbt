@@ -64,6 +64,41 @@ export default function TombolTanyaUstadzMelayang() {
 
   useEffect(() => {
     muatData();
+
+    const tanganiFokus = () => {
+      muatData();
+    };
+    const tanganiVisibility = () => {
+      if (document.visibilityState === "visible") {
+        muatData();
+      }
+    };
+    const tanganiSwMessage = (event: MessageEvent) => {
+      if (event.data?.type === "ARKANA_PUSH_MASUK") {
+        muatData();
+      }
+    };
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        muatData();
+      }
+    }, 15000);
+
+    window.addEventListener("focus", tanganiFokus);
+    document.addEventListener("visibilitychange", tanganiVisibility);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", tanganiSwMessage);
+    }
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", tanganiFokus);
+      document.removeEventListener("visibilitychange", tanganiVisibility);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.removeEventListener("message", tanganiSwMessage);
+      }
+    };
   }, [muatData]);
 
   // Refresh riwayat setiap kali modal dibuka agar balasan terbaru langsung muncul
