@@ -23,7 +23,13 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
-type ModeBannerPwa = "chromium" | "android_manual" | "inapp" | "ios" | null;
+type ModeBannerPwa =
+  | "chromium"
+  | "android_manual"
+  | "desktop_manual"
+  | "inapp"
+  | "ios"
+  | null;
 
 declare global {
   interface Window {
@@ -36,7 +42,7 @@ interface BannerInstallPwaProps {
   varian?: "melayang" | "inline";
 }
 
-const KUNCI_TUTUP_PWA = "arkana_tutup_install_pwa";
+const KUNCI_TUTUP_PWA = "arkana_tutup_install_pwa_v2";
 const DURASI_TUTUP_MS = 3 * 24 * 60 * 60 * 1000; // 3 hari
 
 function apakahSudahStandalone(): boolean {
@@ -152,13 +158,13 @@ export default function BannerInstallPwa({
     if (window.__arkanaDeferredPrompt) {
       setPromptEvent(window.__arkanaDeferredPrompt);
       aktifkanMode("chromium");
-    } else if (env.adalahAndroid) {
+    } else {
       timerFallback = window.setTimeout(() => {
         if (!window.__arkanaDeferredPrompt) {
           setMode((prev) => {
             if (prev) return prev;
             if (varian === "melayang") setModalTerbuka(true);
-            return "android_manual";
+            return env.adalahAndroid ? "android_manual" : "desktop_manual";
           });
         }
       }, 1200);
@@ -339,6 +345,33 @@ export default function BannerInstallPwa({
                 <p>
                   2. Pilih <strong>Install aplikasi</strong> atau{" "}
                   <strong>Tambahkan ke layar utama</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={tanganiTutupPermanen}
+                className="w-full min-h-[44px] rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                Mengerti
+              </button>
+            </div>
+          )}
+
+          {mode === "desktop_manual" && (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-blue-200/80 dark:border-blue-800/60 bg-blue-50/60 dark:bg-blue-950/40 p-3.5 text-xs text-slate-700 dark:text-slate-200 space-y-1.5">
+                <p className="font-bold text-slate-900 dark:text-white">
+                  Cara Install di Chrome / Edge Komputer:
+                </p>
+                <p>
+                  1. Klik ikon <strong>Install</strong> di ujung kanan bilah alamat browser (atau menu{" "}
+                  <span className="inline-flex items-center rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-black">
+                    ⋮
+                  </span>{" "}
+                  → <strong>Cast, save, and share</strong> → <strong>Install page as app</strong>).
+                </p>
+                <p>
+                  2. Klik <strong>Install</strong> pada dialog konfirmasi.
                 </p>
               </div>
               <button

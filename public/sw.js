@@ -6,8 +6,10 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(self.clients.claim());
 });
 
-self.addEventListener("fetch", function () {
-  // Pass-through agar memenuhi kriteria installable PWA Android & Desktop
+self.addEventListener("fetch", function (event) {
+  if (event.request.mode === "navigate") {
+    event.respondWith(fetch(event.request));
+  }
 });
 
 self.addEventListener("push", function (event) {
