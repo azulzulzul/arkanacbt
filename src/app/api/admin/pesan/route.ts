@@ -377,7 +377,14 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({
       sukses: true,
-      data,
+      data: {
+        ...data,
+        dibalas_oleh_nama:
+          typeof body.balasan === "string"
+            ? sesi.profil.nama_lengkap?.trim() ||
+              (sesi.profil.peran === "admin" ? "Admin" : "Pengajar")
+            : undefined,
+      },
     });
   } catch (err: unknown) {
     const pesan =

@@ -314,6 +314,8 @@ export default function DasborPesanAdmin({ peran }: DasborPesanAdminProps) {
       const diperbarui: ItemPesanAdmin = {
         ...pesanTerpilih,
         balasan: teksBalasan.trim(),
+        dibalas_oleh_nama:
+          json.data?.dibalas_oleh_nama || pesanTerpilih.dibalas_oleh_nama || "Admin",
         dibalas_pada: sekarangIso,
         status_baca: "selesai",
       };
@@ -668,8 +670,12 @@ export default function DasborPesanAdmin({ peran }: DasborPesanAdminProps) {
 
                       {item.balasan && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                          <CheckCheck className="h-3 w-3" />
-                          Dibalas
+                          <CheckCheck className="h-3 w-3 shrink-0" />
+                          <span>
+                            {item.dibalas_oleh_nama
+                              ? `Dibalas oleh ${item.dibalas_oleh_nama}`
+                              : "Dibalas"}
+                          </span>
                         </span>
                       )}
                     </div>
