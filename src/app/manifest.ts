@@ -13,7 +13,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description:
       pengaturan.deskripsi_situs ||
       "Sistem latihan dan ulangan pilihan ganda online yang nyaman di handphone maupun komputer.",
-    start_url: "/ujian",
+    start_url: "/login",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
