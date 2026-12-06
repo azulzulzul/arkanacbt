@@ -141,7 +141,7 @@ export default function AdminSidebar({
     },
     {
       href: "/admin/pesan",
-      label: "Pesan",
+      label: "Masukan & Pertanyaan",
       labelSingkat: "Pesan",
       ikon: MessageSquareText,
       tepat: false,
