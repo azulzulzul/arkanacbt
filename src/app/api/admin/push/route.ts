@@ -99,6 +99,25 @@ export async function GET() {
         notif_terbit_isi:
           pengaturan.notif_terbit_isi ||
           "{jumlah} soal • {durasi}. Sudah dibuka sekarang, yuk kerjakan sebelum terlambat!",
+        notif_pengingat_aktif: pengaturan.notif_pengingat_aktif !== false,
+        notif_pengingat_jam: Number(pengaturan.notif_pengingat_jam ?? 8),
+        notif_pengingat_interval_hari: Number(
+          pengaturan.notif_pengingat_interval_hari ?? 1
+        ),
+        notif_pengingat_maks_hari: Number(
+          pengaturan.notif_pengingat_maks_hari ?? 0
+        ),
+        notif_pengingat_judul:
+          pengaturan.notif_pengingat_judul || "⏰ Pengingat: {judul}",
+        notif_pengingat_isi:
+          pengaturan.notif_pengingat_isi ||
+          "Anda belum mengerjakan ujian ini ({jumlah} soal). Yuk kerjakan sebelum ditutup!",
+        notif_pembahasan_aktif: pengaturan.notif_pembahasan_aktif !== false,
+        notif_pembahasan_judul:
+          pengaturan.notif_pembahasan_judul || "📖 Pembahasan Dibuka: {judul}",
+        notif_pembahasan_isi:
+          pengaturan.notif_pembahasan_isi ||
+          "Ujian telah ditutup. Cek nilai & pelajari pembahasan lengkapnya sekarang!",
       },
     });
   } catch (err: unknown) {
@@ -301,7 +320,29 @@ export async function PATCH(request: NextRequest) {
       notif_terbit_aktif?: boolean;
       notif_terbit_judul?: string;
       notif_terbit_isi?: string;
+      notif_pengingat_aktif?: boolean;
+      notif_pengingat_jam?: number;
+      notif_pengingat_interval_hari?: number;
+      notif_pengingat_maks_hari?: number;
+      notif_pengingat_judul?: string;
+      notif_pengingat_isi?: string;
+      notif_pembahasan_aktif?: boolean;
+      notif_pembahasan_judul?: string;
+      notif_pembahasan_isi?: string;
     };
+
+    const jamKirim = Math.min(
+      23,
+      Math.max(0, Math.round(Number(body.notif_pengingat_jam ?? 8)))
+    );
+    const intervalHari = Math.min(
+      30,
+      Math.max(1, Math.round(Number(body.notif_pengingat_interval_hari ?? 1)))
+    );
+    const maksHari = Math.min(
+      365,
+      Math.max(0, Math.round(Number(body.notif_pengingat_maks_hari ?? 0)))
+    );
 
     const adminDb = buatKlienSupabaseAdmin();
     const { error } = await adminDb
@@ -313,6 +354,23 @@ export async function PATCH(request: NextRequest) {
         notif_terbit_isi:
           (body.notif_terbit_isi || "").trim() ||
           "{jumlah} soal • {durasi}. Sudah dibuka sekarang, yuk kerjakan sebelum terlambat!",
+        notif_pengingat_aktif: body.notif_pengingat_aktif !== false,
+        notif_pengingat_jam: jamKirim,
+        notif_pengingat_interval_hari: intervalHari,
+        notif_pengingat_maks_hari: maksHari,
+        notif_pengingat_judul:
+          (body.notif_pengingat_judul || "").trim() ||
+          "⏰ Pengingat: {judul}",
+        notif_pengingat_isi:
+          (body.notif_pengingat_isi || "").trim() ||
+          "Anda belum mengerjakan ujian ini ({jumlah} soal). Yuk kerjakan sebelum ditutup!",
+        notif_pembahasan_aktif: body.notif_pembahasan_aktif !== false,
+        notif_pembahasan_judul:
+          (body.notif_pembahasan_judul || "").trim() ||
+          "📖 Pembahasan Dibuka: {judul}",
+        notif_pembahasan_isi:
+          (body.notif_pembahasan_isi || "").trim() ||
+          "Ujian telah ditutup. Cek nilai & pelajari pembahasan lengkapnya sekarang!",
         updated_at: new Date().toISOString(),
       })
       .eq("id", 1);

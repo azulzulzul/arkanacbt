@@ -22,6 +22,9 @@ import {
   MessageSquareText,
   BookOpen,
   Info,
+  Clock,
+  CalendarClock,
+  Play,
 } from "lucide-react";
 
 type TargetPush =
@@ -58,6 +61,15 @@ interface DataPushAdmin {
     notif_terbit_aktif: boolean;
     notif_terbit_judul: string;
     notif_terbit_isi: string;
+    notif_pengingat_aktif: boolean;
+    notif_pengingat_jam: number;
+    notif_pengingat_interval_hari: number;
+    notif_pengingat_maks_hari: number;
+    notif_pengingat_judul: string;
+    notif_pengingat_isi: string;
+    notif_pembahasan_aktif: boolean;
+    notif_pembahasan_judul: string;
+    notif_pembahasan_isi: string;
   };
 }
 
@@ -224,6 +236,29 @@ export default function DasborNotifikasiAdmin({
     "{jumlah} soal • {durasi}. Sudah dibuka sekarang, yuk kerjakan sebelum terlambat!"
   );
 
+  // State Pengingat Harian (Peserta Belum Mengerjakan)
+  const [notifPengingatAktif, setNotifPengingatAktif] = useState(true);
+  const [notifPengingatJam, setNotifPengingatJam] = useState(8);
+  const [notifPengingatIntervalHari, setNotifPengingatIntervalHari] =
+    useState(1);
+  const [notifPengingatMaksHari, setNotifPengingatMaksHari] = useState(0);
+  const [notifPengingatJudul, setNotifPengingatJudul] = useState(
+    "⏰ Pengingat: {judul}"
+  );
+  const [notifPengingatIsi, setNotifPengingatIsi] = useState(
+    "Anda belum mengerjakan ujian ini ({jumlah} soal). Yuk kerjakan sebelum ditutup!"
+  );
+  const [sedangJalankanCron, setSedangJalankanCron] = useState(false);
+
+  // State Notifikasi Pembahasan Terbuka
+  const [notifPembahasanAktif, setNotifPembahasanAktif] = useState(true);
+  const [notifPembahasanJudul, setNotifPembahasanJudul] = useState(
+    "📖 Pembahasan Dibuka: {judul}"
+  );
+  const [notifPembahasanIsi, setNotifPembahasanIsi] = useState(
+    "Ujian telah ditutup. Cek nilai & pelajari pembahasan lengkapnya sekarang!"
+  );
+
   // State Status Pengiriman & Feedback
   const [sedangKirim, setSedangKirim] = useState(false);
   const [sedangTes, setSedangTes] = useState(false);
@@ -239,9 +274,31 @@ export default function DasborNotifikasiAdmin({
       if (res.ok && json.sukses) {
         setDataPush(json);
         if (json.pengaturan_otomatis) {
-          setNotifTerbitAktif(Boolean(json.pengaturan_otomatis.notif_terbit_aktif));
-          setNotifTerbitJudul(json.pengaturan_otomatis.notif_terbit_judul || "");
-          setNotifTerbitIsi(json.pengaturan_otomatis.notif_terbit_isi || "");
+          const po = json.pengaturan_otomatis;
+          setNotifTerbitAktif(Boolean(po.notif_terbit_aktif));
+          setNotifTerbitJudul(po.notif_terbit_judul || "");
+          setNotifTerbitIsi(po.notif_terbit_isi || "");
+          setNotifPengingatAktif(po.notif_pengingat_aktif !== false);
+          setNotifPengingatJam(Number(po.notif_pengingat_jam ?? 8));
+          setNotifPengingatIntervalHari(
+            Number(po.notif_pengingat_interval_hari ?? 1)
+          );
+          setNotifPengingatMaksHari(Number(po.notif_pengingat_maks_hari ?? 0));
+          setNotifPengingatJudul(
+            po.notif_pengingat_judul || "⏰ Pengingat: {judul}"
+          );
+          setNotifPengingatIsi(
+            po.notif_pengingat_isi ||
+              "Anda belum mengerjakan ujian ini ({jumlah} soal). Yuk kerjakan sebelum ditutup!"
+          );
+          setNotifPembahasanAktif(po.notif_pembahasan_aktif !== false);
+          setNotifPembahasanJudul(
+            po.notif_pembahasan_judul || "📖 Pembahasan Dibuka: {judul}"
+          );
+          setNotifPembahasanIsi(
+            po.notif_pembahasan_isi ||
+              "Ujian telah ditutup. Cek nilai & pelajari pembahasan lengkapnya sekarang!"
+          );
         }
         if (json.daftar_ujian?.length > 0) {
           const ujianPertama =
@@ -405,6 +462,15 @@ export default function DasborNotifikasiAdmin({
           notif_terbit_aktif: notifTerbitAktif,
           notif_terbit_judul: notifTerbitJudul,
           notif_terbit_isi: notifTerbitIsi,
+          notif_pengingat_aktif: notifPengingatAktif,
+          notif_pengingat_jam: Number(notifPengingatJam),
+          notif_pengingat_interval_hari: Number(notifPengingatIntervalHari),
+          notif_pengingat_maks_hari: Number(notifPengingatMaksHari),
+          notif_pengingat_judul: notifPengingatJudul,
+          notif_pengingat_isi: notifPengingatIsi,
+          notif_pembahasan_aktif: notifPembahasanAktif,
+          notif_pembahasan_judul: notifPembahasanJudul,
+          notif_pembahasan_isi: notifPembahasanIsi,
         }),
       });
       const json = await res.json();
@@ -418,6 +484,37 @@ export default function DasborNotifikasiAdmin({
       );
     } finally {
       setSedangSimpanOtomatis(false);
+    }
+  };
+
+  const jalankanCronSekarang = async () => {
+    setPesanError(null);
+    setPesanSukses(null);
+    setSedangJalankanCron(true);
+
+    try {
+      const res = await fetch("/api/cron/notifikasi?paksa=1", {
+        method: "POST",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || "Gagal menjalankan notifikasi otomatis.");
+      }
+      setPesanSukses(
+        `Selesai! Pengingat terkirim: ${
+          json.total_pengingat_terkirim || 0
+        } perangkat • Notif pembahasan terkirim: ${
+          json.total_pembahasan_terkirim || 0
+        } perangkat.`
+      );
+    } catch (err: unknown) {
+      setPesanError(
+        err instanceof Error
+          ? err.message
+          : "Gagal menjalankan notifikasi otomatis."
+      );
+    } finally {
+      setSedangJalankanCron(false);
     }
   };
 
@@ -1058,12 +1155,245 @@ export default function DasborNotifikasiAdmin({
 
       {/* TAB 2: NOTIFIKASI OTOMATIS */}
       {tabAktif === "otomatis" && (
-        <div className="space-y-6">
-          {/* A. Otomatis Saat Ujian Diterbitkan */}
-          <form
-            onSubmit={simpanPengaturanOtomatis}
-            className="glass-card rounded-3xl p-6 sm:p-7 space-y-5 shadow-xs"
-          >
+        <form onSubmit={simpanPengaturanOtomatis} className="space-y-6">
+          {/* 1. Pengingat Harian Peserta Belum Mengerjakan */}
+          <div className="glass-card rounded-3xl p-6 sm:p-7 space-y-5 shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/60">
+                  <CalendarClock className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    1. Pengingat Otomatis Peserta Belum Mengerjakan
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                    Mengingatkan peserta yang belum mengerjakan ujian aktif secara berkala sampai soal ditutup.
+                  </p>
+                </div>
+              </div>
+
+              <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={notifPengingatAktif}
+                  onChange={(e) => setNotifPengingatAktif(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span>Aktifkan Pengingat</span>
+              </label>
+            </div>
+
+            {/* Pengaturan Jadwal, Interval, dan Lama Muncul */}
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <Clock className="h-3.5 w-3.5 text-blue-600" />
+                  <span>Jam Kirim (WIB)</span>
+                </label>
+                <select
+                  value={notifPengingatJam}
+                  onChange={(e) => setNotifPengingatJam(Number(e.target.value))}
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                >
+                  {Array.from({ length: 24 }, (_, jam) => (
+                    <option key={jam} value={jam}>
+                      {String(jam).padStart(2, "0")}:00 WIB{" "}
+                      {jam === 8 ? "(Bawaan Pagi)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  Interval Pengulangan
+                </label>
+                <select
+                  value={notifPengingatIntervalHari}
+                  onChange={(e) =>
+                    setNotifPengingatIntervalHari(Number(e.target.value))
+                  }
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                >
+                  <option value={1}>Setiap 1 hari sekali (Harian)</option>
+                  <option value={2}>Setiap 2 hari sekali</option>
+                  <option value={3}>Setiap 3 hari sekali</option>
+                  <option value={7}>Setiap 7 hari sekali (Mingguan)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  Batas Lama Kemunculan
+                </label>
+                <select
+                  value={notifPengingatMaksHari}
+                  onChange={(e) =>
+                    setNotifPengingatMaksHari(Number(e.target.value))
+                  }
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                >
+                  <option value={0}>Terus muncul sampai soal ditutup</option>
+                  <option value={3}>Maksimal 3 hari</option>
+                  <option value={5}>Maksimal 5 hari</option>
+                  <option value={7}>Maksimal 7 hari (1 pekan)</option>
+                  <option value={14}>Maksimal 14 hari (2 pekan)</option>
+                  <option value={30}>Maksimal 30 hari (1 bulan)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Gaya Cepat Pengingat */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                Gaya Cepat:
+              </span>
+              {[
+                {
+                  nama: "Ramah & Mengingatkan",
+                  judul: "⏰ Pengingat: {judul}",
+                  isi: "Anda belum mengerjakan ujian ini ({jumlah} soal). Yuk kerjakan sebelum ditutup!",
+                },
+                {
+                  nama: "Hitung Mundur",
+                  judul: "⏳ {judul} Menunggu Dikerjakan",
+                  isi: "Waktu tersisa {sisa_waktu}. Segera selesaikan {jumlah} soal ({durasi}) ya!",
+                },
+                {
+                  nama: "Tegas Deadline",
+                  judul: "🚨 Jangan Terlewat: {judul}",
+                  isi: "Anda tercatat belum mengerjakan ujian ini. Batas akhir: {sisa_waktu}.",
+                },
+              ].map((preset) => (
+                <button
+                  key={preset.nama}
+                  type="button"
+                  onClick={() => {
+                    setNotifPengingatJudul(preset.judul);
+                    setNotifPengingatIsi(preset.isi);
+                  }}
+                  className="rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/40 px-2.5 py-1 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer"
+                >
+                  {preset.nama}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  Judul Pengingat
+                </label>
+                <input
+                  type="text"
+                  value={notifPengingatJudul}
+                  onChange={(e) => setNotifPengingatJudul(e.target.value)}
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  Isi Pesan Pengingat
+                </label>
+                <textarea
+                  rows={2}
+                  value={notifPengingatIsi}
+                  onChange={(e) => setNotifPengingatIsi(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                />
+                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  Variabel otomatis: <code>{"{judul}"}</code>,{" "}
+                  <code>{"{jumlah}"}</code>, <code>{"{durasi}"}</code>,{" "}
+                  <code>{"{kkm}"}</code>, <code>{"{sisa_waktu}"}</code>.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Cron otomatis berjalan tiap <strong>08:00 WIB</strong> (<code>0 1 * * *</code> UTC). Jika memilih jam lain, pastikan cron eksternal memanggil <code>/api/cron/notifikasi</code>.
+              </p>
+
+              <button
+                type="button"
+                onClick={jalankanCronSekarang}
+                disabled={sedangJalankanCron}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 px-3.5 py-1.5 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5" />
+                <span>
+                  {sedangJalankanCron
+                    ? "Menjalankan..."
+                    : "Jalankan Cek & Kirim Sekarang"}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* 2. Otomatis Saat Pembahasan Terbuka (Setelah Kuis Ditutup) */}
+          <div className="glass-card rounded-3xl p-6 sm:p-7 space-y-5 shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/60">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    2. Otomatis Saat Pembahasan Bisa Diakses
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                    Khusus ujian dengan mode pembahasan &ldquo;Setelah Ujian Ditutup&rdquo;. Saat kuis ditutup, peserta langsung mendapat notifikasi menuju halaman pembahasan.
+                  </p>
+                </div>
+              </div>
+
+              <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={notifPembahasanAktif}
+                  onChange={(e) => setNotifPembahasanAktif(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span>Aktifkan</span>
+              </label>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  Judul Notifikasi Pembahasan
+                </label>
+                <input
+                  type="text"
+                  value={notifPembahasanJudul}
+                  onChange={(e) => setNotifPembahasanJudul(e.target.value)}
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  Isi Pesan Pembahasan
+                </label>
+                <textarea
+                  rows={2}
+                  value={notifPembahasanIsi}
+                  onChange={(e) => setNotifPembahasanIsi(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                />
+                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  Variabel otomatis: <code>{"{judul}"}</code>,{" "}
+                  <code>{"{kkm}"}</code>. Tautan notifikasi mengarah langsung ke{" "}
+                  <code>/ujian/[id]/hasil</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Otomatis Saat Ujian Diterbitkan */}
+          <div className="glass-card rounded-3xl p-6 sm:p-7 space-y-5 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-800/60">
@@ -1071,7 +1401,7 @@ export default function DasborNotifikasiAdmin({
                 </div>
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                    Otomatis Saat Ujian Diterbitkan
+                    3. Otomatis Saat Ujian Diterbitkan
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                     Setiap ujian diubah ke status aktif/terbit, sistem langsung mengirim push notifikasi ke semua perangkat.
@@ -1156,22 +1486,25 @@ export default function DasborNotifikasiAdmin({
                 </p>
               </div>
             </div>
+          </div>
 
-            <div className="flex justify-end pt-2">
-              <button
-                type="submit"
-                disabled={sedangSimpanOtomatis}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] px-6 py-2 text-sm font-bold text-white shadow-xs disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                <Save className="h-4 w-4" />
-                <span>
-                  {sedangSimpanOtomatis ? "Menyimpan..." : "Simpan Template"}
-                </span>
-              </button>
-            </div>
-          </form>
+          {/* Tombol Simpan Semua Pengaturan Otomatis */}
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={sedangSimpanOtomatis}
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] px-7 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Save className="h-4 w-4" />
+              <span>
+                {sedangSimpanOtomatis
+                  ? "Menyimpan Pengaturan..."
+                  : "Simpan Semua Pengaturan Otomatis"}
+              </span>
+            </button>
+          </div>
 
-          {/* B. Ringkasan Notifikasi Otomatis Bawaan Lainnya */}
+          {/* 4. Ringkasan Notifikasi Otomatis Bawaan Lainnya */}
           <div className="glass-card rounded-3xl p-6 shadow-xs space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <MessageSquareText className="h-4 w-4 text-emerald-600" />
@@ -1208,7 +1541,7 @@ export default function DasborNotifikasiAdmin({
               </div>
             </div>
           </div>
-        </div>
+        </form>
       )}
     </div>
   );

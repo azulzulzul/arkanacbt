@@ -37,6 +37,15 @@ export interface PengaturanSitus {
   notif_terbit_aktif?: boolean;
   notif_terbit_judul?: string | null;
   notif_terbit_isi?: string | null;
+  notif_pengingat_aktif?: boolean;
+  notif_pengingat_jam?: number;
+  notif_pengingat_interval_hari?: number;
+  notif_pengingat_maks_hari?: number;
+  notif_pengingat_judul?: string | null;
+  notif_pengingat_isi?: string | null;
+  notif_pembahasan_aktif?: boolean;
+  notif_pembahasan_judul?: string | null;
+  notif_pembahasan_isi?: string | null;
   tanya_ustadz_aktif?: boolean;
   updated_at?: string;
   diperbarui_pada?: string;
@@ -103,6 +112,9 @@ export interface Ujian {
   prompt_pesan_peserta?: string | null;
   status: StatusUjian;
   dibuat_oleh: string | null;
+  terakhir_pengingat_pada?: string | null;
+  jumlah_pengingat_terkirim?: number;
+  notif_pembahasan_terkirim?: boolean;
   created_at: string;
   updated_at: string;
   jumlah_soal?: number;
@@ -141,6 +153,9 @@ export interface Soal {
   pembahasan_gambar_url: string | null;
   dihapus: boolean;
   dibuat_oleh: string | null;
+  terakhir_pengingat_pada?: string | null;
+  jumlah_pengingat_terkirim?: number;
+  notif_pembahasan_terkirim?: boolean;
   created_at: string;
   updated_at: string;
 }

@@ -158,16 +158,18 @@ export function formatTemplateNotifikasi(
   template: string,
   variabel: {
     judul: string;
-    jumlah: number | string;
-    durasi: string;
-    kkm: number | string;
+    jumlah?: number | string;
+    durasi?: string;
+    kkm?: number | string;
+    sisa_waktu?: string;
   }
 ): string {
   return template
     .replace(/\{judul\}/gi, variabel.judul)
-    .replace(/\{jumlah\}/gi, String(variabel.jumlah))
-    .replace(/\{durasi\}/gi, variabel.durasi)
-    .replace(/\{kkm\}/gi, String(variabel.kkm));
+    .replace(/\{jumlah\}/gi, String(variabel.jumlah ?? ""))
+    .replace(/\{durasi\}/gi, variabel.durasi ?? "")
+    .replace(/\{kkm\}/gi, String(variabel.kkm ?? ""))
+    .replace(/\{sisa_waktu\}/gi, variabel.sisa_waktu ?? "");
 }
 
 async function kirimKeDaftarLangganan(

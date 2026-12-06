@@ -18,6 +18,7 @@ import AppShellPeserta from "@/components/AppShellPeserta";
 import GerbangHasilPesan, {
   type ItemPesanPesertaRingkas,
 } from "@/components/GerbangHasilPesan";
+import CountdownPembahasan from "@/components/CountdownPembahasan";
 import Velaris from "@/components/ui/velaris";
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
@@ -133,10 +134,16 @@ export default async function HasilUjianPage({
   const percobaan = percobaanData as PercobaanUjian;
 
   // 3. Cek apakah pembahasan boleh ditampilkan
+  const sudahLewatJadwalSelesai =
+    Boolean(ujian.jadwal_selesai) &&
+    new Date() >= new Date(ujian.jadwal_selesai as string);
+
   const bolehTampilPembahasan =
     ujian.tampilkan_pembahasan === "langsung" ||
     (ujian.tampilkan_pembahasan === "setelah_ditutup" &&
-      (ujian.status === "ditutup" || ujian.status === "arsip"));
+      (ujian.status === "ditutup" ||
+        ujian.status === "arsip" ||
+        sudahLewatJadwalSelesai));
 
   // 4. Jika pembahasan boleh tampil, ambil data soal dan jawaban peserta
   let daftarReview: Array<{
@@ -541,11 +548,11 @@ export default async function HasilUjianPage({
               })}
             </div>
           </div>
+        ) : ujian.tampilkan_pembahasan === "setelah_ditutup" ? (
+          <CountdownPembahasan targetIso={ujian.jadwal_selesai} />
         ) : (
           <div className="glass-card rounded-3xl p-6 sm:p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-            {ujian.tampilkan_pembahasan === "setelah_ditutup"
-              ? "Pembahasan soal akan ditampilkan setelah ujian resmi ditutup oleh pengajar."
-              : "Pembahasan untuk ujian ini dinonaktifkan."}
+            Pembahasan untuk ujian ini dinonaktifkan.
           </div>
         )}
       </div>

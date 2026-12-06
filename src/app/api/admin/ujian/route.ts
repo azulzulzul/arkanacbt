@@ -3,6 +3,7 @@ import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { formatTemplateNotifikasi, kirimPushKeSemua } from "@/lib/push";
+import { kirimNotifPembahasanUjian } from "@/lib/notif-otomatis";
 import type { ModeJadwal, StatusUjian, TampilkanPembahasan } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -366,6 +367,20 @@ export async function PATCH(request: NextRequest) {
         }
       } catch {
         // Kegagalan push notifikasi tidak membatalkan penerbitan ujian
+      }
+    }
+
+    // Otomatis kirim push notifikasi pembahasan terbuka saat ujian ditutup
+    if (
+      ujianSebelum?.status !== "ditutup" &&
+      ujianSebelum?.status !== "arsip" &&
+      (validasi.data.status === "ditutup" || validasi.data.status === "arsip") &&
+      validasi.data.tampilkan_pembahasan === "setelah_ditutup"
+    ) {
+      try {
+        await kirimNotifPembahasanUjian(id);
+      } catch {
+        // Kegagalan push tidak membatalkan penutupan ujian
       }
     }
 
