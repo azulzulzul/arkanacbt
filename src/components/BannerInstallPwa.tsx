@@ -20,7 +20,13 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
-type ModeBannerPwa = "chromium" | "inapp" | "ios" | null;
+type ModeBannerPwa = "chromium" | "android_manual" | "inapp" | "ios" | null;
+
+declare global {
+  interface Window {
+    __arkanaDeferredPrompt?: BeforeInstallPromptEvent | null;
+  }
+}
 
 interface BannerInstallPwaProps {
   namaSitus: string;
@@ -115,11 +121,14 @@ export default function BannerInstallPwa({
 
     const tanganiBeforeInstall = (e: Event) => {
       e.preventDefault();
-      setPromptEvent(e as BeforeInstallPromptEvent);
+      const ev = e as BeforeInstallPromptEvent;
+      window.__arkanaDeferredPrompt = ev;
+      setPromptEvent(ev);
       setMode("chromium");
     };
 
     const tanganiInstalled = () => {
+      window.__arkanaDeferredPrompt = null;
       setMode(null);
       setPromptEvent(null);
     };
@@ -127,7 +136,22 @@ export default function BannerInstallPwa({
     window.addEventListener("beforeinstallprompt", tanganiBeforeInstall);
     window.addEventListener("appinstalled", tanganiInstalled);
 
+    // Tangkap prompt yang sudah ditembakkan Chrome sebelum React hydrate
+    let timerFallback: number | undefined;
+    if (window.__arkanaDeferredPrompt) {
+      setPromptEvent(window.__arkanaDeferredPrompt);
+      setMode("chromium");
+    } else if (env.adalahAndroid) {
+      // Fallback di Android Chrome jika event ditunda (mis. dibuka dari WA Custom Tab / baru visit)
+      timerFallback = window.setTimeout(() => {
+        if (!window.__arkanaDeferredPrompt) {
+          setMode((prev) => prev ?? "android_manual");
+        }
+      }, 1200);
+    }
+
     return () => {
+      if (timerFallback) window.clearTimeout(timerFallback);
       window.removeEventListener("beforeinstallprompt", tanganiBeforeInstall);
       window.removeEventListener("appinstalled", tanganiInstalled);
     };
@@ -151,8 +175,10 @@ export default function BannerInstallPwa({
       await promptEvent.prompt();
       const pilihan = await promptEvent.userChoice;
       if (pilihan.outcome === "accepted") {
+        window.__arkanaDeferredPrompt = null;
         setMode(null);
       } else {
+        window.__arkanaDeferredPrompt = null;
         tanganiTutup();
       }
     } catch {
@@ -209,6 +235,24 @@ export default function BannerInstallPwa({
           {mode === "chromium" && (
             <p className="mt-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
               Akses ujian lebih cepat dari layar utama HP &amp; terima notifikasi langsung.
+            </p>
+          )}
+
+          {mode === "android_manual" && (
+            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Ketuk menu{" "}
+              <span className="inline-flex items-center rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-extrabold text-slate-800 dark:text-slate-100">
+                ⋮
+              </span>{" "}
+              di pojok kanan atas Chrome, lalu pilih{" "}
+              <strong className="text-slate-800 dark:text-white">
+                Install aplikasi
+              </strong>{" "}
+              atau{" "}
+              <strong className="text-slate-800 dark:text-white">
+                Tambahkan ke layar utama
+              </strong>
+              .
             </p>
           )}
 
