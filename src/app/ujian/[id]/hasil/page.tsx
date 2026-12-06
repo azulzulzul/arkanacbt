@@ -24,6 +24,7 @@ import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { lengkapiNamaPembalas } from "@/lib/pesan";
 import { dapatkanInfoGrade } from "@/lib/grade";
+import { buatNamaFileSertifikat } from "@/lib/sertifikat";
 import { parseDaftarJawaban } from "@/lib/jawaban";
 import type {
   ArahTeks,
@@ -360,8 +361,11 @@ export default async function HasilUjianPage({
               {adalahLulus && (
                 <a
                   href={`/api/sertifikat/unduh?percobaan_id=${percobaan.id}&format=pdf`}
-                  target="_blank"
-                  rel="noreferrer"
+                  download={buatNamaFileSertifikat(
+                    profil.nama_lengkap || "Peserta",
+                    ujian.judul,
+                    "pdf"
+                  )}
                   className={`${!(bolehUlang && ujian.status === "terbit") ? "col-span-2" : ""
                     } min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-500 transition-all active:scale-[0.98]`}
                 >

@@ -1,4 +1,4 @@
-function normalisasiOrigin(nilai: string | undefined): string | null {
+function normalisasiOrigin(nilai: string | undefined | null): string | null {
   const bersih = (nilai || "").trim().replace(/^["']|["']$/g, "").trim();
   if (!bersih) return null;
 
@@ -14,28 +14,56 @@ function normalisasiOrigin(nilai: string | undefined): string | null {
   }
 }
 
+function apakahUrlDeployPreviewVercel(origin: string): boolean {
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    // Pola URL deployment hash Vercel, mis. arkana-lms-vongolas-projects-bb39d892.vercel.app
+    return (
+      host.endsWith(".vercel.app") &&
+      (host.includes("-projects-") || /-[a-z0-9]{8,}\.vercel\.app$/.test(host))
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Mengambil origin situs secara dinamis tanpa hardcode domain pribadi.
- * Prioritas:
- * 1. NEXT_PUBLIC_SITE_URL (jika dikonfigurasi di env)
- * 2. requestUrl (origin dari request aktif, jika tersedia)
- * 3. VERCEL_PROJECT_PRODUCTION_URL (otomatis disuntikkan Vercel)
- * 4. VERCEL_URL (otomatis disuntikkan Vercel pada preview/deploy)
- * 5. http://localhost:3000 (fallback pengembangan lokal)
+ * Mengambil origin situs produksi secara dinamis tanpa hardcode domain pribadi.
+ * Menghindari URL deployment panjang Vercel (*-projects-*.vercel.app) bila domain
+ * produksi (NEXT_PUBLIC_SITE_URL / x-forwarded-host / VERCEL_PROJECT_PRODUCTION_URL) tersedia.
  */
-export function ambilOriginSitus(requestUrl?: string | null): string {
+export function ambilOriginSitus(
+  requestUrl?: string | null,
+  headersObj?: Headers | null
+): string {
   const dariEnvSite = normalisasiOrigin(process.env.NEXT_PUBLIC_SITE_URL);
   if (dariEnvSite) return dariEnvSite;
-
-  if (requestUrl) {
-    const dariRequest = normalisasiOrigin(requestUrl);
-    if (dariRequest) return dariRequest;
-  }
 
   const dariVercelProd = normalisasiOrigin(
     process.env.VERCEL_PROJECT_PRODUCTION_URL
   );
+
+  // Cek header host asli dari reverse proxy (Vercel / custom domain)
+  const forwardedHost =
+    headersObj?.get("x-forwarded-host") || headersObj?.get("host") || null;
+  const forwardedProto = headersObj?.get("x-forwarded-proto") || "https";
+  const dariHeader = forwardedHost
+    ? normalisasiOrigin(`${forwardedProto}://${forwardedHost}`)
+    : null;
+
+  if (dariHeader && !apakahUrlDeployPreviewVercel(dariHeader)) {
+    return dariHeader;
+  }
+
   if (dariVercelProd) return dariVercelProd;
+
+  const dariRequest = normalisasiOrigin(requestUrl);
+  if (dariRequest && !apakahUrlDeployPreviewVercel(dariRequest)) {
+    return dariRequest;
+  }
+
+  if (dariHeader) return dariHeader;
+  if (dariRequest) return dariRequest;
 
   const dariVercelUrl = normalisasiOrigin(process.env.VERCEL_URL);
   if (dariVercelUrl) return dariVercelUrl;

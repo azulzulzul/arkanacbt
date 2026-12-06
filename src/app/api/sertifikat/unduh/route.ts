@@ -7,6 +7,7 @@ import { PDFDocument, rgb, StandardFonts, type PDFFont } from "pdf-lib";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { ambilOriginSitus } from "@/lib/situs";
+import { buatTokenQrSertifikat } from "@/lib/sertifikat-token";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { dapatkanInfoGrade } from "@/lib/grade";
 import {
@@ -409,13 +410,19 @@ export async function GET(request: NextRequest) {
       ? `${infoGradeSnapshot.label} (${infoGradeSnapshot.arti})`
       : (dataSertifikat as { grade_label?: string }).grade_label || "";
 
-    // 4. Buat QR Code Verifikasi (Error Correction Level H = 30% agar aman ditempel logo tengah)
-    const baseUrl = ambilOriginSitus(request.url);
-    const urlVerifikasi = `${baseUrl}/verify/${sertifikat.kode_verifikasi}`;
+    // 4. Buat QR Code Verifikasi Terenkripsi (AES-256-GCM + Error Correction Level H = 30%)
+    const baseUrl = ambilOriginSitus(request.url, request.headers);
+    const tokenQr = await buatTokenQrSertifikat({
+      id: sertifikat.id,
+      kode: sertifikat.kode_verifikasi,
+      nilai: Number(dataSertifikat.nilai ?? 0),
+      terbit: sertifikat.terbit_pada || dataSertifikat.tanggal_lulus || "",
+    });
+    const urlVerifikasi = `${baseUrl}/verify/${tokenQr}`;
     const [qrBuffer, pengaturanSitus] = await Promise.all([
       QRCode.toBuffer(urlVerifikasi, {
         margin: 1,
-        width: 420,
+        width: 480,
         errorCorrectionLevel: "H",
         color: { dark: "#0f172a", light: "#ffffff" },
       }),
