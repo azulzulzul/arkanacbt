@@ -468,3 +468,56 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: pesan }, { status: 500 });
   }
 }
+
+/**
+ * DELETE /api/ujian/pesan?id=...
+ * Peserta menghapus pertanyaannya sendiri (baik yang belum dijawab maupun yang sudah dijawab).
+ */
+export async function DELETE(request: NextRequest) {
+  try {
+    const sesi = await dapatkanPenggunaSaatIni();
+    if (!sesi) {
+      return NextResponse.json(
+        { error: "Silakan masuk terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id")?.trim();
+    if (!id) {
+      return NextResponse.json(
+        { error: "ID pesan wajib disertakan." },
+        { status: 400 }
+      );
+    }
+
+    const adminDb = buatKlienSupabaseAdmin();
+    const { data, error } = await adminDb
+      .from("pesan_peserta")
+      .delete()
+      .eq("id", id)
+      .eq("peserta_id", sesi.user.id)
+      .select("id");
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    if (!data || data.length === 0) {
+      return NextResponse.json(
+        { error: "Pesan tidak ditemukan atau bukan milik Anda." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      sukses: true,
+      pesan: "Pertanyaan berhasil dihapus.",
+    });
+  } catch (err: unknown) {
+    const pesan =
+      err instanceof Error ? err.message : "Terjadi kesalahan internal.";
+    return NextResponse.json({ error: pesan }, { status: 500 });
+  }
+}

@@ -12,7 +12,10 @@ import {
   CheckCircle2,
   AlertCircle,
   MessageSquare,
+  Trash2,
 } from "lucide-react";
+
+const KUNCI_STORAGE_DIBACA = "arkana_tanya_ustadz_dibaca";
 
 interface ItemTanyaUstadz {
   id: string;
@@ -42,11 +45,54 @@ export default function TombolTanyaUstadzMelayang() {
   const [modalTerbuka, setModalTerbuka] = useState(false);
   const [tab, setTab] = useState<"tanya" | "riwayat">("tanya");
   const [riwayat, setRiwayat] = useState<ItemTanyaUstadz[]>([]);
+  const [petaDibaca, setPetaDibaca] = useState<Record<string, string>>({});
+  const [idDihapus, setIdDihapus] = useState<string | null>(null);
   const [isi, setIsi] = useState("");
   const [anonim, setAnonim] = useState(false);
   const [sedangKirim, setSedangKirim] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [suksesMsg, setSuksesMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KUNCI_STORAGE_DIBACA);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          setPetaDibaca(parsed as Record<string, string>);
+        }
+      }
+    } catch {
+      // Abaikan
+    }
+  }, []);
+
+  const tandaiSemuaTerjawabSudahDibaca = useCallback(
+    (daftar: ItemTanyaUstadz[]) => {
+      const terjawab = daftar.filter((r) => Boolean(r.balasan));
+      if (terjawab.length === 0) return;
+
+      setPetaDibaca((prev) => {
+        let adaPerubahan = false;
+        const baru = { ...prev };
+        for (const item of terjawab) {
+          const cap = item.dibalas_pada || item.created_at;
+          if (baru[item.id] !== cap) {
+            baru[item.id] = cap;
+            adaPerubahan = true;
+          }
+        }
+        if (!adaPerubahan) return prev;
+        try {
+          localStorage.setItem(KUNCI_STORAGE_DIBACA, JSON.stringify(baru));
+        } catch {
+          // Abaikan
+        }
+        return baru;
+      });
+    },
+    []
+  );
 
   const muatData = useCallback(async () => {
     try {
@@ -108,9 +154,46 @@ export default function TombolTanyaUstadzMelayang() {
     }
   }, [modalTerbuka, muatData]);
 
+  // Saat modal terbuka di tab Riwayat & Balasan, tandai semua balasan sebagai sudah dibaca
+  useEffect(() => {
+    if (modalTerbuka && tab === "riwayat") {
+      tandaiSemuaTerjawabSudahDibaca(riwayat);
+    }
+  }, [modalTerbuka, tab, riwayat, tandaiSemuaTerjawabSudahDibaca]);
+
   if (!aktif) return null;
 
-  const jumlahTerjawab = riwayat.filter((r) => Boolean(r.balasan)).length;
+  const jumlahBelumDibaca = riwayat.filter((r) => {
+    if (!r.balasan) return false;
+    const cap = r.dibalas_pada || r.created_at;
+    return petaDibaca[r.id] !== cap;
+  }).length;
+
+  async function tanganiHapusPertanyaan(id: string) {
+    const konfirmasi = window.confirm(
+      "Hapus pertanyaan ini dari riwayat Anda?"
+    );
+    if (!konfirmasi) return;
+
+    setIdDihapus(id);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/ujian/pesan?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || "Gagal menghapus pertanyaan.");
+      }
+      setRiwayat((prev) => prev.filter((item) => item.id !== id));
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Gagal menghapus pertanyaan."
+      );
+    } finally {
+      setIdDihapus(null);
+    }
+  }
 
   async function tanganiKirim(e: React.FormEvent) {
     e.preventDefault();
@@ -166,6 +249,10 @@ export default function TombolTanyaUstadzMelayang() {
           <button
             type="button"
             onClick={() => {
+              if (jumlahBelumDibaca > 0) {
+                setTab("riwayat");
+                tandaiSemuaTerjawabSudahDibaca(riwayat);
+              }
               setModalTerbuka(true);
               setErrorMsg(null);
               setSuksesMsg(null);
@@ -177,12 +264,12 @@ export default function TombolTanyaUstadzMelayang() {
             <span className="text-xs font-bold tracking-wide whitespace-nowrap">
               Tanya Ustadz
             </span>
-            {jumlahTerjawab > 0 && (
+            {jumlahBelumDibaca > 0 && (
               <span
-                title={`${jumlahTerjawab} pertanyaan telah dijawab`}
+                title={`${jumlahBelumDibaca} balasan baru belum dibaca`}
                 className="flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-400 px-1 text-[10px] font-black text-slate-950 shadow-xs"
               >
-                {jumlahTerjawab}
+                {jumlahBelumDibaca}
               </span>
             )}
           </button>
@@ -377,9 +464,21 @@ export default function TombolTanyaUstadzMelayang() {
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-slate-400">
-                              {formatWaktu(item.created_at)}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] text-slate-400">
+                                {formatWaktu(item.created_at)}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={idDihapus === item.id}
+                                onClick={() => tanganiHapusPertanyaan(item.id)}
+                                title="Hapus pertanyaan ini"
+                                aria-label="Hapus pertanyaan"
+                                className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer disabled:opacity-40"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
 
                           <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed">
