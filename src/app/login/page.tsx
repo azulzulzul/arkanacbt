@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Antigravity from "@/components/Antigravity";
+import BannerInstallPwa from "@/components/BannerInstallPwa";
 import LoginForm from "@/components/LoginForm";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { cekGoogleAuthAktif } from "@/lib/google-auth";
@@ -57,6 +58,8 @@ export default async function LoginPage() {
       <div className="relative z-10 flex-1 md:flex-none flex flex-col md:items-center md:justify-center w-full">
         <LoginForm namaSitus={pengaturan.nama_situs} googleAktif={googleAktif} />
       </div>
+
+      <BannerInstallPwa namaSitus={pengaturan.nama_situs} varian="melayang" />
     </div>
   );
 }

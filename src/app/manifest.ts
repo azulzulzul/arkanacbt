@@ -8,6 +8,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const nama = pengaturan.nama_situs || "ArkanaCBT";
 
   return {
+    id: "/",
     name: `${nama} — Sistem Ulangan Online`,
     short_name: nama,
     description:
