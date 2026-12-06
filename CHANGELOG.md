@@ -2,6 +2,21 @@
 
 Semua pembaruan penting pada **ArkanaCBT** dicatat pada berkas ini.
 
+## [v1.0.3] - 2026-12-06
+### Fitur Baru
+- **Masukan & Pertanyaan Peserta (`/admin/pesan`) + Tanya Ustadz:** Form pasca-ujian opsional per ujian (Pertanyaan / Kritik & Saran), tombol melayang **Tanya Ustadz** khusus peserta non-admin (2-tap di mobile, bisa ON/OFF di `/admin/pesan`), mode **Anonim** yang tetap bisa dibalas, balasan in-app mencantumkan nama admin/ustadz pembalas, hapus pertanyaan di sisi peserta, serta pembatasan identitas detail untuk peran `editor_soal`.
+- **Web Push Notifikasi Dua Arah & Auto-Refresh:** Notifikasi push otomatis ke Admin/Editor saat ada pesan atau pertanyaan baru, dan ke Peserta saat pertanyaannya dijawab (termasuk pesan anonim), dilengkapi auto-refresh badge merah di Admin & badge hijau di Peserta.
+- **Soal Multi-Jawaban (Pilihan Ganda Kompleks):** Saklar `Multi-Jawaban` per soal di Editor Soal (bawaan OFF), dukungan impor Excel/CSV (`A,C`), petunjuk jumlah jawaban benar di layar ujian, serta penilaian **All-or-Nothing** yang kompatibel dengan acak pilihan.
+- **QR Sertifikat Terenkripsi (AES-256-GCM) & Berlogo Situs:** Data QR sertifikat dienkripsi & ditandatangani server agar anti-palsu, verifikasi publik wajib scan QR (token disembunyikan dari address bar setelah dibuka), QR berlogo situs dari Pengaturan Situs (`errorCorrectionLevel: H`), dan sertifikat langsung terbit otomatis di `/sertifikat` saat lulus.
+- **Bagikan Website Utama + OG Image Dinamis (`1200×630`):** Tombol *Bagikan Web* di Admin & *Ajak Murojaah* di portal peserta dengan thumbnail pratinjau WhatsApp otomatis, pemisahan share link OG vs lampiran QR pada *Bagikan Ujian*, dan deteksi domain produksi otomatis.
+- **Color Picker & Eyedropper (Pipet) di Desainer Sertifikat:** Pemilihan warna teks sertifikat lebih mudah dengan color picker spektrum, tombol pipet ambil warna langsung dari layar, dan palet warna cepat.
+
+### Perbaikan & Peningkatan
+- **Status `Lulus Mepet`:** Nilai lulus dalam rentang ≤ 5 poin di atas KKM kini menampilkan kartu & badge oranye `Lulus Mepet`, sedangkan > 5 poin di atas KKM tampil hijau `Lulus KKM`.
+- **PWA `start_url`:** Diarahkan ke `/login` agar Admin yang membuka aplikasi PWA langsung masuk ke `/admin` (tanpa diarahkan ke Landing Page atau Portal Peserta).
+- **Cron Anti-Tidur Supabase Free:** Penjadwalan otomatis `vercel.json` setiap 3 hari ke `/api/health` agar database Supabase Free tidak *pause*.
+- **Perbaikan UI:** Penghapusan kotak gelap di area hijau hasil ujian lulus, perbaikan nama file PDF sertifikat (`Nama_Ujian.pdf`), perbaikan modal share di mobile (`createPortal` + kunci scroll), dan penyederhanaan header Peringkat Peserta.
+
 ## [v1.0.1] - 2026-12-05
 ### Fitur Baru & Peningkatan
 - **Panduan Aktivasi Login Google:** Pop-up panduan langkah demi langkah di panel Admin jika Google Auth belum diaktifkan di Supabase, sekaligus menonaktifkan tombol Login Google secara rapi di halaman masuk.

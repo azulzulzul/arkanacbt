@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Undo2,
   Redo2,
+  Pipette,
 } from "lucide-react";
 import type {
   ElemenTemplateSertifikat,
@@ -84,6 +85,13 @@ export default function DesainerSertifikat({
   const [sedangSimpan, setSedangSimpan] = useState(false);
   const [pesanSukses, setPesanSukses] = useState<string | null>(null);
   const [pesanError, setPesanError] = useState<string | null>(null);
+  const [dukungEyedropper, setDukungEyedropper] = useState(false);
+
+  useEffect(() => {
+    setDukungEyedropper(
+      typeof window !== "undefined" && "EyeDropper" in window
+    );
+  }, []);
 
   // Dragging & Undo/Redo state
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -705,29 +713,102 @@ export default function DesainerSertifikat({
                     <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
                       Warna Teks
                     </label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="color"
-                        value={elemenTerpilih.warna}
-                        onChange={(e) =>
-                          perbaruiElemen(elemenTerpilih.id, {
-                            warna: e.target.value,
-                          })
-                        }
-                        className="h-10 w-10 rounded-xl cursor-pointer border border-slate-200 dark:border-slate-800 bg-transparent"
-                      />
-                      <input
-                        type="text"
-                        value={elemenTerpilih.warna}
-                        onChange={(e) =>
-                          perbaruiElemen(elemenTerpilih.id, {
-                            warna: e.target.value,
-                          })
-                        }
-                        className="flex-1 min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2 py-1 text-xs font-mono uppercase"
-                      />
+                    <div className="flex items-center gap-1.5">
+                      {/* Tombol Color Picker (drag spektrum warna) */}
+                      <label
+                        title="Pilih warna teks"
+                        className="relative flex-1 min-w-0 h-[42px] flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 cursor-pointer hover:border-blue-400 transition-colors"
+                      >
+                        <span
+                          className="h-6 w-6 shrink-0 rounded-lg border border-slate-300/80 dark:border-slate-600 shadow-xs"
+                          style={{ backgroundColor: elemenTerpilih.warna }}
+                        />
+                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">
+                          Pilih Warna
+                        </span>
+                        <input
+                          type="color"
+                          value={
+                            /^#[0-9a-fA-F]{6}$/.test(elemenTerpilih.warna)
+                              ? elemenTerpilih.warna
+                              : "#0f172a"
+                          }
+                          onChange={(e) =>
+                            perbaruiElemen(elemenTerpilih.id, {
+                              warna: e.target.value,
+                            })
+                          }
+                          className="sr-only"
+                        />
+                      </label>
+
+                      {/* Tombol Pipet / Eyedropper (ambil warna langsung dari layar/sertifikat) */}
+                      {dukungEyedropper && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const EyeDropperCtor = (
+                                window as unknown as {
+                                  EyeDropper?: new () => {
+                                    open: () => Promise<{ sRGBHex: string }>;
+                                  };
+                                }
+                              ).EyeDropper;
+                              if (!EyeDropperCtor) return;
+                              const picker = new EyeDropperCtor();
+                              const hasil = await picker.open();
+                              if (hasil?.sRGBHex) {
+                                perbaruiElemen(elemenTerpilih.id, {
+                                  warna: hasil.sRGBHex,
+                                });
+                              }
+                            } catch {
+                              // Dibatalkan oleh pengguna
+                            }
+                          }}
+                          title="Pipet: ambil warna langsung dari layar/sertifikat"
+                          aria-label="Ambil warna dari layar"
+                          className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                        >
+                          <Pipette className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
+                </div>
+
+                {/* Preset Warna Cepat Sertifikat */}
+                <div className="flex items-center justify-between gap-1.5 px-0.5">
+                  {[
+                    { hex: "#1E3A8A", nama: "Biru Navy" },
+                    { hex: "#0F172A", nama: "Hitam Pekat" },
+                    { hex: "#B45309", nama: "Emas" },
+                    { hex: "#15803D", nama: "Hijau" },
+                    { hex: "#9F1239", nama: "Marun" },
+                    { hex: "#475569", nama: "Abu Tua" },
+                    { hex: "#FFFFFF", nama: "Putih" },
+                  ].map((w) => {
+                    const aktifWarna =
+                      elemenTerpilih.warna.toLowerCase() ===
+                      w.hex.toLowerCase();
+                    return (
+                      <button
+                        key={w.hex}
+                        type="button"
+                        title={w.nama}
+                        onClick={() =>
+                          perbaruiElemen(elemenTerpilih.id, { warna: w.hex })
+                        }
+                        className={`h-6 w-6 rounded-full border transition-transform hover:scale-110 cursor-pointer ${
+                          aktifWarna
+                            ? "ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900 border-slate-400"
+                            : "border-slate-300 dark:border-slate-600"
+                        }`}
+                        style={{ backgroundColor: w.hex }}
+                      />
+                    );
+                  })}
                 </div>
 
                 {/* Gaya & Ketebalan Font */}
