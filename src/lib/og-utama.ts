@@ -39,6 +39,7 @@ export async function buatMetadataWebUtama(): Promise<Metadata> {
           url: ogImageUrl,
           width: 1200,
           height: 630,
+          type: "image/png",
           alt: `${namaSitus} — Murojaah & Ujian Online`,
         },
       ],

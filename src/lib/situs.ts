@@ -29,21 +29,14 @@ function apakahUrlDeployPreviewVercel(origin: string): boolean {
 
 /**
  * Mengambil origin situs produksi secara dinamis tanpa hardcode domain pribadi.
- * Menghindari URL deployment panjang Vercel (*-projects-*.vercel.app) bila domain
- * produksi (NEXT_PUBLIC_SITE_URL / x-forwarded-host / VERCEL_PROJECT_PRODUCTION_URL) tersedia.
+ * Selalu menghindari URL deployment hash Vercel (*-projects-*.vercel.app)
+ * bahkan jika NEXT_PUBLIC_SITE_URL telanjur terisi URL deployment lama.
  */
 export function ambilOriginSitus(
   requestUrl?: string | null,
   headersObj?: Headers | null
 ): string {
-  const dariEnvSite = normalisasiOrigin(process.env.NEXT_PUBLIC_SITE_URL);
-  if (dariEnvSite) return dariEnvSite;
-
-  const dariVercelProd = normalisasiOrigin(
-    process.env.VERCEL_PROJECT_PRODUCTION_URL
-  );
-
-  // Cek header host asli dari reverse proxy (Vercel / custom domain)
+  // 1. Prioritaskan host aktual yang sedang diakses user (x-forwarded-host / host) jika bukan preview hash
   const forwardedHost =
     headersObj?.get("x-forwarded-host") || headersObj?.get("host") || null;
   const forwardedProto = headersObj?.get("x-forwarded-proto") || "https";
@@ -55,14 +48,29 @@ export function ambilOriginSitus(
     return dariHeader;
   }
 
-  if (dariVercelProd) return dariVercelProd;
+  // 2. NEXT_PUBLIC_SITE_URL jika bukan preview hash Vercel
+  const dariEnvSite = normalisasiOrigin(process.env.NEXT_PUBLIC_SITE_URL);
+  if (dariEnvSite && !apakahUrlDeployPreviewVercel(dariEnvSite)) {
+    return dariEnvSite;
+  }
 
+  // 3. Domain produksi resmi dari Vercel
+  const dariVercelProd = normalisasiOrigin(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+  );
+  if (dariVercelProd && !apakahUrlDeployPreviewVercel(dariVercelProd)) {
+    return dariVercelProd;
+  }
+
+  // 4. Origin dari requestUrl jika bukan preview hash
   const dariRequest = normalisasiOrigin(requestUrl);
   if (dariRequest && !apakahUrlDeployPreviewVercel(dariRequest)) {
     return dariRequest;
   }
 
   if (dariHeader) return dariHeader;
+  if (dariEnvSite) return dariEnvSite;
+  if (dariVercelProd) return dariVercelProd;
   if (dariRequest) return dariRequest;
 
   const dariVercelUrl = normalisasiOrigin(process.env.VERCEL_URL);

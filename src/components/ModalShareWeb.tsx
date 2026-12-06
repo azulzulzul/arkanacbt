@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Copy,
@@ -36,6 +37,26 @@ export default function ModalShareWeb({
   const [tersalin, setTersalin] = useState(false);
   const [teksTersalin, setTeksTersalin] = useState(false);
   const [statusShare, setStatusShare] = useState<string | null>(null);
+  const [siapPortal, setSiapPortal] = useState(false);
+
+  useEffect(() => {
+    setSiapPortal(true);
+  }, []);
+
+  // Kunci scroll halaman belakang & dukung tombol Escape saat modal terbuka
+  useEffect(() => {
+    if (!terbuka) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const tanganiKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onTutup();
+    };
+    window.addEventListener("keydown", tanganiKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", tanganiKey);
+    };
+  }, [terbuka, onTutup]);
 
   useEffect(() => {
     if (!terbuka) return;
@@ -95,7 +116,7 @@ export default function ModalShareWeb({
     };
   }, [terbuka, namaSitus]);
 
-  if (!terbuka) return null;
+  if (!terbuka || !siapPortal) return null;
 
   const teksLengkap = `${teksAjakan.trim()} ${urlUtama}`.trim();
 
@@ -240,16 +261,20 @@ export default function ModalShareWeb({
     }
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bagikan Website Utama"
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-sm p-0 sm:p-4"
       onClick={onTutup}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
+        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden"
       >
-        <div className="flex items-start justify-between gap-3">
+        {/* Header Sticky agar tombol tutup (X) selalu terlihat & mudah diklik */}
+        <div className="shrink-0 flex items-start justify-between gap-3 px-5 pt-5 pb-3.5 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-800/60">
               <Globe className="h-5 w-5" />
@@ -267,11 +292,14 @@ export default function ModalShareWeb({
             type="button"
             onClick={onTutup}
             aria-label="Tutup modal bagikan website"
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        {/* Konten Scrollable */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-4">
 
         {/* Toggle OG Thumbnail vs QR Code */}
         <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 p-3 space-y-3">
@@ -494,7 +522,9 @@ export default function ModalShareWeb({
             {teksTersalin ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
