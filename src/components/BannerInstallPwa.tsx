@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import {
+  Bell,
   Check,
   Copy,
   Download,
   ExternalLink,
   Share,
   Smartphone,
+  Sparkles,
   X,
+  Zap,
 } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -79,6 +82,7 @@ export default function BannerInstallPwa({
   varian = "inline",
 }: BannerInstallPwaProps) {
   const [mode, setMode] = useState<ModeBannerPwa>(null);
+  const [modalTerbuka, setModalTerbuka] = useState(false);
   const [promptEvent, setPromptEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [adalahAndroid, setAdalahAndroid] = useState(false);
@@ -109,13 +113,20 @@ export default function BannerInstallPwa({
     setAdalahAndroid(env.adalahAndroid);
     setNamaInApp(env.namaInApp);
 
+    const aktifkanMode = (modeBaru: ModeBannerPwa) => {
+      setMode(modeBaru);
+      if (varian === "melayang") {
+        setModalTerbuka(true);
+      }
+    };
+
     if (env.namaInApp) {
-      setMode("inapp");
+      aktifkanMode("inapp");
       return;
     }
 
     if (env.adalahIos) {
-      setMode("ios");
+      aktifkanMode("ios");
       return;
     }
 
@@ -124,28 +135,31 @@ export default function BannerInstallPwa({
       const ev = e as BeforeInstallPromptEvent;
       window.__arkanaDeferredPrompt = ev;
       setPromptEvent(ev);
-      setMode("chromium");
+      aktifkanMode("chromium");
     };
 
     const tanganiInstalled = () => {
       window.__arkanaDeferredPrompt = null;
       setMode(null);
+      setModalTerbuka(false);
       setPromptEvent(null);
     };
 
     window.addEventListener("beforeinstallprompt", tanganiBeforeInstall);
     window.addEventListener("appinstalled", tanganiInstalled);
 
-    // Tangkap prompt yang sudah ditembakkan Chrome sebelum React hydrate
     let timerFallback: number | undefined;
     if (window.__arkanaDeferredPrompt) {
       setPromptEvent(window.__arkanaDeferredPrompt);
-      setMode("chromium");
+      aktifkanMode("chromium");
     } else if (env.adalahAndroid) {
-      // Fallback di Android Chrome jika event ditunda (mis. dibuka dari WA Custom Tab / baru visit)
       timerFallback = window.setTimeout(() => {
         if (!window.__arkanaDeferredPrompt) {
-          setMode((prev) => prev ?? "android_manual");
+          setMode((prev) => {
+            if (prev) return prev;
+            if (varian === "melayang") setModalTerbuka(true);
+            return "android_manual";
+          });
         }
       }, 1200);
     }
@@ -155,12 +169,13 @@ export default function BannerInstallPwa({
       window.removeEventListener("beforeinstallprompt", tanganiBeforeInstall);
       window.removeEventListener("appinstalled", tanganiInstalled);
     };
-  }, []);
+  }, [varian]);
 
   if (!mode) return null;
 
-  const tanganiTutup = () => {
+  const tanganiTutupPermanen = () => {
     setMode(null);
+    setModalTerbuka(false);
     try {
       localStorage.setItem(KUNCI_TUTUP_PWA, String(Date.now()));
     } catch {
@@ -174,15 +189,15 @@ export default function BannerInstallPwa({
     try {
       await promptEvent.prompt();
       const pilihan = await promptEvent.userChoice;
+      window.__arkanaDeferredPrompt = null;
       if (pilihan.outcome === "accepted") {
-        window.__arkanaDeferredPrompt = null;
         setMode(null);
+        setModalTerbuka(false);
       } else {
-        window.__arkanaDeferredPrompt = null;
-        tanganiTutup();
+        tanganiTutupPermanen();
       }
     } catch {
-      // Biarkan tetap aman
+      // Abaikan
     } finally {
       setPromptEvent(null);
       setSedangInstall(false);
@@ -203,149 +218,269 @@ export default function BannerInstallPwa({
       setTersalin(true);
       window.setTimeout(() => setTersalin(false), 2500);
     } catch {
-      // Fallback sederhana jika clipboard API tidak tersedia
       setTersalin(false);
     }
   };
 
-  const isiKartu = (
+  const renderModalBottomSheet = () => (
     <div
-      role="region"
-      aria-label="Install Aplikasi"
-      className={`relative w-full rounded-2xl border border-blue-200/90 dark:border-blue-500/40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-3.5 shadow-lg shadow-blue-900/10 dark:shadow-black/40 ${
-        varian === "melayang" ? "max-w-sm" : ""
-      }`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Install Aplikasi ${namaSitus}`}
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-600/30">
-          {mode === "ios" ? (
-            <Smartphone className="h-5 w-5" />
-          ) : (
-            <Download className="h-5 w-5" />
-          )}
+      {/* Backdrop Blur */}
+      <div
+        aria-hidden="true"
+        onClick={
+          varian === "melayang"
+            ? tanganiTutupPermanen
+            : () => setModalTerbuka(false)
+        }
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] transition-opacity"
+      />
+
+      {/* Kartu Bottom-Sheet (Mobile) / Modal (Desktop) */}
+      <div className="relative z-10 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border-t sm:border border-slate-200/80 dark:border-slate-700/80 shadow-2xl overflow-hidden">
+        {/* Handle Pill khusus Mobile */}
+        <div className="flex justify-center pt-3 pb-1 sm:hidden">
+          <div className="h-1.5 w-11 rounded-full bg-slate-200 dark:bg-slate-700" />
         </div>
 
-        <div className="min-w-0 flex-1 pr-6">
-          <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
-            {mode === "inapp"
-              ? `Buka di Chrome untuk Install Aplikasi`
-              : `Install Aplikasi ${namaSitus}`}
-          </p>
+        {/* Tombol Tutup */}
+        <button
+          type="button"
+          onClick={
+            varian === "melayang"
+              ? tanganiTutupPermanen
+              : () => setModalTerbuka(false)
+          }
+          aria-label="Tutup jendela install aplikasi"
+          className="absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+        >
+          <X className="h-4 w-4" />
+        </button>
 
+        <div className="p-5 sm:p-6 space-y-5">
+          {/* Header Aplikasi */}
+          <div className="flex items-center gap-3.5 pr-8">
+            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-md bg-blue-700">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/pwa-icon/192"
+                alt={`Ikon ${namaSitus}`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-800/60 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300">
+                <Sparkles className="h-3 w-3" />
+                Aplikasi Resmi • Ringan
+              </span>
+              <h2 className="mt-1 text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-tight truncate">
+                Install Aplikasi {namaSitus}
+              </h2>
+            </div>
+          </div>
+
+          {/* 3 Keunggulan Singkat */}
+          <div className="grid gap-2.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 p-3.5 text-xs text-slate-700 dark:text-slate-200">
+            <div className="flex items-center gap-2.5">
+              <Zap className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+              <span>Buka ujian 1-klik langsung dari layar utama HP.</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Bell className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>Terima notifikasi ujian baru &amp; pembahasan otomatis.</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Smartphone className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+              <span>Tampilan layar penuh lebih fokus, tanpa ribet ketik link.</span>
+            </div>
+          </div>
+
+          {/* Konten Instruksi / Aksi Sesuai Browser */}
           {mode === "chromium" && (
-            <p className="mt-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
-              Akses ujian lebih cepat dari layar utama HP &amp; terima notifikasi langsung.
-            </p>
-          )}
-
-          {mode === "android_manual" && (
-            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Ketuk menu{" "}
-              <span className="inline-flex items-center rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-extrabold text-slate-800 dark:text-slate-100">
-                ⋮
-              </span>{" "}
-              di pojok kanan atas Chrome, lalu pilih{" "}
-              <strong className="text-slate-800 dark:text-white">
-                Install aplikasi
-              </strong>{" "}
-              atau{" "}
-              <strong className="text-slate-800 dark:text-white">
-                Tambahkan ke layar utama
-              </strong>
-              .
-            </p>
-          )}
-
-          {mode === "inapp" && (
-            <p className="mt-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
-              Browser bawaan {namaInApp} tidak mendukung install aplikasi. Buka di Chrome agar bisa di-install.
-            </p>
-          )}
-
-          {mode === "ios" && (
-            <p className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Ketuk ikon{" "}
-              <span className="inline-flex items-center gap-0.5 rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-bold text-slate-800 dark:text-slate-100">
-                <Share className="h-3 w-3" /> Bagikan
-              </span>{" "}
-              di Safari, lalu pilih{" "}
-              <strong className="text-slate-800 dark:text-white">
-                Tambah ke Layar Utama
-              </strong>
-              .
-            </p>
-          )}
-
-          {/* Tombol Aksi */}
-          {mode === "chromium" && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <div className="space-y-2.5">
               <button
                 type="button"
                 onClick={tanganiInstallChromium}
                 disabled={sedangInstall}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+                className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-all disabled:opacity-60 cursor-pointer"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-4 w-4" />
                 <span>
-                  {sedangInstall ? "Membuka..." : "Install Aplikasi"}
+                  {sedangInstall ? "Membuka Dialog..." : "Install Aplikasi"}
                 </span>
+              </button>
+              <button
+                type="button"
+                onClick={tanganiTutupPermanen}
+                className="w-full py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              >
+                Nanti Saja
+              </button>
+            </div>
+          )}
+
+          {mode === "android_manual" && (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-blue-200/80 dark:border-blue-800/60 bg-blue-50/60 dark:bg-blue-950/40 p-3.5 text-xs text-slate-700 dark:text-slate-200 space-y-1.5">
+                <p className="font-bold text-slate-900 dark:text-white">
+                  Cara Install di Chrome Android:
+                </p>
+                <p>
+                  1. Ketuk ikon menu{" "}
+                  <span className="inline-flex items-center rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-black">
+                    ⋮
+                  </span>{" "}
+                  di pojok kanan atas Chrome.
+                </p>
+                <p>
+                  2. Pilih <strong>Install aplikasi</strong> atau{" "}
+                  <strong>Tambahkan ke layar utama</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={tanganiTutupPermanen}
+                className="w-full min-h-[44px] rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                Mengerti
               </button>
             </div>
           )}
 
           {mode === "inapp" && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              {adalahAndroid && (
+            <div className="space-y-3">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Browser bawaan <strong>{namaInApp}</strong> tidak mendukung install aplikasi. Buka halaman ini di Chrome terlebih dahulu:
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                {adalahAndroid && (
+                  <button
+                    type="button"
+                    onClick={tanganiBukaDiChrome}
+                    className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all cursor-pointer"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    <span>Buka di Chrome</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={tanganiBukaDiChrome}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all cursor-pointer"
+                  onClick={tanganiSalinLink}
+                  className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  <span>Buka di Chrome</span>
+                  {tersalin ? (
+                    <>
+                      <Check className="h-4 w-4 text-emerald-600" />
+                      <span>Link Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      <span>Salin Link</span>
+                    </>
+                  )}
                 </button>
-              )}
+              </div>
+            </div>
+          )}
 
+          {mode === "ios" && (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-blue-200/80 dark:border-blue-800/60 bg-blue-50/60 dark:bg-blue-950/40 p-3.5 text-xs text-slate-700 dark:text-slate-200 space-y-1.5">
+                <p className="font-bold text-slate-900 dark:text-white">
+                  Cara Install di iPhone / iPad (Safari):
+                </p>
+                <p>
+                  1. Ketuk ikon{" "}
+                  <span className="inline-flex items-center gap-1 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-bold">
+                    <Share className="h-3 w-3" /> Bagikan
+                  </span>{" "}
+                  di bagian bawah layar Safari.
+                </p>
+                <p>
+                  2. Gulir lalu pilih <strong>Tambah ke Layar Utama</strong>, lalu ketuk <strong>Tambah</strong>.
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={tanganiSalinLink}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                onClick={tanganiTutupPermanen}
+                className="w-full min-h-[44px] rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
               >
-                {tersalin ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    <span>Tersalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Salin Link</span>
-                  </>
-                )}
+                Mengerti
               </button>
             </div>
           )}
         </div>
-
-        <button
-          type="button"
-          onClick={tanganiTutup}
-          aria-label="Tutup banner install aplikasi"
-          className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-        >
-          <X className="h-4 w-4" />
-        </button>
       </div>
     </div>
   );
 
+  // Varian melayang (/login): langsung tampil sebagai Modal / Bottom-Sheet
   if (varian === "melayang") {
-    return (
-      <div className="fixed bottom-3 inset-x-3 md:bottom-5 md:right-5 md:left-auto z-50 pointer-events-none flex justify-center md:justify-end">
-        <div className="pointer-events-auto w-full max-w-sm">{isiKartu}</div>
-      </div>
-    );
+    return modalTerbuka ? renderModalBottomSheet() : null;
   }
 
-  return <div className="mb-4">{isiKartu}</div>;
+  // Varian inline (/ujian): kartu ringkas yang tidak bentrok dengan banner lain, klik tombol buka Modal / langsung Install
+  return (
+    <>
+      <div className="mb-4">
+        <div
+          role="region"
+          aria-label="Install Aplikasi"
+          className="relative w-full rounded-2xl border border-blue-200/90 dark:border-blue-500/40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl p-3.5 shadow-sm flex items-center gap-3"
+        >
+          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700 bg-blue-700 shadow-xs">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/pwa-icon/192"
+              alt={`Ikon ${namaSitus}`}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight truncate">
+              Install Aplikasi {namaSitus}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug truncate">
+              Buka lebih cepat dari layar utama HP &amp; terima notifikasi.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (mode === "chromium") {
+                  tanganiInstallChromium();
+                } else {
+                  setModalTerbuka(true);
+                }
+              }}
+              disabled={sedangInstall}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>{sedangInstall ? "..." : "Install Aplikasi"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={tanganiTutupPermanen}
+              aria-label="Tutup ajakan install aplikasi"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {modalTerbuka && renderModalBottomSheet()}
+    </>
+  );
 }

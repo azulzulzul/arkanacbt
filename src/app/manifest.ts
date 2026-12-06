@@ -41,5 +41,21 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
         purpose: "maskable",
       },
     ],
+    screenshots: [
+      {
+        src: "/pwa-screenshot/mobile",
+        sizes: "540x960",
+        type: "image/png",
+        form_factor: "narrow",
+        label: `Tampilan Mobile ${nama}`,
+      },
+      {
+        src: "/pwa-screenshot/desktop",
+        sizes: "1280x720",
+        type: "image/png",
+        form_factor: "wide",
+        label: `Tampilan Desktop ${nama}`,
+      },
+    ],
   };
 }
