@@ -352,10 +352,6 @@ export default function ModalShareWeb({
                 />
               ) : null}
 
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
-                Otomatis mengarah ke Landing Page (jika aktif) atau halaman Masuk Member.
-              </p>
-
               {blobOg && (
                 <button
                   type="button"

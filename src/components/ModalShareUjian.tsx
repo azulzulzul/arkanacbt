@@ -413,10 +413,6 @@ export default function ModalShareUjian({
                 </div>
               )}
 
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
-                Gambar ini otomatis tampil sebagai thumbnail saat tautan dibagikan ke WhatsApp/medsos.
-              </p>
-
               <div className="flex items-center gap-2">
                 <button
                   type="button"
