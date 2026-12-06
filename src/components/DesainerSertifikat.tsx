@@ -541,8 +541,16 @@ export default function DesainerSertifikat({
                     }}
                   >
                     {el.jenis === "qr_code" ? (
-                      <div className="w-full aspect-square flex items-center justify-center p-[8%] bg-white/95 rounded-xl border border-slate-200 shadow-sm">
+                      <div className="relative w-full aspect-square flex items-center justify-center p-[8%] bg-white/95 rounded-xl border border-slate-200 shadow-sm">
                         <QrCode className="w-full h-full text-slate-900" />
+                        <span className="pointer-events-none absolute flex h-[24%] w-[24%] items-center justify-center rounded-md bg-white p-[3%] shadow-xs ring-1 ring-slate-200">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src="/pwa-icon/192"
+                            alt="Ikon Situs"
+                            className="h-full w-full rounded-sm object-cover"
+                          />
+                        </span>
                       </div>
                     ) : (
                       <div
