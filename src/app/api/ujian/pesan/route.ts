@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { lengkapiNamaPembalas } from "@/lib/pesan";
 import type { KategoriPesanPeserta } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
       const { data, error } = await adminDb
         .from("pesan_peserta")
         .select(
-          "id, kategori, isi, anonim, status_baca, balasan, dibalas_pada, created_at"
+          "id, kategori, isi, anonim, status_baca, balasan, dibalas_oleh, dibalas_pada, created_at"
         )
         .eq("peserta_id", sesi.user.id)
         .eq("sumber", "tanya_ustadz")
@@ -70,10 +71,12 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
+      const pesanDenganNama = await lengkapiNamaPembalas(adminDb, data || []);
+
       return NextResponse.json({
         sukses: true,
         tanya_ustadz_aktif: true,
-        pesan: data || [],
+        pesan: pesanDenganNama,
       });
     }
 
@@ -108,7 +111,7 @@ export async function GET(request: NextRequest) {
     const { data: daftarPesan, error: errPesan } = await adminDb
       .from("pesan_peserta")
       .select(
-        "id, kategori, isi, anonim, status_baca, balasan, dibalas_pada, created_at"
+        "id, kategori, isi, anonim, status_baca, balasan, dibalas_oleh, dibalas_pada, created_at"
       )
       .eq("percobaan_id", percobaanId)
       .eq("peserta_id", sesi.user.id)
@@ -118,10 +121,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: errPesan.message }, { status: 500 });
     }
 
+    const pesanDenganNama = await lengkapiNamaPembalas(
+      adminDb,
+      daftarPesan || []
+    );
+
     return NextResponse.json({
       sukses: true,
       pesan_dilewati: Boolean(percobaan.pesan_dilewati),
-      pesan: daftarPesan || [],
+      pesan: pesanDenganNama,
     });
   } catch (err: unknown) {
     const pesan =

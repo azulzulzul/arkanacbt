@@ -22,6 +22,7 @@ export interface ItemPesanPesertaRingkas {
   anonim: boolean;
   status_baca: StatusBacaPesan;
   balasan: string | null;
+  dibalas_oleh_nama?: string | null;
   dibalas_pada: string | null;
   created_at: string;
 }
@@ -464,7 +465,9 @@ export default function GerbangHasilPesan({
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                           <CheckCheck className="h-3.5 w-3.5" />
-                          Balasan Pengajar / Admin
+                          {p.dibalas_oleh_nama
+                            ? `Dijawab oleh ${p.dibalas_oleh_nama}`
+                            : "Balasan Pengajar / Admin"}
                         </span>
                         {p.dibalas_pada && (
                           <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80">

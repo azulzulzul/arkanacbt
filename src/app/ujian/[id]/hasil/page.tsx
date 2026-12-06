@@ -22,6 +22,7 @@ import Velaris from "@/components/ui/velaris";
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { lengkapiNamaPembalas } from "@/lib/pesan";
 import { dapatkanInfoGrade } from "@/lib/grade";
 import { parseDaftarJawaban } from "@/lib/jawaban";
 import type {
@@ -196,13 +197,16 @@ export default async function HasilUjianPage({
     const { data: pesanRows } = await adminDb
       .from("pesan_peserta")
       .select(
-        "id, kategori, isi, anonim, status_baca, balasan, dibalas_pada, created_at"
+        "id, kategori, isi, anonim, status_baca, balasan, dibalas_oleh, dibalas_pada, created_at"
       )
       .eq("percobaan_id", percobaan.id)
       .eq("peserta_id", profil.id)
       .order("created_at", { ascending: true });
     if (Array.isArray(pesanRows)) {
-      daftarPesanAwal = pesanRows as ItemPesanPesertaRingkas[];
+      daftarPesanAwal = (await lengkapiNamaPembalas(
+        adminDb,
+        pesanRows
+      )) as ItemPesanPesertaRingkas[];
     }
   } catch {
     daftarPesanAwal = [];

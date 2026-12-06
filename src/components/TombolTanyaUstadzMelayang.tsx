@@ -20,6 +20,7 @@ interface ItemTanyaUstadz {
   anonim: boolean;
   status_baca: string;
   balasan: string | null;
+  dibalas_oleh_nama?: string | null;
   dibalas_pada: string | null;
   created_at: string;
 }
@@ -354,7 +355,9 @@ export default function TombolTanyaUstadzMelayang() {
                             <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/80 dark:bg-emerald-950/40 p-3 space-y-1">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                                  Jawaban Ustadz / Admin
+                                  {item.dibalas_oleh_nama
+                                    ? `Dijawab oleh ${item.dibalas_oleh_nama}`
+                                    : "Jawaban Ustadz / Admin"}
                                 </span>
                                 {item.dibalas_pada && (
                                   <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80">
