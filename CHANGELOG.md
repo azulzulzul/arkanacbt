@@ -2,6 +2,14 @@
 
 Semua pembaruan penting pada **ArkanaCBT** dicatat pada berkas ini.
 
+## [v1.0.4] - 2026-12-08
+### Fitur Baru
+- **Menu Khusus Push Notifikasi (`/admin/notifikasi`):** Dipindahkan dari Pengaturan Situs ke sidebar & menu pop-up HP, lengkap dengan statistik perangkat, template 1-klik, target pintar (*Semua*, *Peserta*, *Belum Mengerjakan*, *Belum Lulus*, *Tes ke HP Saya*), Smart Link Picker, dan Pratinjau Live di layar HP.
+- **Dukungan Gambar Banner Push + Kompresi Otomatis:** Unggah gambar (JPG/PNG/WebP maks 5 MB) yang otomatis diubah & dikompres menjadi 1 format seragam (`image/jpeg` ≤ 300 KB) dengan panduan rasio 2:1 (`1200×600`) serta opsi 1-klik *Pakai Poster Ujian*.
+- **Pengingat Otomatis Harian & Notifikasi Pembahasan:** Cron harian `08:00 WIB` (`/api/cron/notifikasi`) untuk mengingatkan peserta yang belum mengerjakan ujian aktif (custom jam kirim, interval, batas hari, & template), serta notifikasi otomatis yang mengarah ke `/ujian/[id]/hasil` saat pembahasan ujian terbuka.
+- **Countdown Pembahasan di Halaman Nilai:** Hitung mundur live (Hari / Jam / Menit / Detik) menuju waktu terbukanya pembahasan pada ujian mode *Setelah Ujian Ditutup*, dengan auto-refresh saat waktu habis.
+- **Modal & Bottom-Sheet Install Aplikasi (PWA):** Ajakan *Install Aplikasi* otomatis di `/`, `/login`, `/ujian`, dan `/admin`, lengkap dengan **Rich Install UI** (`pwa-screenshot`), deteksi *In-App Browser* (*Buka di Chrome* / *Salin Link*), serta panduan iOS Safari.
+
 ## [v1.0.3] - 2026-12-06
 ### Fitur Baru
 - **Masukan & Pertanyaan Peserta (`/admin/pesan`) + Tanya Ustadz:** Form pasca-ujian opsional per ujian (Pertanyaan / Kritik & Saran), tombol melayang **Tanya Ustadz** khusus peserta non-admin (2-tap di mobile, bisa ON/OFF di `/admin/pesan`), mode **Anonim** yang tetap bisa dibalas, balasan in-app mencantumkan nama admin/ustadz pembalas, hapus pertanyaan di sisi peserta, serta pembatasan identitas detail untuk peran `editor_soal`.
