@@ -23,6 +23,8 @@ export interface InfoVersiRilis {
   versiSaatIni: string;
   versiTerbaru?: string;
   tautanRilis?: string;
+  tautanRepoPengguna?: string | null;
+  tautanCodespace?: string;
   changelog?: EntriChangelog[];
 }
 
@@ -244,7 +246,24 @@ export default function BannerUpdateVersi({
                     1. Jika dulu memasang lewat Jalur Fork GitHub (Paling Mudah)
                   </p>
                   <ol className="list-decimal pl-4 space-y-1 text-xs text-slate-600 dark:text-slate-300">
-                    <li>Buka halaman repositori GitHub milik Anda.</li>
+                    <li>
+                      {info.tautanRepoPengguna ? (
+                        <>
+                          Buka{" "}
+                          <a
+                            href={info.tautanRepoPengguna}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-[#2563eb] dark:text-blue-400 underline underline-offset-2 hover:opacity-80"
+                          >
+                            halaman repositori GitHub milik Anda ↗
+                          </a>
+                          .
+                        </>
+                      ) : (
+                        "Buka halaman repositori GitHub milik Anda."
+                      )}
+                    </li>
                     <li>
                       Klik tombol <strong>Sync fork</strong> lalu pilih{" "}
                       <strong>Update branch</strong>.
@@ -267,12 +286,73 @@ export default function BannerUpdateVersi({
                     memperbarui langsung dari browser lewat{" "}
                     <strong>GitHub Codespaces</strong> (gratis):
                   </p>
+
+                  {/* Pintasan 1-Klik Langsung ke GitHub Codespaces */}
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <a
+                      href={
+                        info.tautanCodespace ||
+                        "https://github.com/codespaces/new"
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all"
+                    >
+                      <span>Buka GitHub Codespaces (1-Klik)</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                    {info.tautanRepoPengguna && (
+                      <a
+                        href={info.tautanRepoPengguna}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+                      >
+                        <span>Buka Repo GitHub</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+
                   <ol className="list-decimal pl-4 space-y-1 text-xs text-slate-600 dark:text-slate-300">
-                    <li>Buka repositori GitHub milik Anda di browser.</li>
                     <li>
-                      Klik tombol hijau <strong>&lt;&gt; Code</strong> → tab{" "}
-                      <strong>Codespaces</strong> →{" "}
-                      <strong>Create codespace on main</strong>.
+                      {info.tautanRepoPengguna ? (
+                        <>
+                          Klik tombol <strong>Buka GitHub Codespaces</strong> di
+                          atas, atau buka{" "}
+                          <a
+                            href={info.tautanRepoPengguna}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#2563eb] dark:text-blue-400 underline underline-offset-2 hover:opacity-80"
+                          >
+                            repositori GitHub milik Anda ↗
+                          </a>{" "}
+                          secara manual.
+                        </>
+                      ) : (
+                        <>
+                          Klik tombol <strong>Buka GitHub Codespaces</strong> di
+                          atas (lalu pilih repo Anda), atau buka repositori
+                          GitHub milik Anda di browser.
+                        </>
+                      )}
+                    </li>
+                    <li>
+                      Jika membuka manual dari repo: klik tombol hijau{" "}
+                      <strong>&lt;&gt; Code</strong> → tab{" "}
+                      <a
+                        href={
+                          info.tautanCodespace ||
+                          "https://github.com/codespaces/new"
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#2563eb] dark:text-blue-400 underline underline-offset-2 hover:opacity-80"
+                      >
+                        Codespaces ↗
+                      </a>{" "}
+                      → <strong>Create codespace on main</strong>.
                     </li>
                     <li>
                       Setelah terminal muncul di browser, salin &amp; jalankan

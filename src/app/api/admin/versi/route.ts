@@ -151,12 +151,27 @@ export async function GET() {
       versiTerbaru && apakahLebihBaru(versiTerbaru, versiSaatIni)
     );
 
+    // Deteksi otomatis repositori GitHub milik pengguna dari env bawaan Vercel
+    const repoOwner = (process.env.VERCEL_GIT_REPO_OWNER || "").trim();
+    const repoSlug = (process.env.VERCEL_GIT_REPO_SLUG || "").trim();
+    const repoBranch = (process.env.VERCEL_GIT_COMMIT_REF || "main").trim();
+    const repoTerdeteksi = Boolean(repoOwner && repoSlug);
+
+    const tautanRepoPengguna = repoTerdeteksi
+      ? `https://github.com/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoSlug)}`
+      : null;
+    const tautanCodespace = repoTerdeteksi
+      ? `https://github.com/codespaces/new?hide_repo_select=true&ref=${encodeURIComponent(repoBranch)}&repo=${encodeURIComponent(`${repoOwner}/${repoSlug}`)}`
+      : "https://github.com/codespaces/new";
+
     return NextResponse.json({
       aktif: true,
       adaUpdate,
       versiSaatIni,
       versiTerbaru: versiTerbaru || versiSaatIni,
       tautanRilis,
+      tautanRepoPengguna,
+      tautanCodespace,
       changelog,
     });
   } catch {
