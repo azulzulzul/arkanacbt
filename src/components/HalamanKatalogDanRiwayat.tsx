@@ -163,20 +163,13 @@ export default function HalamanKatalogDanRiwayat({
         <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-300 backdrop-blur-md border border-blue-400/30">
-                <Sparkles className="h-3.5 w-3.5 text-blue-400" />
-                Portal Ulangan & Evaluasi
-              </span>
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-slate-300">
-                {namaSitus}
-              </span>
               <button
                 type="button"
                 onClick={() => setModalShareWebTerbuka(true)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3 py-1 text-[11px] font-bold text-white border border-white/20 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 px-3 py-1 text-[11px] font-bold text-emerald-300 border border-emerald-400/35 backdrop-blur-md transition-colors cursor-pointer"
               >
-                <Share2 className="h-3 w-3" />
-                <span>Ajak Murojaah</span>
+                <Share2 className="h-3 w-3 text-emerald-400" />
+                <span>Ajak Teman Murojaah</span>
               </button>
             </div>
 
