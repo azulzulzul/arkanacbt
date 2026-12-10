@@ -77,8 +77,16 @@ export default function SlideshowPengumuman({
         }
         window.setTimeout(() => setJedaAuto(false), 3000);
       }}
-      className="glass-card rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 dark:border-white/[0.1] overflow-hidden"
+      className="relative mt-2 sm:mt-3 glass-card rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 dark:border-white/[0.1]"
     >
+      {/* Ikon 3D Megaphone Mengambang di Kanan Atas Card */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/megaphone-pengumuman.webp"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -top-6 right-1 sm:-top-7 sm:right-3 z-10 h-14 w-14 sm:h-16 sm:w-16 object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.22)]"
+      />
       <div className="flex items-start gap-3 sm:gap-4">
         {/* Thumbnail Kiri 1:1 (Anti-Crop) */}
         <Link
@@ -133,7 +141,7 @@ export default function SlideshowPengumuman({
             </div>
 
             {jumlah > 1 && (
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-1 shrink-0 pr-12 sm:pr-14">
                 <button
                   type="button"
                   onClick={() => geser(-1)}
