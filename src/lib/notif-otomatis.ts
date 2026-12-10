@@ -139,8 +139,15 @@ export async function jalankanCronNotifikasiOtomatis(opsi?: {
   alasan_skip_pengingat?: string;
   total_pengingat_terkirim: number;
   total_pembahasan_terkirim: number;
+  total_kegiatan_terkirim?: number;
   detail_ujian_pengingat: Array<{ id: string; judul: string; terkirim: number }>;
   detail_ujian_pembahasan: Array<{ id: string; judul: string; terkirim: number }>;
+  detail_kegiatan_pengingat?: Array<{
+    id: string;
+    judul: string;
+    hari_h: number;
+    terkirim: number;
+  }>;
 }> {
   const sekarang = new Date();
   const { tanggal: hariIniWib, jam: jamWib } = ambilInfoWib(sekarang);
@@ -332,13 +339,89 @@ export async function jalankanCronNotifikasiOtomatis(opsi?: {
     });
   }
 
+  // 3. Pengingat Otomatis Pengumuman Kegiatan (H-n, maksimal 1x sehari per kegiatan)
+  let totalKegiatanTerkirim = 0;
+  const detailKegiatan: Array<{ id: string; judul: string; hari_h: number; terkirim: number }> = [];
+
+  try {
+    const { data: daftarKegiatan } = await adminDb
+      .from("pengumuman")
+      .select(
+        "id, judul, isi_ringkas, gambar_url, waktu_kegiatan, lokasi_kegiatan, pengingat_hari_sebelum, terakhir_pengingat_tanggal"
+      )
+      .eq("aktif", true)
+      .eq("tipe", "kegiatan")
+      .eq("pengingat_aktif", true)
+      .not("waktu_kegiatan", "is", null);
+
+    for (const k of daftarKegiatan || []) {
+      if (!k.waktu_kegiatan) continue;
+      if (!paksa && k.terakhir_pengingat_tanggal === hariIniWib) continue;
+
+      const infoKegiatanWib = ambilInfoWib(new Date(k.waktu_kegiatan));
+      const selisihHari = selisihHariTanggalWib(hariIniWib, infoKegiatanWib.tanggal);
+      const daftarHari = Array.isArray(k.pengingat_hari_sebelum)
+        ? k.pengingat_hari_sebelum
+        : [];
+
+      if (selisihHari < 0 || (!paksa && !daftarHari.includes(selisihHari))) {
+        continue;
+      }
+
+      const jamKegiatanWib = new Intl.DateTimeFormat("id-ID", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(new Date(k.waktu_kegiatan));
+
+      const judulNotif =
+        selisihHari === 0
+          ? `🔔 Hari Ini (${jamKegiatanWib} WIB): ${k.judul}`
+          : selisihHari === 1
+          ? `📅 Besok (${jamKegiatanWib} WIB): ${k.judul}`
+          : `📅 ${selisihHari} Hari Lagi: ${k.judul}`;
+
+      const infoLokasi = k.lokasi_kegiatan ? `${k.lokasi_kegiatan} • ` : "";
+      const isiNotif = `${infoLokasi}${k.isi_ringkas || "Jangan lewatkan kegiatan ini!"}`.slice(
+        0,
+        220
+      );
+
+      const hasilKegiatan = await kirimPushKeUserIds({
+        userIds: daftarIdPeserta,
+        judul: judulNotif.slice(0, 100),
+        isi: isiNotif,
+        url: `/pengumuman/${k.id}`,
+        ...(k.gambar_url ? { image: k.gambar_url } : {}),
+      });
+
+      await adminDb
+        .from("pengumuman")
+        .update({ terakhir_pengingat_tanggal: hariIniWib })
+        .eq("id", k.id);
+
+      totalKegiatanTerkirim += hasilKegiatan.terkirim;
+      detailKegiatan.push({
+        id: k.id,
+        judul: k.judul,
+        hari_h: selisihHari,
+        terkirim: hasilKegiatan.terkirim,
+      });
+    }
+  } catch {
+    // Abaikan jika tabel pengumuman belum dimigrasi
+  }
+
   return {
     waktu_wib: hariIniWib,
     jam_wib: jamWib,
     pengingat_dijalankan: true,
     total_pengingat_terkirim: totalPengingatTerkirim,
     total_pembahasan_terkirim: totalPembahasanTerkirim,
+    total_kegiatan_terkirim: totalKegiatanTerkirim,
     detail_ujian_pengingat: detailPengingat,
     detail_ujian_pembahasan: detailPembahasan,
+    detail_kegiatan_pengingat: detailKegiatan,
   };
 }

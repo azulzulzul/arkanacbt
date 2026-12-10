@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Sparkles,
   BookMarked,
+  Megaphone,
 } from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
 import type { PeranPengguna } from "@/types/database";
@@ -119,6 +120,13 @@ export default function AppShellPeserta({
       sublabel: "Bank soal, pengerjaan & riwayat",
       ikon: BookOpen,
       aktif: pathname === "/ujian" || pathname.startsWith("/ujian/"),
+    },
+    {
+      href: "/pengumuman",
+      label: "Mading & Pengumuman",
+      sublabel: "Info kajian & berita",
+      ikon: Megaphone,
+      aktif: pathname === "/pengumuman" || pathname.startsWith("/pengumuman/"),
     },
     {
       href: "/sertifikat",

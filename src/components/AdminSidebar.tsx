@@ -20,6 +20,7 @@ import {
   ExternalLink,
   ShieldCheck,
   ArrowLeftRight,
+  Megaphone,
 } from "lucide-react";
 import { buatKlienSupabaseBrowser } from "@/lib/supabase/client";
 import KreditArkana from "@/components/KreditArkana";
@@ -157,6 +158,14 @@ export default function AdminSidebar({
       label: "Push Notifikasi",
       labelSingkat: "Notifikasi",
       ikon: Bell,
+      tepat: false,
+      tampil: adalahAdmin,
+    },
+    {
+      href: "/admin/pengumuman",
+      label: "Pengumuman & Mading",
+      labelSingkat: "Pengumuman",
+      ikon: Megaphone,
       tepat: false,
       tampil: adalahAdmin,
     },
