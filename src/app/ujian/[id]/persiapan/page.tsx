@@ -54,7 +54,7 @@ export default async function PersiapanUjianPage({
               className={`h-9 w-9 shrink-0 overflow-hidden rounded-xl shadow-sm ring-1 ${
                 pengaturan.logo_url?.trim()
                   ? "ring-slate-200/80 dark:ring-white/20 bg-white dark:bg-slate-900"
-                  : "ring-white/20 bg-gradient-to-tr from-blue-700 to-indigo-600 p-1.5"
+                  : "ring-white/20 bg-gradient-to-tr from-blue-700 to-indigo-600 p-1"
               }`}
               title="Kembali ke Katalog"
             >

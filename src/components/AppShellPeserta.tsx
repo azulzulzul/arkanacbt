@@ -201,7 +201,7 @@ export default function AppShellPeserta({
               className={`h-10 w-10 shrink-0 overflow-hidden rounded-2xl shadow-md shadow-blue-500/20 ring-1 transition-transform group-hover:scale-105 ${
                 logoUrl?.trim()
                   ? "ring-slate-200/80 dark:ring-white/20 bg-white dark:bg-slate-900"
-                  : "ring-white/20 bg-gradient-to-tr from-blue-700 to-indigo-600 p-1.5"
+                  : "ring-white/20 bg-gradient-to-tr from-blue-700 to-indigo-600 p-1"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -378,7 +378,7 @@ export default function AppShellPeserta({
             className={`h-8 w-8 shrink-0 overflow-hidden rounded-xl shadow-sm ring-1 ${
               logoUrl?.trim()
                 ? "ring-slate-200/80 dark:ring-white/20 bg-white dark:bg-slate-900"
-                : "ring-white/20 bg-gradient-to-tr from-blue-700 to-indigo-600 p-1.5"
+                : "ring-white/20 bg-gradient-to-tr from-blue-700 to-indigo-600 p-1"
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

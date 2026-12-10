@@ -207,7 +207,7 @@ export default function LoginForm({
               className={`h-9 w-9 shrink-0 overflow-hidden rounded-xl shadow-lg shadow-black/20 ${
                 logoUrl?.trim()
                   ? "bg-white"
-                  : "bg-gradient-to-tr from-blue-600 to-indigo-600 p-1.5 ring-1 ring-white/30"
+                  : "bg-gradient-to-tr from-blue-600 to-indigo-600 p-1 ring-1 ring-white/30"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -578,7 +578,7 @@ export default function LoginForm({
             className={`h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-black/20 ${
               logoUrl?.trim()
                 ? "bg-white"
-                : "bg-gradient-to-tr from-blue-600 to-indigo-600 p-1.5 ring-1 ring-white/30"
+                : "bg-gradient-to-tr from-blue-600 to-indigo-600 p-1 ring-1 ring-white/30"
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -488,7 +488,7 @@ export default function BannerInstallPwa({
             className={`h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700 shadow-xs ${
               logoUrl?.trim()
                 ? "bg-white dark:bg-slate-900"
-                : "bg-gradient-to-tr from-blue-700 to-indigo-600 p-1.5"
+                : "bg-gradient-to-tr from-blue-700 to-indigo-600 p-1"
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
