@@ -32,6 +32,7 @@ interface AdminSidebarProps {
   email?: string | null;
   mobileTerbuka: boolean;
   onTutupMobile: () => void;
+  onUbahPesanBelumDibaca?: (jumlah: number) => void;
 }
 
 export default function AdminSidebar({
@@ -41,6 +42,7 @@ export default function AdminSidebar({
   email,
   mobileTerbuka,
   onTutupMobile,
+  onUbahPesanBelumDibaca,
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -62,10 +64,11 @@ export default function AdminSidebar({
         }
         return jumlahBaru;
       });
+      onUbahPesanBelumDibaca?.(jumlahBaru);
     } catch {
       // Abaikan
     }
-  }, []);
+  }, [onUbahPesanBelumDibaca]);
 
   useEffect(() => {
     muatJumlahPesanBelumDibaca();
