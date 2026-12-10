@@ -203,12 +203,20 @@ export default function LoginForm({
       <div className="relative z-10 md:hidden h-[21dvh] min-h-[126px] flex flex-col justify-start pt-5 pb-3 px-5 text-white">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl bg-white shadow-lg shadow-black/20">
+            <div
+              className={`h-9 w-9 shrink-0 overflow-hidden rounded-xl shadow-lg shadow-black/20 ${
+                logoUrl?.trim()
+                  ? "bg-white"
+                  : "bg-gradient-to-tr from-blue-600 to-indigo-600 p-1.5 ring-1 ring-white/30"
+              }`}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={logoUrl?.trim() || "/arkana.webp"}
                 alt={namaSitus}
-                className="h-full w-full object-cover"
+                className={`h-full w-full ${
+                  logoUrl?.trim() ? "object-cover" : "object-contain"
+                }`}
               />
             </div>
             <div>
@@ -566,12 +574,20 @@ export default function LoginForm({
 
         {/* Bagian Atas: Logo & Tagline */}
         <div className="relative z-10 space-y-4">
-          <div className="h-10 w-10 overflow-hidden rounded-xl bg-white shadow-lg shadow-black/20">
+          <div
+            className={`h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-black/20 ${
+              logoUrl?.trim()
+                ? "bg-white"
+                : "bg-gradient-to-tr from-blue-600 to-indigo-600 p-1.5 ring-1 ring-white/30"
+            }`}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoUrl?.trim() || "/arkana.webp"}
               alt={namaSitus}
-              className="h-full w-full object-cover"
+              className={`h-full w-full ${
+                logoUrl?.trim() ? "object-cover" : "object-contain"
+              }`}
             />
           </div>
           <div>

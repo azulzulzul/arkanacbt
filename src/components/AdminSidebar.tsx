@@ -233,12 +233,12 @@ export default function AdminSidebar({
             onClick={() => tutupSaatKlik && onTutupMobile()}
             className="group flex items-center gap-3 transition-opacity hover:opacity-90"
           >
-            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-2xl shadow-md shadow-blue-500/20 ring-1 ring-slate-200/80 dark:ring-white/20 transition-transform duration-300 group-hover:scale-105 bg-white dark:bg-slate-900">
+            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-2xl shadow-md shadow-blue-500/20 ring-1 ring-white/20 transition-transform duration-300 group-hover:scale-105 bg-gradient-to-tr from-blue-700 to-indigo-600 p-1.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/arkana.webp"
                 alt="ArkanaCBT"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
             </div>
             <div className="flex flex-col min-w-0">
