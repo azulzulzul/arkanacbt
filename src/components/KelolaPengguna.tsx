@@ -524,11 +524,11 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs uppercase tracking-wider">
                 <tr>
-                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-4">Nama & Email</th>
-                  <th className="py-2.5 sm:py-3 px-2 sm:px-4">Peran</th>
-                  <th className="hidden md:table-cell py-3 px-4">WhatsApp</th>
-                  <th className="hidden md:table-cell py-3 px-4">Tanggal Masuk</th>
-                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-4 text-right">Aksi</th>
+                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5">Nama & Email</th>
+                  <th className="py-2.5 sm:py-3 px-2 sm:px-3">Peran</th>
+                  <th className="hidden xl:table-cell py-3 px-3">WhatsApp</th>
+                  <th className="hidden xl:table-cell py-3 px-3">Tanggal Masuk</th>
+                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -543,7 +543,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                     const adalahAdminIni = staf.email.toLowerCase() === adminEmail.toLowerCase();
                     return (
                       <tr key={staf.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 max-w-[165px] sm:max-w-none">
+                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-3.5 max-w-[165px] sm:max-w-[240px] lg:max-w-[280px]">
                           <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
                             {staf.nama_lengkap || "(Belum mengisi nama)"}
                           </p>
@@ -551,7 +551,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                             {staf.email}
                           </p>
                         </td>
-                        <td className="py-3 sm:py-3.5 px-2 sm:px-4 whitespace-nowrap">
+                        <td className="py-3 sm:py-3.5 px-2 sm:px-3 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold ${
                               staf.peran === "admin"
@@ -562,13 +562,13 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                             {staf.peran === "admin" ? "Admin" : "Editor"}
                           </span>
                         </td>
-                        <td className="hidden md:table-cell py-3.5 px-4 text-slate-600 dark:text-slate-300 font-mono text-xs">
+                        <td className="hidden xl:table-cell py-3.5 px-3 text-slate-600 dark:text-slate-300 font-mono text-xs whitespace-nowrap">
                           {staf.nomor_whatsapp || "-"}
                         </td>
-                        <td className="hidden md:table-cell py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
+                        <td className="hidden xl:table-cell py-3.5 px-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                           {new Date(staf.dibuat_pada || staf.created_at || Date.now()).toLocaleDateString("id-ID")}
                         </td>
-                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-right whitespace-nowrap">
+                        <td className="py-3 sm:py-3.5 px-2.5 sm:px-3.5 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
                             {!adalahAdminIni && (
                               <>
@@ -718,38 +718,34 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs uppercase tracking-wider">
                 <tr>
-                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-4">Nama & Email</th>
-                  <th className="hidden md:table-cell py-3 px-4">Alamat Email</th>
-                  <th className="hidden md:table-cell py-3 px-4">Nomor WhatsApp</th>
-                  <th className="py-2.5 sm:py-3 px-2 sm:px-4">Status</th>
-                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-4 text-right">Aksi</th>
+                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5">Nama & Email</th>
+                  <th className="hidden xl:table-cell py-3 px-3">WhatsApp</th>
+                  <th className="py-2.5 sm:py-3 px-2 sm:px-3">Status</th>
+                  <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
                 {daftarPeserta.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-500 dark:text-slate-400">
+                    <td colSpan={4} className="py-8 text-center text-slate-500 dark:text-slate-400">
                       Belum ada peserta yang sesuai dengan pencarian.
                     </td>
                   </tr>
                 ) : (
                   daftarPeserta.map((peserta) => (
                     <tr key={peserta.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors">
-                      <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 max-w-[165px] sm:max-w-none">
+                      <td className="py-3 sm:py-3.5 px-2.5 sm:px-3.5 max-w-[165px] sm:max-w-[260px] lg:max-w-[320px]">
                         <p className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
                           {peserta.nama_lengkap || "(Belum mengisi)"}
                         </p>
-                        <p className="md:hidden text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                        <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
                           {peserta.email}
                         </p>
                       </td>
-                      <td className="hidden md:table-cell py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono text-xs">
-                        {peserta.email}
-                      </td>
-                      <td className="hidden md:table-cell py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono text-xs">
+                      <td className="hidden xl:table-cell py-3.5 px-3 text-slate-500 dark:text-slate-400 font-mono text-xs whitespace-nowrap">
                         {peserta.nomor_whatsapp || "-"}
                       </td>
-                      <td className="py-3 sm:py-3.5 px-2 sm:px-4 whitespace-nowrap">
+                      <td className="py-3 sm:py-3.5 px-2 sm:px-3 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold ${
                             peserta.profil_lengkap
@@ -760,7 +756,7 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
                           {peserta.profil_lengkap ? "Lengkap" : "Belum"}
                         </span>
                       </td>
-                      <td className="py-3 sm:py-3.5 px-2.5 sm:px-4 text-right whitespace-nowrap">
+                      <td className="py-3 sm:py-3.5 px-2.5 sm:px-3.5 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
