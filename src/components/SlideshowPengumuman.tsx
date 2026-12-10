@@ -85,7 +85,7 @@ export default function SlideshowPengumuman({
         src="/megaphone-pengumuman.webp"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute -top-6 right-1 sm:-top-7 sm:right-3 z-10 h-14 w-14 sm:h-16 sm:w-16 object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.22)]"
+        className="pointer-events-none select-none absolute -top-4 -right-1 sm:-top-5 sm:right-0 z-10 h-[68px] w-[68px] sm:h-20 sm:w-20 object-contain drop-shadow-[0_6px_12px_rgba(15,23,42,0.22)]"
       />
       <div className="flex items-start gap-3 sm:gap-4">
         {/* Thumbnail Kiri 1:1 (Anti-Crop) */}
@@ -141,7 +141,7 @@ export default function SlideshowPengumuman({
             </div>
 
             {jumlah > 1 && (
-              <div className="flex items-center gap-1 shrink-0 pr-12 sm:pr-14">
+              <div className="flex items-center gap-1 shrink-0 pr-14 sm:pr-16">
                 <button
                   type="button"
                   onClick={() => geser(-1)}
