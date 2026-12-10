@@ -279,9 +279,10 @@ export default function AdminSidebar({
               return (
                 <div key={item.href}>
                   {tampilkanHeaderGrup && (
-                    <p className="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      {item.grup}
-                    </p>
+                    <div
+                      role="separator"
+                      className="my-2 mx-2 h-px bg-slate-200/80 dark:bg-white/[0.08]"
+                    />
                   )}
                   <Link
                     href={item.href}
