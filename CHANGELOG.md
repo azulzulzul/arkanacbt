@@ -2,6 +2,14 @@
 
 Semua pembaruan penting pada **ArkanaCBT** dicatat pada berkas ini.
 
+## [v1.0.8] - 2026-12-10
+### Fitur Baru & Perbaikan
+- **Floating Glassmorphism Toast Seragam:** Mengganti seluruh notifikasi sukses/error statis di 9 halaman Admin & Profil (`DasborPesanAdmin`, `DasborUjian`, `DasborHasilAdmin`, `DasborNotifikasiAdmin`, `DesainerSertifikat`, `KelolaBankSoal`, `KelolaPengguna`, `ProfilForm`, dan `BannerMigrasiAdmin`) menjadi *floating toast* melayang di pojok kanan atas melalui komponen `ToastNotifikasi.tsx`.
+- **Slot Screenshot Pratinjau Install PWA (Richer Install UI):** Menambahkan opsi centang tersembunyi di Pengaturan Situs untuk mengunggah screenshot real halaman aplikasi versi Mobile (`540×960`) dan Desktop (`1280×720`) dengan *auto-crop & compress*, serta memperbaiki teks mockup bawaan di `/pwa-screenshot/[form]`.
+- **Migrasi Skema (`0006_screenshot_pwa.sql`):** Menambahkan kolom `pwa_screenshot_mobile_url` dan `pwa_screenshot_desktop_url` pada tabel `pengaturan_situs`.
+- **Smart App Banner Mobile 1 Baris & Ikon Langsung:** Merapikan banner install PWA di layar HP menjadi 1 baris agar tombol **Install** selalu terlihat utuh, serta memakai `logoUrl` langsung pada pratinjau banner install, QR sertifikat, dan pratinjau push.
+- **Perbaikan `/pwa-icon/192` & Auto-Purge Cache:** Mengatasi error HTTP 500 pada ikon Data URI WebP/PNG dan menambahkan pembersihan cache otomatis pada server (`revalidatePath`), Service Worker (`activate`), dan browser setelah menyimpan Pengaturan Situs.
+
 ## [v1.0.7] - 2026-12-09
 ### Fitur Baru & Perbaikan
 - **Cache-Buster Ikon Push Notifikasi:** Ikon notifikasi besar (`icon`) kini menyertakan versi `updated_at` dari Pengaturan Situs sehingga langsung diperbarui di Android Chrome tanpa tersangkut cache ikon lama.

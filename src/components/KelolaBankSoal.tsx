@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import ToastNotifikasi from "@/components/ToastNotifikasi";
 import {
   Plus,
   Search,
@@ -362,19 +363,15 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
         </div>
       )}
 
-      {/* Notifikasi */}
-      {pesanSukses && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/90 dark:bg-emerald-950/60 px-4 py-3 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-          <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <span>{pesanSukses}</span>
-        </div>
-      )}
-      {pesanError && (
-        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/90 dark:bg-rose-950/60 px-4 py-3 text-sm font-semibold text-rose-800 dark:text-rose-300">
-          <AlertCircle className="h-5 w-5 flex-shrink-0 text-rose-600 dark:text-rose-400" />
-          <span>{pesanError}</span>
-        </div>
-      )}
+      {/* Floating Toast Notifikasi */}
+      <ToastNotifikasi
+        pesanSukses={pesanSukses}
+        pesanError={pesanError}
+        onTutup={() => {
+          setPesanSukses(null);
+          setPesanError(null);
+        }}
+      />
 
       {/* Modal / Bottom-Sheet Editor Soal (Ramah Mobile & Tengah Area Konten Desktop) */}
       <AnimatePresence>

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ToastNotifikasi from "@/components/ToastNotifikasi";
 import {
   Plus,
   BookOpen,
@@ -434,19 +435,15 @@ export default function DasborUjian() {
 
   return (
     <div className="space-y-6">
-      {/* Toast Notifikasi */}
-      {pesanSukses && (
-        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/60 p-4 text-emerald-800 dark:text-emerald-300 shadow-xs">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <span className="text-sm font-semibold">{pesanSukses}</span>
-        </div>
-      )}
-      {pesanError && (
-        <div className="flex items-center gap-3 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/60 p-4 text-rose-800 dark:text-rose-300 shadow-xs">
-          <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
-          <span className="text-sm font-semibold">{pesanError}</span>
-        </div>
-      )}
+      {/* Floating Toast Notifikasi */}
+      <ToastNotifikasi
+        pesanSukses={pesanSukses}
+        pesanError={pesanError}
+        onTutup={() => {
+          setPesanSukses(null);
+          setPesanError(null);
+        }}
+      />
 
       {/* Bar Pencarian & Filter Elegan */}
       <div className="glass-card shadow-kartu-bawah rounded-2xl p-3.5 sm:p-5">

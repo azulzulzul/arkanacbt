@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import ToastNotifikasi from "@/components/ToastNotifikasi";
 import {
   Users,
   ShieldCheck,
@@ -227,20 +228,15 @@ export default function KelolaPengguna({ adminEmail }: { adminEmail: string }) {
         </div>
       </div>
 
-      {/* Notifikasi Status */}
-      {pesanSukses && (
-        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 p-4 text-sm text-emerald-800 dark:text-emerald-300 flex items-start gap-3">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <span>{pesanSukses}</span>
-        </div>
-      )}
-
-      {pesanError && (
-        <div className="rounded-2xl border border-orange-200 dark:border-orange-800/60 bg-orange-50 dark:bg-orange-950/40 p-4 text-sm text-orange-900 dark:text-orange-300 flex items-start gap-3">
-          <AlertCircle className="h-5 w-5 shrink-0 text-[#ea580c]" />
-          <span>{pesanError}</span>
-        </div>
-      )}
+      {/* Floating Toast Notifikasi */}
+      <ToastNotifikasi
+        pesanSukses={pesanSukses}
+        pesanError={pesanError}
+        onTutup={() => {
+          setPesanSukses(null);
+          setPesanError(null);
+        }}
+      />
 
       {/* Tombol Tambah Staf & Pencarian */}
       <div className="glass-card rounded-2xl p-3.5 sm:p-5 space-y-4 shadow-xs">
