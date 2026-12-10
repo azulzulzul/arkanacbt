@@ -83,6 +83,9 @@ export interface PengaturanSitus {
   notif_pembahasan_aktif?: boolean;
   notif_pembahasan_judul?: string | null;
   notif_pembahasan_isi?: string | null;
+  notif_sebelum_mulai_aktif?: boolean;
+  notif_sebelum_mulai_menit?: number;
+  cron_terakhir_ping?: string | null;
   tanya_ustadz_aktif?: boolean;
   pendaftaran_terbuka?: boolean;
   updated_at?: string;
@@ -156,6 +159,7 @@ export interface Ujian {
   terakhir_pengingat_pada?: string | null;
   jumlah_pengingat_terkirim?: number;
   notif_pembahasan_terkirim?: boolean;
+  notif_sebelum_mulai_terkirim?: boolean;
   created_at: string;
   updated_at: string;
   jumlah_soal?: number;
@@ -200,6 +204,7 @@ export interface Soal {
   terakhir_pengingat_pada?: string | null;
   jumlah_pengingat_terkirim?: number;
   notif_pembahasan_terkirim?: boolean;
+  notif_sebelum_mulai_terkirim?: boolean;
   created_at: string;
   updated_at: string;
 }
