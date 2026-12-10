@@ -46,9 +46,10 @@ export default function PersiapanUjian({
   const [setuju, setSetuju] = useState(false);
   const [sedangMemulai, setSedangMemulai] = useState(false);
   const [pesanError, setPesanError] = useState<string | null>(null);
-  const [sekarangMs, setSekarangMs] = useState<number>(() => Date.now());
+  const [sekarangMs, setSekarangMs] = useState<number | null>(null);
 
   useEffect(() => {
+    setSekarangMs(Date.now());
     if (ujian.mode_jadwal !== "terjadwal") return;
     const timer = window.setInterval(() => {
       setSekarangMs(Date.now());
@@ -66,12 +67,13 @@ export default function PersiapanUjian({
       : null;
 
   const sisaDetikMulai =
-    jadwalMulaiMs !== null
+    jadwalMulaiMs !== null && sekarangMs !== null
       ? Math.max(0, Math.ceil((jadwalMulaiMs - sekarangMs) / 1000))
       : 0;
   const sudahTutup =
-    jadwalSelesaiMs !== null && sekarangMs > jadwalSelesaiMs;
-  const terkunciJadwal = sisaDetikMulai > 30;
+    jadwalSelesaiMs !== null && sekarangMs !== null && sekarangMs > jadwalSelesaiMs;
+  const terkunciJadwal =
+    jadwalMulaiMs !== null && (sekarangMs === null || sisaDetikMulai > 30);
 
   const tanganiMulai = async () => {
     if (!setuju) return;
@@ -310,7 +312,11 @@ export default function PersiapanUjian({
               ) : terkunciJadwal ? (
                 <>
                   <Clock className="h-5 w-5 animate-pulse" />
-                  <span>Dibuka dalam {formatHitungMundur(sisaDetikMulai)}</span>
+                  <span>
+                    {sekarangMs === null
+                      ? "Memeriksa jadwal..."
+                      : `Dibuka dalam ${formatHitungMundur(sisaDetikMulai)}`}
+                  </span>
                 </>
               ) : (
                 <>

@@ -67,6 +67,7 @@ function formatTanggalIndo(isoString: string | null): string {
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleString("id-ID", {
+    timeZone: "Asia/Jakarta",
     day: "2-digit",
     month: "short",
     year: "numeric",

@@ -274,7 +274,7 @@ export default function BannerInstallPwa({
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-md bg-blue-700">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={logoUrl?.trim() || "/pwa-icon/192"}
+                src={logoUrl?.trim() || "/arkana.webp"}
                 alt={`Ikon ${namaSitus}`}
                 className="h-full w-full object-cover"
               />
@@ -479,7 +479,7 @@ export default function BannerInstallPwa({
           <div className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700 bg-blue-700 shadow-xs">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={logoUrl?.trim() || "/pwa-icon/192"}
+              src={logoUrl?.trim() || "/arkana.webp"}
               alt={`Ikon ${namaSitus}`}
               className="h-full w-full object-cover"
             />
