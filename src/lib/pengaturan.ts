@@ -43,6 +43,7 @@ export const PENGATURAN_BAWAAN: PengaturanSitus = {
   notif_pembahasan_isi:
     "Ujian telah ditutup. Cek nilai & pelajari pembahasan lengkapnya sekarang!",
   tanya_ustadz_aktif: false,
+  pendaftaran_terbuka: true,
   updated_at: new Date().toISOString(),
 };
 

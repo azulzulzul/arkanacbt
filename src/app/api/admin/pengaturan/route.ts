@@ -225,6 +225,9 @@ export async function POST(request: NextRequest) {
       payloadData.pwa_screenshot_desktop_url = pwaScreenshotDesktopUrl;
     }
 
+    if (body.pendaftaran_terbuka !== undefined) {
+      payloadData.pendaftaran_terbuka = Boolean(body.pendaftaran_terbuka);
+    }
     if (body.notif_terbit_aktif !== undefined) {
       payloadData.notif_terbit_aktif = Boolean(body.notif_terbit_aktif);
     }
@@ -265,6 +268,7 @@ export async function POST(request: NextRequest) {
 
     revalidateTag(TAG_CACHE_PENGATURAN);
     revalidatePath("/", "layout");
+    revalidatePath("/login");
     revalidatePath("/ujian", "layout");
     revalidatePath("/admin", "layout");
     revalidatePath("/pwa-icon/[size]", "page");

@@ -50,6 +50,7 @@ export interface PengaturanSitus {
   notif_pembahasan_judul?: string | null;
   notif_pembahasan_isi?: string | null;
   tanya_ustadz_aktif?: boolean;
+  pendaftaran_terbuka?: boolean;
   updated_at?: string;
   diperbarui_pada?: string;
 }
