@@ -135,6 +135,7 @@ export default function AdminSidebar({
       ikon: LayoutDashboard,
       tepat: true,
       tampil: true,
+      grup: "Utama",
     },
     {
       href: "/admin/ujian",
@@ -143,6 +144,34 @@ export default function AdminSidebar({
       ikon: BookOpen,
       tepat: false,
       tampil: true,
+      grup: "Akademik",
+    },
+    {
+      href: "/admin/hasil",
+      label: "Hasil & Percobaan",
+      labelSingkat: "Hasil",
+      ikon: BarChart3,
+      tepat: false,
+      tampil: adalahAdmin,
+      grup: "Akademik",
+    },
+    {
+      href: "/admin/leaderboard",
+      label: "Papan Peringkat",
+      labelSingkat: "Peringkat",
+      ikon: Trophy,
+      tepat: false,
+      tampil: adalahAdmin,
+      grup: "Akademik",
+    },
+    {
+      href: "/admin/sertifikat",
+      label: "Template Sertifikat",
+      labelSingkat: "Sertifikat",
+      ikon: Award,
+      tepat: false,
+      tampil: adalahAdmin,
+      grup: "Akademik",
     },
     {
       href: "/admin/pesan",
@@ -152,14 +181,7 @@ export default function AdminSidebar({
       tepat: false,
       tampil: true,
       badge: pesanBelumDibaca > 0 ? pesanBelumDibaca : undefined,
-    },
-    {
-      href: "/admin/notifikasi",
-      label: "Push Notifikasi",
-      labelSingkat: "Notifikasi",
-      ikon: Bell,
-      tepat: false,
-      tampil: adalahAdmin,
+      grup: "Komunikasi",
     },
     {
       href: "/admin/pengumuman",
@@ -168,30 +190,16 @@ export default function AdminSidebar({
       ikon: Megaphone,
       tepat: false,
       tampil: adalahAdmin,
+      grup: "Komunikasi",
     },
     {
-      href: "/admin/hasil",
-      label: "Hasil & Percobaan",
-      labelSingkat: "Hasil",
-      ikon: BarChart3,
+      href: "/admin/notifikasi",
+      label: "Push Notifikasi",
+      labelSingkat: "Notifikasi",
+      ikon: Bell,
       tepat: false,
       tampil: adalahAdmin,
-    },
-    {
-      href: "/admin/leaderboard",
-      label: "Papan Peringkat",
-      labelSingkat: "Peringkat",
-      ikon: Trophy,
-      tepat: false,
-      tampil: adalahAdmin,
-    },
-    {
-      href: "/admin/sertifikat",
-      label: "Template Sertifikat",
-      labelSingkat: "Sertifikat",
-      ikon: Award,
-      tepat: false,
-      tampil: adalahAdmin,
+      grup: "Komunikasi",
     },
     {
       href: "/admin/pengguna",
@@ -200,6 +208,7 @@ export default function AdminSidebar({
       ikon: Users,
       tepat: false,
       tampil: adalahAdmin,
+      grup: "Sistem",
     },
     {
       href: "/admin/pengaturan",
@@ -208,6 +217,7 @@ export default function AdminSidebar({
       ikon: Settings,
       tepat: false,
       tampil: adalahAdmin,
+      grup: "Sistem",
     },
   ];
 
@@ -257,37 +267,46 @@ export default function AdminSidebar({
             Modul Manajemen
           </p>
           <nav className="space-y-1">
-            {daftarMenu.map((item) => {
+            {daftarMenu.map((item, idx) => {
               const aktif = item.tepat
                 ? pathname === item.href
                 : pathname === item.href || pathname.startsWith(item.href + "/");
               const Ikon = item.ikon;
+              const grupSebelumnya = idx > 0 ? daftarMenu[idx - 1].grup : item.grup;
+              const tampilkanHeaderGrup =
+                idx > 0 && item.grup !== grupSebelumnya && item.grup !== "Utama";
 
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => tutupSaatKlik && onTutupMobile()}
-                  className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all duration-200 ${
-                    aktif
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 font-semibold"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  <Ikon
-                    className={`h-4 w-4 shrink-0 transition-colors duration-200 ${
+                <div key={item.href}>
+                  {tampilkanHeaderGrup && (
+                    <p className="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      {item.grup}
+                    </p>
+                  )}
+                  <Link
+                    href={item.href}
+                    onClick={() => tutupSaatKlik && onTutupMobile()}
+                    className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all duration-200 ${
                       aktif
-                        ? "text-white"
-                        : "text-slate-400 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300"
+                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 font-semibold"
+                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white"
                     }`}
-                  />
-                  <span className="truncate flex-1">{item.label}</span>
-                  {"badge" in item && item.badge ? (
-                    <span className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-black text-white shadow-xs tabular-nums">
-                      {item.badge > 99 ? "99+" : item.badge}
-                    </span>
-                  ) : null}
-                </Link>
+                  >
+                    <Ikon
+                      className={`h-4 w-4 shrink-0 transition-colors duration-200 ${
+                        aktif
+                          ? "text-white"
+                          : "text-slate-400 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300"
+                      }`}
+                    />
+                    <span className="truncate flex-1">{item.label}</span>
+                    {"badge" in item && item.badge ? (
+                      <span className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-black text-white shadow-xs tabular-nums">
+                        {item.badge > 99 ? "99+" : item.badge}
+                      </span>
+                    ) : null}
+                  </Link>
+                </div>
               );
             })}
           </nav>
