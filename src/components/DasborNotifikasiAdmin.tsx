@@ -647,39 +647,39 @@ export default function DasborNotifikasiAdmin({
       </div>
 
       {/* Ringkasan Statistik Perangkat */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <div className="glass-card rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="glass-card rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800 flex flex-col justify-between gap-2">
+          <div className="flex items-start justify-between gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-snug">
               Total Perangkat
             </span>
-            <Smartphone className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <Smartphone className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
           </div>
-          <p className="mt-1.5 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <p className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
             {dataPush ? dataPush.statistik_perangkat.total : "—"}
           </p>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="glass-card rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800 flex flex-col justify-between gap-2">
+          <div className="flex items-start justify-between gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-snug">
               Peserta
             </span>
-            <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <Users className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
           </div>
-          <p className="mt-1.5 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <p className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
             {dataPush ? dataPush.statistik_perangkat.peserta : "—"}
           </p>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="glass-card rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800 flex flex-col justify-between gap-2">
+          <div className="flex items-start justify-between gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-snug">
               Admin &amp; Editor
             </span>
-            <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400 mt-0.5" />
           </div>
-          <p className="mt-1.5 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+          <p className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
             {dataPush ? dataPush.statistik_perangkat.staf : "—"}
           </p>
         </div>
