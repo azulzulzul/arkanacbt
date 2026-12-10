@@ -16,6 +16,8 @@ import {
   X,
   RefreshCw,
   FileSpreadsheet,
+  User,
+  Pencil,
 } from "lucide-react";
 import EditorSoal, { type DataSoal } from "@/components/EditorSoal";
 import ModalImporSoal from "@/components/ModalImporSoal";
@@ -630,6 +632,37 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
                     >
                       {ringkasHtml(soal.pertanyaan_html)}
                     </p>
+
+                    {/* Jejak Pembuat / Pengimpor & Pengedit Soal */}
+                    {(soal.nama_pembuat ||
+                      (soal.nama_pengedit &&
+                        soal.diubah_oleh !== soal.dibuat_oleh)) && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        {soal.nama_pembuat && (
+                          <span
+                            className="inline-flex items-center gap-1 min-w-0 max-w-full"
+                            title={`Dibuat / diimpor oleh ${soal.nama_pembuat}`}
+                          >
+                            <User className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                            <span className="truncate max-w-[155px] sm:max-w-[220px] font-medium">
+                              {soal.nama_pembuat}
+                            </span>
+                          </span>
+                        )}
+                        {soal.nama_pengedit &&
+                          soal.diubah_oleh !== soal.dibuat_oleh && (
+                            <span
+                              className="inline-flex items-center gap-1 min-w-0 max-w-full"
+                              title={`Terakhir diedit oleh ${soal.nama_pengedit}`}
+                            >
+                              <Pencil className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                              <span className="truncate max-w-[155px] sm:max-w-[220px] font-medium">
+                                {soal.nama_pengedit}
+                              </span>
+                            </span>
+                          )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Tombol Aksi Soal */}

@@ -30,6 +30,8 @@ import {
   ArrowRight,
   ArrowLeft,
   Share2,
+  User,
+  Pencil,
 } from "lucide-react";
 import ModalShareUjian from "@/components/ModalShareUjian";
 import type {
@@ -728,6 +730,37 @@ export default function DasborUjian() {
                         <span>
                           Selesai: {formatTanggalIndo(ujian.jadwal_selesai)}
                         </span>
+                      </div>
+                    )}
+
+                    {/* Jejak Pembuat & Pengedit Ujian */}
+                    {(ujian.nama_pembuat ||
+                      (ujian.nama_pengedit &&
+                        ujian.diubah_oleh !== ujian.dibuat_oleh)) && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        {ujian.nama_pembuat && (
+                          <span
+                            className="inline-flex items-center gap-1 min-w-0 max-w-full"
+                            title={`Dibuat oleh ${ujian.nama_pembuat}`}
+                          >
+                            <User className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                            <span className="truncate max-w-[155px] sm:max-w-[220px] font-medium">
+                              {ujian.nama_pembuat}
+                            </span>
+                          </span>
+                        )}
+                        {ujian.nama_pengedit &&
+                          ujian.diubah_oleh !== ujian.dibuat_oleh && (
+                            <span
+                              className="inline-flex items-center gap-1 min-w-0 max-w-full"
+                              title={`Terakhir diedit oleh ${ujian.nama_pengedit}`}
+                            >
+                              <Pencil className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                              <span className="truncate max-w-[155px] sm:max-w-[220px] font-medium">
+                                {ujian.nama_pengedit}
+                              </span>
+                            </span>
+                          )}
                       </div>
                     )}
                   </div>

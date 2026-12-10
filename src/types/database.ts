@@ -116,6 +116,9 @@ export interface Ujian {
   prompt_pesan_peserta?: string | null;
   status: StatusUjian;
   dibuat_oleh: string | null;
+  diubah_oleh?: string | null;
+  nama_pembuat?: string | null;
+  nama_pengedit?: string | null;
   terakhir_pengingat_pada?: string | null;
   jumlah_pengingat_terkirim?: number;
   notif_pembahasan_terkirim?: boolean;
@@ -157,6 +160,9 @@ export interface Soal {
   pembahasan_gambar_url: string | null;
   dihapus: boolean;
   dibuat_oleh: string | null;
+  diubah_oleh?: string | null;
+  nama_pembuat?: string | null;
+  nama_pengedit?: string | null;
   terakhir_pengingat_pada?: string | null;
   jumlah_pengingat_terkirim?: number;
   notif_pembahasan_terkirim?: boolean;

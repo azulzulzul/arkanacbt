@@ -2,6 +2,13 @@
 
 Semua pembaruan penting pada **ArkanaCBT** dicatat pada berkas ini.
 
+## [v1.0.9] - 2026-12-10
+### Fitur Baru & Perbaikan
+- **Tutup Pendaftaran Akun Baru & Hapus Akun Terdaftar:** Menambahkan saklar *Pendaftaran Akun Baru (Terbuka / Ditutup)* di halaman Kelola Pengguna (`/admin/pengguna`) dengan penjagaan *server-side* penuh (blokir Google/email yang belum terdaftar saat ditutup, tetap izinkan undangan staf), serta tombol hapus akun permanen (beserta pengaman akun sendiri & admin terakhir).
+- **Jejak Pembuat & Pengedit Ujian/Soal:** Menampilkan nama pembuat (`dibuat_oleh`) dan pengedit terakhir (`diubah_oleh` jika berbeda) secara ringkas dan ramah HP pada card daftar ujian admin dan daftar bank soal (termasuk soal hasil impor Excel/CSV).
+- **Migrasi Skema (`0007_pendaftaran_terbuka.sql` & `0008_jejak_editor_ujian_soal.sql`):** Menambahkan kolom `pendaftaran_terbuka` pada `pengaturan_situs` serta `diubah_oleh` pada `ujian` dan `soal`.
+- **Perbaikan Tabel Kelola Pengguna:** Merapikan kolom tabel Peserta & Staf agar tombol aksi tidak terdorong dan bebas *horizontal scroll*.
+
 ## [v1.0.8] - 2026-12-10
 ### Fitur Baru & Perbaikan
 - **Floating Glassmorphism Toast Seragam:** Mengganti seluruh notifikasi sukses/error statis di 9 halaman Admin & Profil (`DasborPesanAdmin`, `DasborUjian`, `DasborHasilAdmin`, `DasborNotifikasiAdmin`, `DesainerSertifikat`, `KelolaBankSoal`, `KelolaPengguna`, `ProfilForm`, dan `BannerMigrasiAdmin`) menjadi *floating toast* melayang di pojok kanan atas melalui komponen `ToastNotifikasi.tsx`.
