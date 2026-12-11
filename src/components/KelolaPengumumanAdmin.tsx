@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   Calendar,
@@ -23,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import ToastNotifikasi from "@/components/ToastNotifikasi";
+import HeaderHalamanAdmin from "@/components/HeaderHalamanAdmin";
 import EditorTeksPengumuman from "@/components/EditorTeksPengumuman";
 import {
   INFO_KATEGORI_PENGUMUMAN,
@@ -127,9 +129,14 @@ export default function KelolaPengumumanAdmin() {
   const [kirimPush, setKirimPush] = useState(false);
   const [sedangSimpan, setSedangSimpan] = useState(false);
 
-  // State konfirmasi hapus
+  // State konfirmasi hapus & mount portal
   const [hapusTarget, setHapusTarget] = useState<Pengumuman | null>(null);
   const [sedangHapus, setSedangHapus] = useState(false);
+  const [terpasangClient, setTerpasangClient] = useState(false);
+
+  useEffect(() => {
+    setTerpasangClient(true);
+  }, []);
 
   const muatData = useCallback(async () => {
     setSedangMuat(true);
@@ -379,40 +386,32 @@ export default function KelolaPengumumanAdmin() {
       />
 
       {/* Header */}
-      <div className="glass-card rounded-3xl p-5 sm:p-7 shadow-xs flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60">
-            <Megaphone className="h-3.5 w-3.5" />
-            Mading &amp; Informasi Peserta
-          </span>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-            Pengumuman &amp; Jadwal Kegiatan
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Kelola berita, himbauan, poster kajian, popup 1×, serta pengingat
-            otomatis H-n di portal peserta.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => bukaFormBaru("biasa")}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition-colors cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Buat Pengumuman</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => bukaFormBaru("kegiatan")}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-4 py-2 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer"
-          >
-            <Calendar className="h-4 w-4" />
-            <span>Jadwal Kegiatan</span>
-          </button>
-        </div>
-      </div>
+      <HeaderHalamanAdmin
+        badge="Mading"
+        ikon={<Megaphone className="h-3 w-3" />}
+        judul="Pengumuman & Kegiatan"
+        deskripsi="Kelola berita, poster kegiatan, popup, dan pengingat H-n."
+        aksi={
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => bukaFormBaru("biasa")}
+              className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-2.5 sm:px-4 py-2 text-[11px] sm:text-sm font-bold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+            >
+              <Megaphone className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span>Buat Pengumuman</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => bukaFormBaru("kegiatan")}
+              className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-2.5 sm:px-4 py-2 text-[11px] sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
+            >
+              <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span>Buat Kegiatan</span>
+            </button>
+          </div>
+        }
+      />
 
       {/* Daftar Pengumuman */}
       {sedangMuat ? (
@@ -602,18 +601,39 @@ export default function KelolaPengumumanAdmin() {
         </div>
       )}
 
-      {/* Modal Tambah / Edit Pengumuman (Portal ke body agar di atas navbar mobile z-40) */}
-      {modalTerbuka &&
-        typeof document !== "undefined" &&
+      {/* Modal Tambah / Edit Pengumuman (Portal + Slide-up Micro-animation) */}
+      {terpasangClient &&
         createPortal(
-          <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm sm:p-4"
-            onClick={() => !sedangSimpan && setModalTerbuka(false)}
-          >
-          <div
-            className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-5"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <AnimatePresence>
+            {modalTerbuka && (
+              <motion.div
+                key="backdrop-modal-pengumuman"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+                className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm sm:p-4"
+                onClick={() => !sedangSimpan && setModalTerbuka(false)}
+              >
+                <motion.div
+                  key="sheet-modal-pengumuman"
+                  initial={{ y: "100%", opacity: 0.6 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: "100%", opacity: 0 }}
+                  transition={{
+                    type: "spring",
+                    damping: 32,
+                    stiffness: 360,
+                    mass: 0.85,
+                  }}
+                  className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-5"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Indikator Handle Bottom-Sheet Mobile */}
+                  <div
+                    aria-hidden="true"
+                    className="sm:hidden mx-auto -mt-1.5 mb-1 h-1.5 w-11 rounded-full bg-slate-300/90 dark:bg-slate-700"
+                  />
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {idEdit ? "Edit Pengumuman" : "Buat Pengumuman Baru"}
@@ -1007,23 +1027,36 @@ export default function KelolaPengumumanAdmin() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>,
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body
         )}
 
       {/* Modal Konfirmasi Hapus */}
-      {hapusTarget &&
-        typeof document !== "undefined" &&
+      {terpasangClient &&
         createPortal(
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
-            onClick={() => !sedangHapus && setHapusTarget(null)}
-          >
-          <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <AnimatePresence>
+            {hapusTarget && (
+              <motion.div
+                key="backdrop-hapus-pengumuman"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+                onClick={() => !sedangHapus && setHapusTarget(null)}
+              >
+                <motion.div
+                  key="dialog-hapus-pengumuman"
+                  initial={{ scale: 0.94, opacity: 0, y: 12 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.94, opacity: 0, y: 12 }}
+                  transition={{ type: "spring", damping: 28, stiffness: 360 }}
+                  className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4"
+                  onClick={(e) => e.stopPropagation()}
+                >
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
               Hapus Pengumuman?
             </h3>
@@ -1049,8 +1082,10 @@ export default function KelolaPengumumanAdmin() {
                 {sedangHapus ? "Menghapus..." : "Ya, Hapus"}
               </button>
             </div>
-          </div>
-        </div>,
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body
         )}
     </div>
