@@ -176,17 +176,25 @@ export default function PopupPengumumanCarousel({
             {/* Area Visual Atas: Edge-to-Edge Poster atau Editorial Banner */}
             <div className="relative w-full overflow-hidden">
               {item.gambar_url ? (
-                <div className="relative w-full bg-slate-950 flex items-center justify-center">
+                <div className="relative w-full overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
+                  {/* Latar blur harmonis dari poster agar sisi kiri/kanan bebas garis hitam bila rasio gambar sempit */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.gambar_url}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover scale-110 blur-2xl opacity-60 saturate-125"
+                  />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.gambar_url}
                     alt={item.judul}
-                    className="w-full max-h-[46dvh] object-contain"
+                    className="relative z-[1] w-full max-h-[52dvh] object-contain"
                   />
                   {/* Scrim atas tipis agar badge & tombol tutup kaca selalu terbaca */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/55 via-black/20 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-20 bg-gradient-to-b from-black/55 via-black/20 to-transparent"
                   />
                 </div>
               ) : (
@@ -209,11 +217,11 @@ export default function PopupPengumumanCarousel({
               {/* Indikator Handle Mobile mengambang di tepi atas */}
               <div
                 aria-hidden="true"
-                className="sm:hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 h-1.5 w-11 rounded-full bg-white/65 backdrop-blur-xs shadow-xs"
+                className="sm:hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-10 h-1.5 w-11 rounded-full bg-white/65 backdrop-blur-xs shadow-xs"
               />
 
               {/* Kontrol Kaca Mengambang: Badge Kategori & Tombol Tutup */}
-              <div className="absolute top-3.5 inset-x-4 flex items-center justify-between gap-2">
+              <div className="absolute top-3.5 inset-x-4 z-10 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span className="inline-flex items-center rounded-full bg-slate-950/55 backdrop-blur-md border border-white/20 px-3 py-1 text-[11px] font-bold text-white shadow-sm">
                     {infoKat.label}
