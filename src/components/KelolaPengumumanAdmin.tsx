@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Bell,
   Calendar,
@@ -601,12 +602,14 @@ export default function KelolaPengumumanAdmin() {
         </div>
       )}
 
-      {/* Modal Tambah / Edit Pengumuman */}
-      {modalTerbuka && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm sm:p-4"
-          onClick={() => !sedangSimpan && setModalTerbuka(false)}
-        >
+      {/* Modal Tambah / Edit Pengumuman (Portal ke body agar di atas navbar mobile z-40) */}
+      {modalTerbuka &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm sm:p-4"
+            onClick={() => !sedangSimpan && setModalTerbuka(false)}
+          >
           <div
             className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-5"
             onClick={(e) => e.stopPropagation()}
@@ -985,7 +988,7 @@ export default function KelolaPengumumanAdmin() {
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 pb-2 sm:pb-0 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   disabled={sedangSimpan}
@@ -1005,15 +1008,18 @@ export default function KelolaPengumumanAdmin() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Modal Konfirmasi Hapus */}
-      {hapusTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
-          onClick={() => !sedangHapus && setHapusTarget(null)}
-        >
+      {hapusTarget &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+            onClick={() => !sedangHapus && setHapusTarget(null)}
+          >
           <div
             className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
@@ -1044,8 +1050,9 @@ export default function KelolaPengumumanAdmin() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 }
