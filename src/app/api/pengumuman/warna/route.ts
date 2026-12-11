@@ -48,8 +48,12 @@ export async function GET(request: NextRequest) {
 
     const arrayBuf = await res.arrayBuffer();
     const { default: sharp } = await import("sharp");
+    // Gunakan 64x64 + hanya kolom paling tepi (x=0 dan x=63) agar benar-benar
+    // membaca warna pinggir poster (tidak ikut menyerap isi tengah/QR hitam)
+    const UKURAN = 64;
     const raw = await sharp(Buffer.from(arrayBuf))
-      .resize(8, 8, { fit: "fill" })
+      .resize(UKURAN, UKURAN, { fit: "fill" })
+      .toColorspace("srgb")
       .removeAlpha()
       .raw()
       .toBuffer();
@@ -59,8 +63,8 @@ export async function GET(request: NextRequest) {
       let g = 0;
       let b = 0;
       let hitung = 0;
-      for (let y = 1; y <= 6; y++) {
-        const idx = (y * 8 + x) * 3;
+      for (let y = 4; y < UKURAN - 4; y++) {
+        const idx = (y * UKURAN + x) * 3;
         r += raw[idx];
         g += raw[idx + 1];
         b += raw[idx + 2];
@@ -72,7 +76,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         kiri: rataKolom(0),
-        kanan: rataKolom(7),
+        kanan: rataKolom(UKURAN - 1),
       },
       {
         headers: {

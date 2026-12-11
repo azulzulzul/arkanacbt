@@ -61,7 +61,7 @@ async function ekstrakWarnaTepiGambar(
 ): Promise<{ kiri: string; kanan: string } | null> {
   try {
     const res = await fetch(
-      `/api/pengumuman/warna?url=${encodeURIComponent(url)}`
+      `/api/pengumuman/warna?v=2&url=${encodeURIComponent(url)}`
     );
     if (!res.ok) return null;
     const data = (await res.json()) as {
