@@ -56,49 +56,64 @@ function simpanRiwayatPopup(ids: string[]) {
   }
 }
 
-function ekstrakWarnaTepiGambar(
+async function ekstrakWarnaTepiGambar(
   url: string
 ): Promise<{ kiri: string; kanan: string } | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 8;
-        canvas.height = 8;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(null);
-          return;
-        }
-        ctx.drawImage(img, 0, 0, 8, 8);
-        const data = ctx.getImageData(0, 0, 8, 8).data;
-        const rataTepi = (x: number) => {
-          let r = 0;
-          let g = 0;
-          let b = 0;
-          let hitung = 0;
-          for (let y = 1; y <= 6; y++) {
-            const idx = (y * 8 + x) * 4;
-            if (data[idx + 3] > 20) {
-              r += data[idx];
-              g += data[idx + 1];
-              b += data[idx + 2];
-              hitung++;
+  try {
+    // Gunakan fetch CORS + cache: "reload" agar tidak bentrok dengan cache <img> non-CORS dari SlideshowPengumuman
+    const res = await fetch(url, { mode: "cors", cache: "reload" });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+
+    try {
+      return await new Promise<{ kiri: string; kanan: string } | null>(
+        (resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement("canvas");
+              canvas.width = 8;
+              canvas.height = 8;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) {
+                resolve(null);
+                return;
+              }
+              ctx.drawImage(img, 0, 0, 8, 8);
+              const data = ctx.getImageData(0, 0, 8, 8).data;
+              const rataTepi = (x: number) => {
+                let r = 0;
+                let g = 0;
+                let b = 0;
+                let hitung = 0;
+                for (let y = 1; y <= 6; y++) {
+                  const idx = (y * 8 + x) * 4;
+                  if (data[idx + 3] > 20) {
+                    r += data[idx];
+                    g += data[idx + 1];
+                    b += data[idx + 2];
+                    hitung++;
+                  }
+                }
+                if (hitung === 0) return "rgb(255, 255, 255)";
+                return `rgb(${Math.round(r / hitung)}, ${Math.round(g / hitung)}, ${Math.round(b / hitung)})`;
+              };
+              resolve({ kiri: rataTepi(0), kanan: rataTepi(7) });
+            } catch {
+              resolve(null);
             }
-          }
-          if (hitung === 0) return "rgb(248, 250, 252)";
-          return `rgb(${Math.round(r / hitung)}, ${Math.round(g / hitung)}, ${Math.round(b / hitung)})`;
-        };
-        resolve({ kiri: rataTepi(0), kanan: rataTepi(7) });
-      } catch {
-        resolve(null);
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
+          };
+          img.onerror = () => resolve(null);
+          img.src = objectUrl;
+        }
+      );
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  } catch {
+    return null;
+  }
 }
 
 export default function PopupPengumumanCarousel({
@@ -241,7 +256,7 @@ export default function PopupPengumumanCarousel({
                   const warnaTepi = petaWarnaTepi[item.gambar_url];
                   return (
                     <div
-                      className="relative w-full overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center transition-colors duration-300"
+                      className="relative w-full overflow-hidden bg-white dark:bg-slate-900 flex items-center justify-center transition-colors duration-300"
                       style={
                         warnaTepi
                           ? {
@@ -250,8 +265,8 @@ export default function PopupPengumumanCarousel({
                           : undefined
                       }
                     >
-                      {/* Fallback blur jika gambar eksternal tidak mengizinkan CORS pixel sampling */}
-                      {!warnaTepi && (
+                      {/* Fallback blur hanya bila ekstraksi CORS benar-benar gagal (null) */}
+                      {warnaTepi === null && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={item.gambar_url}
