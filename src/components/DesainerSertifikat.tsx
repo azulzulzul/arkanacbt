@@ -306,6 +306,9 @@ export default function DesainerSertifikat({
         body: JSON.stringify({
           id: template.id,
           nama: template.nama,
+          latar_path: template.latar_path,
+          lebar_asli: template.lebar_asli,
+          tinggi_asli: template.tinggi_asli,
           elemen_json: template.elemen_json,
         }),
       });
