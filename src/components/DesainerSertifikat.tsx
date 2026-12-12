@@ -25,6 +25,9 @@ import {
   X,
   Image as ImageIcon,
   RotateCcw,
+  Bold,
+  Italic,
+  Palette,
 } from "lucide-react";
 import PemilihWarnaSertifikat from "@/components/PemilihWarnaSertifikat";
 import type {
@@ -33,8 +36,10 @@ import type {
 } from "@/types/database";
 import {
   buatNamaFileSertifikat,
+  buatPrefixKodeSertifikat,
   FAKTOR_SKALA_FONT_SERTIFIKAT,
   LEBAR_PDF_SERTIFIKAT,
+  parseTeksBergayaSertifikat,
 } from "@/lib/sertifikat";
 
 export const DAFTAR_GOOGLE_FONTS = [
@@ -77,10 +82,12 @@ export default function DesainerSertifikat({
   templateAwal,
   daftarContohLulus,
   logoUrl,
+  namaSitus,
 }: {
   templateAwal: TemplateSertifikat;
   daftarContohLulus: ContohPeserta[];
   logoUrl?: string | null;
+  namaSitus?: string | null;
 }) {
   const [template, setTemplate] = useState<TemplateSertifikat>(templateAwal);
   const [elemenTerpilihId, setElemenTerpilihId] = useState<string | null>(
@@ -94,12 +101,31 @@ export default function DesainerSertifikat({
   const [pesanSukses, setPesanSukses] = useState<string | null>(null);
   const [pesanError, setPesanError] = useState<string | null>(null);
 
-  // Dragging & Undo/Redo state
+  // Dragging, Resizing, Inline Style, & Undo/Redo state
   const canvasRef = useRef<HTMLDivElement>(null);
+  const textareaTeksRef = useRef<HTMLTextAreaElement>(null);
+  const seleksiTeksRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const [sedangDrag, setSedangDrag] = useState(false);
+  const [sedangResizeId, setSedangResizeId] = useState<string | null>(null);
   const [modePipetCanvas, setModePipetCanvas] = useState(false);
+  const [warnaInlineAktif, setWarnaInlineAktif] = useState("#B91C1C");
   const dragIdRef = useRef<string | null>(null);
   const dragSnapshotRef = useRef<ElemenTemplateSertifikat[] | null>(null);
+  const resizeRef = useRef<{
+    id: string;
+    arah:
+      | "kiri"
+      | "kanan"
+      | "sudut-kanan-bawah"
+      | "sudut-kiri-bawah"
+      | "sudut-kanan-atas"
+      | "sudut-kiri-atas";
+    startClientX: number;
+    startX: number;
+    startLebar: number;
+    textAlign: "left" | "center" | "right";
+    adalahQr: boolean;
+  } | null>(null);
 
   const [riwayatUndo, setRiwayatUndo] = useState<ElemenTemplateSertifikat[][]>([]);
   const [riwayatRedo, setRiwayatRedo] = useState<ElemenTemplateSertifikat[][]>([]);
@@ -253,21 +279,119 @@ export default function DesainerSertifikat({
   };
 
   /* ======================================================================== *
-   *  POINTER DRAG & DROP ELEMEN DI CANVAS                                    *
+   *  POINTER DRAG & RESIZE ELEMEN DI CANVAS                                  *
    * ======================================================================== */
   const onPointerDownElemen = (e: React.PointerEvent, id: string) => {
     e.stopPropagation();
     setElemenTerpilihId(id);
     dragIdRef.current = id;
+    resizeRef.current = null;
     dragSnapshotRef.current = template.elemen_json;
     setSedangDrag(true);
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const onPointerDownResize = (
+    e: React.PointerEvent,
+    el: ElemenTemplateSertifikat,
+    arah:
+      | "kiri"
+      | "kanan"
+      | "sudut-kanan-bawah"
+      | "sudut-kiri-bawah"
+      | "sudut-kanan-atas"
+      | "sudut-kiri-atas"
+  ) => {
+    e.stopPropagation();
+    setElemenTerpilihId(el.id);
+    dragIdRef.current = null;
+    setSedangDrag(false);
+    dragSnapshotRef.current = template.elemen_json;
+    resizeRef.current = {
+      id: el.id,
+      arah,
+      startClientX: e.clientX,
+      startX: el.x_persen,
+      startLebar: el.lebar_persen,
+      textAlign:
+        el.text_align === "left" || el.text_align === "right"
+          ? el.text_align
+          : "center",
+      adalahQr: el.jenis === "qr_code",
+    };
+    setSedangResizeId(el.id);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
 
   const onPointerMoveCanvas = (e: React.PointerEvent) => {
-    if (!sedangDrag || !dragIdRef.current || !canvasRef.current) return;
-
+    if (!canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
+
+    // Mode Resize (Tarik sisi teks / sudut QR)
+    if (resizeRef.current) {
+      const r = resizeRef.current;
+      const deltaXPct = ((e.clientX - r.startClientX) / rect.width) * 100;
+
+      if (r.adalahQr) {
+        const sisiKanan =
+          r.arah === "sudut-kanan-bawah" || r.arah === "sudut-kanan-atas";
+        const arahTanda = sisiKanan ? 1 : -1;
+        const pengali = r.textAlign === "center" ? 2 : 1;
+        const lebarBaru = Math.max(
+          6,
+          Math.min(30, Math.round(r.startLebar + arahTanda * deltaXPct * pengali))
+        );
+        perbaruiElemen(r.id, { lebar_persen: lebarBaru }, false);
+        return;
+      }
+
+      if (r.textAlign === "center") {
+        const arahTanda = r.arah === "kanan" ? 1 : -1;
+        const lebarBaru = Math.max(
+          10,
+          Math.min(100, Math.round(r.startLebar + arahTanda * deltaXPct * 2))
+        );
+        perbaruiElemen(r.id, { lebar_persen: lebarBaru }, false);
+      } else if (r.textAlign === "left") {
+        if (r.arah === "kanan") {
+          const lebarBaru = Math.max(
+            10,
+            Math.min(100, Math.round(r.startLebar + deltaXPct))
+          );
+          perbaruiElemen(r.id, { lebar_persen: lebarBaru }, false);
+        } else {
+          const lebarBaru = Math.max(
+            10,
+            Math.min(100, Math.round(r.startLebar - deltaXPct))
+          );
+          const selisih = r.startLebar - lebarBaru;
+          const xBaru = Math.max(0, Math.min(100, Math.round(r.startX + selisih)));
+          perbaruiElemen(r.id, { lebar_persen: lebarBaru, x_persen: xBaru }, false);
+        }
+      } else {
+        // right align
+        if (r.arah === "kiri") {
+          const lebarBaru = Math.max(
+            10,
+            Math.min(100, Math.round(r.startLebar - deltaXPct))
+          );
+          perbaruiElemen(r.id, { lebar_persen: lebarBaru }, false);
+        } else {
+          const lebarBaru = Math.max(
+            10,
+            Math.min(100, Math.round(r.startLebar + deltaXPct))
+          );
+          const selisih = lebarBaru - r.startLebar;
+          const xBaru = Math.max(0, Math.min(100, Math.round(r.startX + selisih)));
+          perbaruiElemen(r.id, { lebar_persen: lebarBaru, x_persen: xBaru }, false);
+        }
+      }
+      return;
+    }
+
+    // Mode Drag Posisi
+    if (!sedangDrag || !dragIdRef.current) return;
+
     const xPixel = e.clientX - rect.left;
     const yPixel = e.clientY - rect.top;
 
@@ -281,6 +405,15 @@ export default function DesainerSertifikat({
   };
 
   const onPointerUpCanvas = () => {
+    if (resizeRef.current) {
+      if (dragSnapshotRef.current) {
+        catatRiwayat(dragSnapshotRef.current);
+        dragSnapshotRef.current = null;
+      }
+      resizeRef.current = null;
+      setSedangResizeId(null);
+      return;
+    }
     if (sedangDrag) {
       if (dragSnapshotRef.current) {
         catatRiwayat(dragSnapshotRef.current);
@@ -346,9 +479,11 @@ export default function DesainerSertifikat({
     }
   };
 
-  const formatTeksElemen = (el: ElemenTemplateSertifikat) => {
-    let teks = el.teks_kustom || el.placeholder || "";
-    teks = teks
+  const prefixKodePratinjau = buatPrefixKodeSertifikat(namaSitus || "ArkanaCBT");
+  const namaPenyelenggaraPratinjau = (namaSitus || "ArkanaCBT").trim() || "ArkanaCBT";
+
+  const substitusiPlaceholderPratinjau = (teks: string) =>
+    teks
       .replace(/\{\{nama\}\}/gi, dataPratinjau.nama_peserta)
       .replace(/\{\{judul_ujian\}\}/gi, dataPratinjau.judul_ujian)
       .replace(/\{\{nilai\}\}/gi, String(dataPratinjau.nilai))
@@ -361,9 +496,79 @@ export default function DesainerSertifikat({
           year: "numeric",
         })
       )
-      .replace(/\{\{kode\}\}/gi, "ARK-2026-DEMO")
-      .replace(/\{\{penyelenggara\}\}/gi, "ArkanaCBT");
-    return teks;
+      .replace(/\{\{kode\}\}/gi, `${prefixKodePratinjau}-2026-DEMO`)
+      .replace(/\{\{penyelenggara\}\}/gi, namaPenyelenggaraPratinjau);
+
+  /** Bungkus teks terpilih di textarea (atau sisipkan di kursor) dengan markup inline */
+  const terapkanFormatInline = (pembuka: string, penutup: string, contoh = "teks") => {
+    if (!elemenTerpilih) return;
+    const nilaiSaatIni = elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder ?? "";
+    const ta = textareaTeksRef.current;
+
+    const startAktif = ta ? ta.selectionStart : seleksiTeksRef.current.start;
+    const endAktif = ta ? ta.selectionEnd : seleksiTeksRef.current.end;
+    const pakaiFallback =
+      startAktif === endAktif && seleksiTeksRef.current.end > seleksiTeksRef.current.start;
+    const start = Math.min(
+      nilaiSaatIni.length,
+      pakaiFallback ? seleksiTeksRef.current.start : startAktif
+    );
+    const end = Math.min(
+      nilaiSaatIni.length,
+      pakaiFallback ? seleksiTeksRef.current.end : endAktif
+    );
+    const terpilih = nilaiSaatIni.slice(start, end);
+
+    let nilaiBaru: string;
+    let selStartBaru: number;
+    let selEndBaru: number;
+
+    if (
+      terpilih.length > 0 &&
+      terpilih.startsWith(pembuka) &&
+      terpilih.endsWith(penutup) &&
+      terpilih.length >= pembuka.length + penutup.length
+    ) {
+      // Toggle hapus jika teks terpilih sudah terbungkus tag yang sama
+      const dalam = terpilih.slice(pembuka.length, terpilih.length - penutup.length);
+      nilaiBaru = nilaiSaatIni.slice(0, start) + dalam + nilaiSaatIni.slice(end);
+      selStartBaru = start;
+      selEndBaru = start + dalam.length;
+    } else {
+      const isi = terpilih || contoh;
+      nilaiBaru =
+        nilaiSaatIni.slice(0, start) + pembuka + isi + penutup + nilaiSaatIni.slice(end);
+      selStartBaru = start + pembuka.length;
+      selEndBaru = selStartBaru + isi.length;
+    }
+
+    perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru });
+    requestAnimationFrame(() => {
+      if (textareaTeksRef.current) {
+        textareaTeksRef.current.focus();
+        textareaTeksRef.current.setSelectionRange(selStartBaru, selEndBaru);
+      }
+    });
+  };
+
+  /** Sisipkan tag placeholder di posisi kursor textarea (tidak menimpa teks yang sudah diketik) */
+  const sisipkanPlaceholderDiKursor = (tag: string) => {
+    if (!elemenTerpilih) return;
+    const nilaiSaatIni = elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder ?? "";
+    const ta = textareaTeksRef.current;
+    const start = ta ? ta.selectionStart : nilaiSaatIni.length;
+    const end = ta ? ta.selectionEnd : nilaiSaatIni.length;
+
+    const nilaiBaru = nilaiSaatIni.slice(0, start) + tag + nilaiSaatIni.slice(end);
+    const kursorBaru = start + tag.length;
+
+    perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru });
+    requestAnimationFrame(() => {
+      if (textareaTeksRef.current) {
+        textareaTeksRef.current.focus();
+        textareaTeksRef.current.setSelectionRange(kursorBaru, kursorBaru);
+      }
+    });
   };
 
   const aktifkanPipetCanvas = () => {
@@ -786,7 +991,27 @@ export default function DesainerSertifikat({
               {/* Elemen-elemen di Canvas */}
               {template.elemen_json.map((el) => {
                 const terpilih = el.id === elemenTerpilihId;
-                const teksTampil = formatTeksElemen(el);
+                const baseWeightNum =
+                  el.font_weight === "bold"
+                    ? 700
+                    : el.font_weight === "normal"
+                    ? 400
+                    : parseInt(el.font_weight, 10) || 400;
+                const baseBold = baseWeightNum >= 600;
+                const baseItalic = (el.font_style || "normal").toLowerCase() === "italic";
+                const paragrafTampil =
+                  el.jenis === "qr_code"
+                    ? []
+                    : parseTeksBergayaSertifikat(
+                        el.teks_kustom || el.placeholder || "",
+                        baseBold,
+                        baseItalic
+                      ).map((par) =>
+                        par.map((seg) => ({
+                          ...seg,
+                          teks: substitusiPlaceholderPratinjau(seg.teks),
+                        }))
+                      );
 
                 return (
                   <div
@@ -813,6 +1038,54 @@ export default function DesainerSertifikat({
                       textAlign: el.text_align,
                     }}
                   >
+                    {/* Badge Lebar Live saat menarik resize handle */}
+                    {sedangResizeId === el.id && (
+                      <div className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#2563eb] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md z-30">
+                        {el.jenis === "qr_code" ? "Ukuran QR" : "Batas Lebar"}: {el.lebar_persen}%
+                      </div>
+                    )}
+
+                    {/* Resize Handles saat elemen aktif */}
+                    {terpilih && el.jenis === "qr_code" && (
+                      <>
+                        <div
+                          onPointerDown={(e) => onPointerDownResize(e, el, "sudut-kiri-atas")}
+                          title="Tarik untuk mengubah ukuran QR"
+                          className="absolute -top-2 -left-2 z-30 h-4 w-4 rounded-full border-2 border-[#2563eb] bg-white shadow-md cursor-nwse-resize hover:scale-125 transition-transform"
+                        />
+                        <div
+                          onPointerDown={(e) => onPointerDownResize(e, el, "sudut-kanan-atas")}
+                          title="Tarik untuk mengubah ukuran QR"
+                          className="absolute -top-2 -right-2 z-30 h-4 w-4 rounded-full border-2 border-[#2563eb] bg-white shadow-md cursor-nesw-resize hover:scale-125 transition-transform"
+                        />
+                        <div
+                          onPointerDown={(e) => onPointerDownResize(e, el, "sudut-kiri-bawah")}
+                          title="Tarik untuk mengubah ukuran QR"
+                          className="absolute -bottom-2 -left-2 z-30 h-4 w-4 rounded-full border-2 border-[#2563eb] bg-white shadow-md cursor-nesw-resize hover:scale-125 transition-transform"
+                        />
+                        <div
+                          onPointerDown={(e) => onPointerDownResize(e, el, "sudut-kanan-bawah")}
+                          title="Tarik untuk mengubah ukuran QR"
+                          className="absolute -bottom-2 -right-2 z-30 h-4 w-4 rounded-full border-2 border-[#2563eb] bg-white shadow-md cursor-nwse-resize hover:scale-125 transition-transform"
+                        />
+                      </>
+                    )}
+
+                    {terpilih && el.jenis !== "qr_code" && (
+                      <>
+                        <div
+                          onPointerDown={(e) => onPointerDownResize(e, el, "kiri")}
+                          title="Tarik kiri/kanan untuk mengatur batas word-wrap"
+                          className="absolute -left-2 top-1/2 -translate-y-1/2 z-30 h-7 w-2.5 rounded-full border-2 border-[#2563eb] bg-white shadow-md cursor-ew-resize hover:scale-110 transition-transform"
+                        />
+                        <div
+                          onPointerDown={(e) => onPointerDownResize(e, el, "kanan")}
+                          title="Tarik kiri/kanan untuk mengatur batas word-wrap"
+                          className="absolute -right-2 top-1/2 -translate-y-1/2 z-30 h-7 w-2.5 rounded-full border-2 border-[#2563eb] bg-white shadow-md cursor-ew-resize hover:scale-110 transition-transform"
+                        />
+                      </>
+                    )}
+
                     {el.jenis === "qr_code" ? (
                       <div className="relative w-full aspect-square flex items-center justify-center p-[8%] bg-white/95 rounded-xl border border-slate-200 shadow-sm">
                         <QrCode className="w-full h-full text-slate-900" />
@@ -834,14 +1107,33 @@ export default function DesainerSertifikat({
                               LEBAR_PDF_SERTIFIKAT) *
                             100
                           ).toFixed(4)}cqw`,
-                          fontWeight: el.font_weight,
+                          fontWeight: baseWeightNum,
                           fontStyle: el.font_style,
                           color: el.warna,
                           whiteSpace: el.word_wrap ? "normal" : "nowrap",
                           lineHeight: 1.25,
                         }}
                       >
-                        {teksTampil}
+                        {paragrafTampil.map((par, idxPar) => (
+                          <div key={idxPar}>
+                            {par.length === 0
+                              ? "\u00A0"
+                              : par.map((seg, idxSeg) => (
+                                  <span
+                                    key={idxSeg}
+                                    style={{
+                                      fontWeight: seg.bold
+                                        ? Math.max(700, baseWeightNum)
+                                        : 400,
+                                      fontStyle: seg.italic ? "italic" : "normal",
+                                      color: seg.warna || el.warna,
+                                    }}
+                                  >
+                                    {seg.teks}
+                                  </span>
+                                ))}
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -886,22 +1178,127 @@ export default function DesainerSertifikat({
 
             {elemenTerpilih ? (
               <div className="space-y-4 text-xs">
-                {/* Tipe Elemen / Teks Placeholder */}
+                {elemenTerpilih.jenis === "qr_code" ? (
+                  <div className="rounded-2xl border border-blue-200/80 dark:border-blue-800/60 bg-blue-50/50 dark:bg-blue-950/30 p-3.5 space-y-3">
+                    <div className="flex items-center gap-2 text-blue-800 dark:text-blue-300 font-bold">
+                      <QrCode className="h-4 w-4 shrink-0" />
+                      <span>QR Code Verifikasi Terenkripsi</span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                      Tarik sudut kotak QR langsung di canvas atau geser slider di bawah untuk mengubah ukurannya.
+                    </p>
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-bold text-slate-700 dark:text-slate-300">
+                          Ukuran QR (% Canvas)
+                        </span>
+                        <span className="font-bold text-blue-600 dark:text-blue-400">
+                          {elemenTerpilih.lebar_persen}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={6}
+                        max={30}
+                        value={elemenTerpilih.lebar_persen}
+                        onChange={(e) =>
+                          perbaruiElemen(elemenTerpilih.id, {
+                            lebar_persen: Number(e.target.value),
+                          })
+                        }
+                        className="w-full accent-[#2563eb] cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                {/* Tipe Elemen / Teks Placeholder (Textarea Besar + Inline Bold/Italic/Warna) */}
                 <div>
-                  <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
-                    Placeholder / Teks
-                  </span>
-                  <input
-                    type="text"
-                    value={elemenTerpilih.teks_kustom || elemenTerpilih.placeholder}
-                    onChange={(e) =>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                      Placeholder / Teks
+                    </span>
+                    {/* Mini Toolbar Format Kata/Bagian */}
+                    <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 p-0.5">
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => terapkanFormatInline("**", "**", "teks tebal")}
+                        title="Tebal (Bold) pada kata terpilih — **teks**"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
+                      >
+                        <Bold className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => terapkanFormatInline("*", "*", "teks miring")}
+                        title="Miring (Italic) pada kata terpilih — *teks*"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
+                      >
+                        <Italic className="h-3.5 w-3.5" />
+                      </button>
+                      <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-0.5" />
+                      <label
+                        title="Pilih warna override untuk kata terpilih"
+                        className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-white dark:hover:bg-slate-700 cursor-pointer"
+                      >
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-slate-300 dark:border-slate-600 shrink-0"
+                          style={{ backgroundColor: warnaInlineAktif }}
+                        />
+                        <input
+                          type="color"
+                          value={warnaInlineAktif}
+                          onChange={(e) => setWarnaInlineAktif(e.target.value.toUpperCase())}
+                          className="sr-only"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() =>
+                          terapkanFormatInline(
+                            `[color=${warnaInlineAktif}]`,
+                            "[/color]",
+                            "teks berwarna"
+                          )
+                        }
+                        title={`Terapkan warna ${warnaInlineAktif} pada kata terpilih`}
+                        className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
+                      >
+                        <Palette className="h-3 w-3" />
+                        <span>Warna</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <textarea
+                    ref={textareaTeksRef}
+                    rows={4}
+                    value={elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder}
+                    onSelect={(e) => {
+                      const el = e.currentTarget;
+                      seleksiTeksRef.current = {
+                        start: el.selectionStart,
+                        end: el.selectionEnd,
+                      };
+                    }}
+                    onChange={(e) => {
+                      seleksiTeksRef.current = {
+                        start: e.target.selectionStart,
+                        end: e.target.selectionEnd,
+                      };
                       perbaruiElemen(elemenTerpilih.id, {
                         teks_kustom: e.target.value,
-                      })
-                    }
-                    placeholder="Contoh: {{nama}}, {{nilai}}, {{grade}}..."
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-medium focus:border-[#2563eb] focus:outline-none"
+                      });
+                    }}
+                    placeholder="Contoh: Telah lulus **{{judul_ujian}}** dengan nilai [color=#B91C1C]**{{nilai}}**[/color]"
+                    className="w-full min-h-[96px] resize-y rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2.5 text-xs leading-relaxed font-medium focus:border-[#2563eb] focus:outline-none"
                   />
+                  <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                    Blok kata/placeholder lalu klik <strong>B</strong>, <em>I</em>, atau <strong>Warna</strong> untuk menimpa gaya global. Tekan Enter untuk baris baru.
+                  </p>
                   <div className="flex flex-wrap gap-1 mt-2">
                     {[
                       "{{nama}}",
@@ -915,18 +1312,15 @@ export default function DesainerSertifikat({
                       <button
                         key={tag}
                         type="button"
-                        onClick={() =>
-                          perbaruiElemen(elemenTerpilih.id, {
-                            teks_kustom: tag,
-                          })
-                        }
-                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold transition-colors ${
+                        onClick={() => sisipkanPlaceholderDiKursor(tag)}
+                        title={`Sisipkan ${tag} di posisi kursor`}
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold transition-colors cursor-pointer ${
                           tag === "{{grade}}"
                             ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100"
                             : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40"
                         }`}
                       >
-                        {tag}
+                        + {tag}
                       </button>
                     ))}
                   </div>
@@ -1068,6 +1462,8 @@ export default function DesainerSertifikat({
                     </label>
                   </div>
                 </div>
+                  </>
+                )}
 
                 {/* Posisi Koordinat Persen & Lebar */}
                 <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-3.5 space-y-2">
