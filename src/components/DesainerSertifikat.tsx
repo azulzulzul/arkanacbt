@@ -25,11 +25,9 @@ import {
   X,
   Image as ImageIcon,
   RotateCcw,
-  Bold,
-  Italic,
-  Palette,
 } from "lucide-react";
 import PemilihWarnaSertifikat from "@/components/PemilihWarnaSertifikat";
+import EditorTeksSertifikat from "@/components/EditorTeksSertifikat";
 import type {
   ElemenTemplateSertifikat,
   TemplateSertifikat,
@@ -101,14 +99,11 @@ export default function DesainerSertifikat({
   const [pesanSukses, setPesanSukses] = useState<string | null>(null);
   const [pesanError, setPesanError] = useState<string | null>(null);
 
-  // Dragging, Resizing, Inline Style, & Undo/Redo state
+  // Dragging, Resizing, & Undo/Redo state
   const canvasRef = useRef<HTMLDivElement>(null);
-  const textareaTeksRef = useRef<HTMLTextAreaElement>(null);
-  const seleksiTeksRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const [sedangDrag, setSedangDrag] = useState(false);
   const [sedangResizeId, setSedangResizeId] = useState<string | null>(null);
   const [modePipetCanvas, setModePipetCanvas] = useState(false);
-  const [warnaInlineAktif, setWarnaInlineAktif] = useState("#B91C1C");
   const dragIdRef = useRef<string | null>(null);
   const dragSnapshotRef = useRef<ElemenTemplateSertifikat[] | null>(null);
   const resizeRef = useRef<{
@@ -166,7 +161,8 @@ export default function DesainerSertifikat({
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT")
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
       ) {
         return;
       }
@@ -498,145 +494,6 @@ export default function DesainerSertifikat({
       )
       .replace(/\{\{kode\}\}/gi, `${prefixKodePratinjau}-2026-DEMO`)
       .replace(/\{\{penyelenggara\}\}/gi, namaPenyelenggaraPratinjau);
-
-  /** Bungkus teks terpilih di textarea (atau sisipkan di kursor) dengan markup inline */
-  const terapkanFormatInline = (pembuka: string, penutup: string, contoh = "teks") => {
-    if (!elemenTerpilih) return;
-    const nilaiSaatIni = elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder ?? "";
-    const ta = textareaTeksRef.current;
-
-    const startAktif = ta ? ta.selectionStart : seleksiTeksRef.current.start;
-    const endAktif = ta ? ta.selectionEnd : seleksiTeksRef.current.end;
-    const pakaiFallback =
-      startAktif === endAktif && seleksiTeksRef.current.end > seleksiTeksRef.current.start;
-    const start = Math.min(
-      nilaiSaatIni.length,
-      pakaiFallback ? seleksiTeksRef.current.start : startAktif
-    );
-    const end = Math.min(
-      nilaiSaatIni.length,
-      pakaiFallback ? seleksiTeksRef.current.end : endAktif
-    );
-    const terpilih = nilaiSaatIni.slice(start, end);
-
-    let nilaiBaru: string;
-    let selStartBaru: number;
-    let selEndBaru: number;
-
-    if (
-      terpilih.length > 0 &&
-      terpilih.startsWith(pembuka) &&
-      terpilih.endsWith(penutup) &&
-      terpilih.length >= pembuka.length + penutup.length
-    ) {
-      // Toggle hapus jika teks terpilih sudah terbungkus tag yang sama
-      const dalam = terpilih.slice(pembuka.length, terpilih.length - penutup.length);
-      nilaiBaru = nilaiSaatIni.slice(0, start) + dalam + nilaiSaatIni.slice(end);
-      selStartBaru = start;
-      selEndBaru = start + dalam.length;
-    } else {
-      const isi = terpilih || contoh;
-      nilaiBaru =
-        nilaiSaatIni.slice(0, start) + pembuka + isi + penutup + nilaiSaatIni.slice(end);
-      selStartBaru = start + pembuka.length;
-      selEndBaru = selStartBaru + isi.length;
-    }
-
-    perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru });
-    seleksiTeksRef.current = { start: selStartBaru, end: selEndBaru };
-    requestAnimationFrame(() => {
-      if (textareaTeksRef.current) {
-        textareaTeksRef.current.focus();
-        textareaTeksRef.current.setSelectionRange(selStartBaru, selEndBaru);
-      }
-    });
-  };
-
-  /**
-   * Terapkan / perbarui warna inline secara instan pada teks terpilih (tanpa menumpuk tag [color] ganda
-   * saat pengguna menggeser pemilih warna secara live).
-   */
-  const terapkanWarnaInline = (hexBaru: string) => {
-    const hex = hexBaru.toUpperCase();
-    setWarnaInlineAktif(hex);
-    if (!elemenTerpilih) return;
-
-    const nilaiSaatIni = elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder ?? "";
-    const ta = textareaTeksRef.current;
-    const startAktif = ta ? ta.selectionStart : seleksiTeksRef.current.start;
-    const endAktif = ta ? ta.selectionEnd : seleksiTeksRef.current.end;
-    const pakaiFallback =
-      startAktif === endAktif && seleksiTeksRef.current.end > seleksiTeksRef.current.start;
-    const start = Math.min(
-      nilaiSaatIni.length,
-      pakaiFallback ? seleksiTeksRef.current.start : startAktif
-    );
-    const end = Math.min(
-      nilaiSaatIni.length,
-      pakaiFallback ? seleksiTeksRef.current.end : endAktif
-    );
-
-    if (start === end) return;
-
-    const sebelum = nilaiSaatIni.slice(0, start);
-    const terpilih = nilaiSaatIni.slice(start, end);
-    const sesudah = nilaiSaatIni.slice(end);
-
-    // Kasus 1: Teks terpilih persis berada di dalam [color=#...]...[/color]
-    const matchSebelum = sebelum.match(/\[color=#[0-9a-fA-F]{3,6}\]$/i);
-    const matchSesudah = sesudah.match(/^\[\/color\]/i);
-    if (matchSebelum && matchSesudah) {
-      const pembukaBaru = `[color=${hex}]`;
-      const prefixBaru = sebelum.slice(0, sebelum.length - matchSebelum[0].length) + pembukaBaru;
-      const nilaiBaru = prefixBaru + terpilih + sesudah;
-      const selStartBaru = prefixBaru.length;
-      const selEndBaru = selStartBaru + terpilih.length;
-      perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru }, false);
-      seleksiTeksRef.current = { start: selStartBaru, end: selEndBaru };
-      return;
-    }
-
-    // Kasus 2: Teks terpilih sendiri sudah mencakup [color=#...]isi[/color]
-    const matchDalam = terpilih.match(/^\[color=#[0-9a-fA-F]{3,6}\]([\s\S]*)\[\/color\]$/i);
-    if (matchDalam) {
-      const isi = matchDalam[1];
-      const pembukaBaru = `[color=${hex}]`;
-      const nilaiBaru = sebelum + pembukaBaru + isi + "[/color]" + sesudah;
-      const selStartBaru = start + pembukaBaru.length;
-      const selEndBaru = selStartBaru + isi.length;
-      perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru }, false);
-      seleksiTeksRef.current = { start: selStartBaru, end: selEndBaru };
-      return;
-    }
-
-    // Kasus 3: Bungkus teks terpilih untuk pertama kali
-    const pembuka = `[color=${hex}]`;
-    const nilaiBaru = sebelum + pembuka + terpilih + "[/color]" + sesudah;
-    const selStartBaru = start + pembuka.length;
-    const selEndBaru = selStartBaru + terpilih.length;
-    perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru });
-    seleksiTeksRef.current = { start: selStartBaru, end: selEndBaru };
-  };
-
-  /** Sisipkan tag placeholder di posisi kursor textarea (tidak menimpa teks yang sudah diketik) */
-  const sisipkanPlaceholderDiKursor = (tag: string) => {
-    if (!elemenTerpilih) return;
-    const nilaiSaatIni = elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder ?? "";
-    const ta = textareaTeksRef.current;
-    const start = ta ? ta.selectionStart : nilaiSaatIni.length;
-    const end = ta ? ta.selectionEnd : nilaiSaatIni.length;
-
-    const nilaiBaru = nilaiSaatIni.slice(0, start) + tag + nilaiSaatIni.slice(end);
-    const kursorBaru = start + tag.length;
-
-    perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru });
-    requestAnimationFrame(() => {
-      if (textareaTeksRef.current) {
-        textareaTeksRef.current.focus();
-        textareaTeksRef.current.setSelectionRange(kursorBaru, kursorBaru);
-      }
-    });
-  };
 
   const aktifkanPipetCanvas = () => {
     setPesanError(null);
@@ -1276,112 +1133,17 @@ export default function DesainerSertifikat({
                   </div>
                 ) : (
                   <>
-                    {/* Tipe Elemen / Teks Placeholder (Textarea Besar + Inline Bold/Italic/Warna) */}
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                          Teks
-                        </span>
-                        {/* Mini Toolbar Format Kata/Bagian */}
-                        <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 p-0.5">
-                          <button
-                            type="button"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => terapkanFormatInline("**", "**", "teks tebal")}
-                            title="Tebal (Bold) pada kata terpilih — **teks**"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
-                          >
-                            <Bold className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => terapkanFormatInline("*", "*", "teks miring")}
-                            title="Miring (Italic) pada kata terpilih — *teks*"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
-                          >
-                            <Italic className="h-3.5 w-3.5" />
-                          </button>
-                          <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-0.5" />
-                          <label
-                            title="Pilih warna — langsung diterapkan ke kata yang diblok"
-                            className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-white dark:hover:bg-slate-700 cursor-pointer"
-                          >
-                            <span
-                              className="h-3.5 w-3.5 rounded-full border border-slate-300 dark:border-slate-600 shrink-0"
-                              style={{ backgroundColor: warnaInlineAktif }}
-                            />
-                            <input
-                              type="color"
-                              value={warnaInlineAktif}
-                              onChange={(e) => terapkanWarnaInline(e.target.value)}
-                              className="sr-only"
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => terapkanWarnaInline(warnaInlineAktif)}
-                            title={`Terapkan warna ${warnaInlineAktif} pada kata terpilih`}
-                            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
-                          >
-                            <Palette className="h-3 w-3" />
-                            <span>Warna</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <textarea
-                        ref={textareaTeksRef}
-                        rows={4}
-                        value={elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder}
-                        onSelect={(e) => {
-                          const el = e.currentTarget;
-                          seleksiTeksRef.current = {
-                            start: el.selectionStart,
-                            end: el.selectionEnd,
-                          };
-                        }}
-                        onChange={(e) => {
-                          seleksiTeksRef.current = {
-                            start: e.target.selectionStart,
-                            end: e.target.selectionEnd,
-                          };
-                          perbaruiElemen(elemenTerpilih.id, {
-                            teks_kustom: e.target.value,
-                          });
-                        }}
-                        placeholder="Contoh: Telah lulus **{{judul_ujian}}** dengan nilai [color=#B91C1C]**{{nilai}}**[/color]"
-                        className="w-full min-h-[96px] resize-y rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2.5 text-xs leading-relaxed font-medium focus:border-[#2563eb] focus:outline-none"
-                      />
-                      <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
-                        Blok kata/placeholder lalu klik <strong>B</strong>, <em>I</em>, atau <strong>Warna</strong> untuk menimpa gaya global. Tekan Enter untuk baris baru.
-                      </p>
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {[
-                          "{{nama}}",
-                          "{{judul_ujian}}",
-                          "{{nilai}}",
-                          "{{grade}}",
-                          "{{tanggal}}",
-                          "{{kode}}",
-                          "{{penyelenggara}}",
-                        ].map((tag) => (
-                          <button
-                            key={tag}
-                            type="button"
-                            onClick={() => sisipkanPlaceholderDiKursor(tag)}
-                            title={`Sisipkan ${tag} di posisi kursor`}
-                            className={`rounded-lg px-2 py-0.5 text-[10px] font-bold transition-colors cursor-pointer ${tag === "{{grade}}"
-                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100"
-                                : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40"
-                              }`}
-                          >
-                            + {tag}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    {/* Editor Teks WYSIWYG (Bold, Italic, & Warna Inline tanpa kode mentah) */}
+                    <EditorTeksSertifikat
+                      key={elemenTerpilih.id}
+                      nilai={elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder}
+                      warnaGlobal={elemenTerpilih.warna}
+                      onChange={(markupBaru) =>
+                        perbaruiElemen(elemenTerpilih.id, {
+                          teks_kustom: markupBaru,
+                        })
+                      }
+                    />
 
                     {/* Font Family (15 Curated Google Fonts) */}
                     <div>
