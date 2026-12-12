@@ -13,6 +13,7 @@ import { ambilOriginSitus } from "@/lib/situs";
 import { buatTokenQrSertifikat } from "@/lib/sertifikat-token";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { dapatkanInfoGrade } from "@/lib/grade";
+import { rapikanNamaPeserta } from "@/lib/nama";
 import { pastikanSertifikatTerbit } from "@/lib/sertifikat-server";
 import {
   buatNamaFileSertifikat,
@@ -521,9 +522,13 @@ export async function GET(request: NextRequest) {
           const baseItalic = (el.font_style || "normal").toLowerCase() === "italic";
           const warnaDefault = el.warna || "#0f172a";
 
+          const namaPesertaRapi =
+            rapikanNamaPeserta(dataSertifikat.nama_peserta) ||
+            dataSertifikat.nama_peserta;
+
           const gantiPlaceholderSvg = (s: string) =>
             s
-              .replace(/\{\{nama\}\}/gi, dataSertifikat.nama_peserta)
+              .replace(/\{\{nama\}\}/gi, namaPesertaRapi)
               .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
               .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
               .replace(/\{\{grade\}\}/gi, teksGradeDenganArab)
@@ -874,9 +879,13 @@ export async function GET(request: NextRequest) {
         const baseItalic = (el.font_style || "normal").toLowerCase() === "italic";
         const family = el.font_family || "Inter";
 
+        const namaPesertaRapi =
+          rapikanNamaPeserta(dataSertifikat.nama_peserta) ||
+          dataSertifikat.nama_peserta;
+
         const gantiPlaceholderPdf = (s: string) => {
           let hasil = s
-            .replace(/\{\{nama\}\}/gi, dataSertifikat.nama_peserta)
+            .replace(/\{\{nama\}\}/gi, namaPesertaRapi)
             .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
             .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
             .replace(

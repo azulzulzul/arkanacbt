@@ -1,5 +1,6 @@
 import type { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { dapatkanInfoGrade } from "@/lib/grade";
+import { rapikanNamaPeserta } from "@/lib/nama";
 import { buatPrefixKodeSertifikat } from "@/lib/sertifikat";
 import type { Sertifikat, TemplateSertifikat } from "@/types/database";
 
@@ -63,7 +64,7 @@ export async function pastikanSertifikatTerbit(
     : "";
 
   const snapshotData = {
-    nama_peserta: params.namaPeserta || "Peserta Ujian",
+    nama_peserta: rapikanNamaPeserta(params.namaPeserta) || "Peserta Ujian",
     judul_ujian: params.judulUjian || "Ujian Pembelajaran",
     nilai: Number(params.nilai) || 0,
     grade: infoGrade.grade,
