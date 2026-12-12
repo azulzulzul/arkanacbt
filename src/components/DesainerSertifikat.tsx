@@ -114,12 +114,12 @@ export default function DesainerSertifikat({
   const resizeRef = useRef<{
     id: string;
     arah:
-      | "kiri"
-      | "kanan"
-      | "sudut-kanan-bawah"
-      | "sudut-kiri-bawah"
-      | "sudut-kanan-atas"
-      | "sudut-kiri-atas";
+    | "kiri"
+    | "kanan"
+    | "sudut-kanan-bawah"
+    | "sudut-kiri-bawah"
+    | "sudut-kanan-atas"
+    | "sudut-kiri-atas";
     startClientX: number;
     startX: number;
     startLebar: number;
@@ -543,12 +543,79 @@ export default function DesainerSertifikat({
     }
 
     perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru });
+    seleksiTeksRef.current = { start: selStartBaru, end: selEndBaru };
     requestAnimationFrame(() => {
       if (textareaTeksRef.current) {
         textareaTeksRef.current.focus();
         textareaTeksRef.current.setSelectionRange(selStartBaru, selEndBaru);
       }
     });
+  };
+
+  /**
+   * Terapkan / perbarui warna inline secara instan pada teks terpilih (tanpa menumpuk tag [color] ganda
+   * saat pengguna menggeser pemilih warna secara live).
+   */
+  const terapkanWarnaInline = (hexBaru: string) => {
+    const hex = hexBaru.toUpperCase();
+    setWarnaInlineAktif(hex);
+    if (!elemenTerpilih) return;
+
+    const nilaiSaatIni = elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder ?? "";
+    const ta = textareaTeksRef.current;
+    const startAktif = ta ? ta.selectionStart : seleksiTeksRef.current.start;
+    const endAktif = ta ? ta.selectionEnd : seleksiTeksRef.current.end;
+    const pakaiFallback =
+      startAktif === endAktif && seleksiTeksRef.current.end > seleksiTeksRef.current.start;
+    const start = Math.min(
+      nilaiSaatIni.length,
+      pakaiFallback ? seleksiTeksRef.current.start : startAktif
+    );
+    const end = Math.min(
+      nilaiSaatIni.length,
+      pakaiFallback ? seleksiTeksRef.current.end : endAktif
+    );
+
+    if (start === end) return;
+
+    const sebelum = nilaiSaatIni.slice(0, start);
+    const terpilih = nilaiSaatIni.slice(start, end);
+    const sesudah = nilaiSaatIni.slice(end);
+
+    // Kasus 1: Teks terpilih persis berada di dalam [color=#...]...[/color]
+    const matchSebelum = sebelum.match(/\[color=#[0-9a-fA-F]{3,6}\]$/i);
+    const matchSesudah = sesudah.match(/^\[\/color\]/i);
+    if (matchSebelum && matchSesudah) {
+      const pembukaBaru = `[color=${hex}]`;
+      const prefixBaru = sebelum.slice(0, sebelum.length - matchSebelum[0].length) + pembukaBaru;
+      const nilaiBaru = prefixBaru + terpilih + sesudah;
+      const selStartBaru = prefixBaru.length;
+      const selEndBaru = selStartBaru + terpilih.length;
+      perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru }, false);
+      seleksiTeksRef.current = { start: selStartBaru, end: selEndBaru };
+      return;
+    }
+
+    // Kasus 2: Teks terpilih sendiri sudah mencakup [color=#...]isi[/color]
+    const matchDalam = terpilih.match(/^\[color=#[0-9a-fA-F]{3,6}\]([\s\S]*)\[\/color\]$/i);
+    if (matchDalam) {
+      const isi = matchDalam[1];
+      const pembukaBaru = `[color=${hex}]`;
+      const nilaiBaru = sebelum + pembukaBaru + isi + "[/color]" + sesudah;
+      const selStartBaru = start + pembukaBaru.length;
+      const selEndBaru = selStartBaru + isi.length;
+      perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru }, false);
+      seleksiTeksRef.current = { start: selStartBaru, end: selEndBaru };
+      return;
+    }
+
+    // Kasus 3: Bungkus teks terpilih untuk pertama kali
+    const pembuka = `[color=${hex}]`;
+    const nilaiBaru = sebelum + pembuka + terpilih + "[/color]" + sesudah;
+    const selStartBaru = start + pembuka.length;
+    const selEndBaru = selStartBaru + terpilih.length;
+    perbaruiElemen(elemenTerpilih.id, { teks_kustom: nilaiBaru });
+    seleksiTeksRef.current = { start: selStartBaru, end: selEndBaru };
   };
 
   /** Sisipkan tag placeholder di posisi kursor textarea (tidak menimpa teks yang sudah diketik) */
@@ -817,9 +884,8 @@ export default function DesainerSertifikat({
           {/* Ganti / Reset Latar Desain Sendiri */}
           <label
             title="Unggah desain latar sendiri (PNG/JPG/WebP, Landscape A4)"
-            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all cursor-pointer ${
-              sedangUnggahLatar ? "opacity-60 pointer-events-none" : ""
-            }`}
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all cursor-pointer ${sedangUnggahLatar ? "opacity-60 pointer-events-none" : ""
+              }`}
           >
             {sedangUnggahLatar ? (
               <RefreshCw className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400" />
@@ -967,11 +1033,10 @@ export default function DesainerSertifikat({
               ref={canvasRef}
               onPointerMove={onPointerMoveCanvas}
               onPointerUp={onPointerUpCanvas}
-              className={`relative w-full aspect-[1754/1240] [container-type:inline-size] rounded-2xl bg-white shadow-2xl overflow-hidden touch-none select-none border ${
-                modePipetCanvas
+              className={`relative w-full aspect-[1754/1240] [container-type:inline-size] rounded-2xl bg-white shadow-2xl overflow-hidden touch-none select-none border ${modePipetCanvas
                   ? "border-blue-500 ring-2 ring-blue-500/40"
                   : "border-slate-200"
-              }`}
+                }`}
               style={{
                 backgroundImage: template.latar_path
                   ? `url('${template.latar_path}')`
@@ -995,23 +1060,23 @@ export default function DesainerSertifikat({
                   el.font_weight === "bold"
                     ? 700
                     : el.font_weight === "normal"
-                    ? 400
-                    : parseInt(el.font_weight, 10) || 400;
+                      ? 400
+                      : parseInt(el.font_weight, 10) || 400;
                 const baseBold = baseWeightNum >= 600;
                 const baseItalic = (el.font_style || "normal").toLowerCase() === "italic";
                 const paragrafTampil =
                   el.jenis === "qr_code"
                     ? []
                     : parseTeksBergayaSertifikat(
-                        el.teks_kustom || el.placeholder || "",
-                        baseBold,
-                        baseItalic
-                      ).map((par) =>
-                        par.map((seg) => ({
-                          ...seg,
-                          teks: substitusiPlaceholderPratinjau(seg.teks),
-                        }))
-                      );
+                      el.teks_kustom || el.placeholder || "",
+                      baseBold,
+                      baseItalic
+                    ).map((par) =>
+                      par.map((seg) => ({
+                        ...seg,
+                        teks: substitusiPlaceholderPratinjau(seg.teks),
+                      }))
+                    );
 
                 return (
                   <div
@@ -1019,10 +1084,9 @@ export default function DesainerSertifikat({
                     onPointerDown={(e) => onPointerDownElemen(e, el.id)}
                     className={`
                       absolute cursor-move transition-shadow
-                      ${
-                        terpilih
-                          ? "ring-2 ring-[#2563eb] ring-offset-2 bg-[#2563eb]/10 rounded-xl shadow-lg z-20"
-                          : "hover:ring-1 hover:ring-blue-300 z-10"
+                      ${terpilih
+                        ? "ring-2 ring-[#2563eb] ring-offset-2 bg-[#2563eb]/10 rounded-xl shadow-lg z-20"
+                        : "hover:ring-1 hover:ring-blue-300 z-10"
                       }
                     `}
                     style={{
@@ -1032,8 +1096,8 @@ export default function DesainerSertifikat({
                         el.text_align === "center"
                           ? "translate(-50%, -50%)"
                           : el.text_align === "right"
-                          ? "translate(-100%, -50%)"
-                          : "translate(0, -50%)",
+                            ? "translate(-100%, -50%)"
+                            : "translate(0, -50%)",
                       width: `${el.lebar_persen}%`,
                       textAlign: el.text_align,
                     }}
@@ -1119,19 +1183,19 @@ export default function DesainerSertifikat({
                             {par.length === 0
                               ? "\u00A0"
                               : par.map((seg, idxSeg) => (
-                                  <span
-                                    key={idxSeg}
-                                    style={{
-                                      fontWeight: seg.bold
-                                        ? Math.max(700, baseWeightNum)
-                                        : 400,
-                                      fontStyle: seg.italic ? "italic" : "normal",
-                                      color: seg.warna || el.warna,
-                                    }}
-                                  >
-                                    {seg.teks}
-                                  </span>
-                                ))}
+                                <span
+                                  key={idxSeg}
+                                  style={{
+                                    fontWeight: seg.bold
+                                      ? Math.max(700, baseWeightNum)
+                                      : 400,
+                                    fontStyle: seg.italic ? "italic" : "normal",
+                                    color: seg.warna || el.warna,
+                                  }}
+                                >
+                                  {seg.teks}
+                                </span>
+                              ))}
                           </div>
                         ))}
                       </div>
@@ -1212,256 +1276,249 @@ export default function DesainerSertifikat({
                   </div>
                 ) : (
                   <>
-                {/* Tipe Elemen / Teks Placeholder (Textarea Besar + Inline Bold/Italic/Warna) */}
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                      Placeholder / Teks
-                    </span>
-                    {/* Mini Toolbar Format Kata/Bagian */}
-                    <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 p-0.5">
-                      <button
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => terapkanFormatInline("**", "**", "teks tebal")}
-                        title="Tebal (Bold) pada kata terpilih — **teks**"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
-                      >
-                        <Bold className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => terapkanFormatInline("*", "*", "teks miring")}
-                        title="Miring (Italic) pada kata terpilih — *teks*"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
-                      >
-                        <Italic className="h-3.5 w-3.5" />
-                      </button>
-                      <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-0.5" />
-                      <label
-                        title="Pilih warna override untuk kata terpilih"
-                        className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-white dark:hover:bg-slate-700 cursor-pointer"
-                      >
-                        <span
-                          className="h-3.5 w-3.5 rounded-full border border-slate-300 dark:border-slate-600 shrink-0"
-                          style={{ backgroundColor: warnaInlineAktif }}
-                        />
-                        <input
-                          type="color"
-                          value={warnaInlineAktif}
-                          onChange={(e) => setWarnaInlineAktif(e.target.value.toUpperCase())}
-                          className="sr-only"
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() =>
-                          terapkanFormatInline(
-                            `[color=${warnaInlineAktif}]`,
-                            "[/color]",
-                            "teks berwarna"
-                          )
-                        }
-                        title={`Terapkan warna ${warnaInlineAktif} pada kata terpilih`}
-                        className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
-                      >
-                        <Palette className="h-3 w-3" />
-                        <span>Warna</span>
-                      </button>
+                    {/* Tipe Elemen / Teks Placeholder (Textarea Besar + Inline Bold/Italic/Warna) */}
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                          Teks
+                        </span>
+                        {/* Mini Toolbar Format Kata/Bagian */}
+                        <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 p-0.5">
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => terapkanFormatInline("**", "**", "teks tebal")}
+                            title="Tebal (Bold) pada kata terpilih — **teks**"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
+                          >
+                            <Bold className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => terapkanFormatInline("*", "*", "teks miring")}
+                            title="Miring (Italic) pada kata terpilih — *teks*"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
+                          >
+                            <Italic className="h-3.5 w-3.5" />
+                          </button>
+                          <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-0.5" />
+                          <label
+                            title="Pilih warna — langsung diterapkan ke kata yang diblok"
+                            className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-white dark:hover:bg-slate-700 cursor-pointer"
+                          >
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-slate-300 dark:border-slate-600 shrink-0"
+                              style={{ backgroundColor: warnaInlineAktif }}
+                            />
+                            <input
+                              type="color"
+                              value={warnaInlineAktif}
+                              onChange={(e) => terapkanWarnaInline(e.target.value)}
+                              className="sr-only"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => terapkanWarnaInline(warnaInlineAktif)}
+                            title={`Terapkan warna ${warnaInlineAktif} pada kata terpilih`}
+                            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 transition-colors cursor-pointer"
+                          >
+                            <Palette className="h-3 w-3" />
+                            <span>Warna</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <textarea
+                        ref={textareaTeksRef}
+                        rows={4}
+                        value={elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder}
+                        onSelect={(e) => {
+                          const el = e.currentTarget;
+                          seleksiTeksRef.current = {
+                            start: el.selectionStart,
+                            end: el.selectionEnd,
+                          };
+                        }}
+                        onChange={(e) => {
+                          seleksiTeksRef.current = {
+                            start: e.target.selectionStart,
+                            end: e.target.selectionEnd,
+                          };
+                          perbaruiElemen(elemenTerpilih.id, {
+                            teks_kustom: e.target.value,
+                          });
+                        }}
+                        placeholder="Contoh: Telah lulus **{{judul_ujian}}** dengan nilai [color=#B91C1C]**{{nilai}}**[/color]"
+                        className="w-full min-h-[96px] resize-y rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2.5 text-xs leading-relaxed font-medium focus:border-[#2563eb] focus:outline-none"
+                      />
+                      <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                        Blok kata/placeholder lalu klik <strong>B</strong>, <em>I</em>, atau <strong>Warna</strong> untuk menimpa gaya global. Tekan Enter untuk baris baru.
+                      </p>
+                      <div className="flex flex-wrap gap-1 mt-2">
+                        {[
+                          "{{nama}}",
+                          "{{judul_ujian}}",
+                          "{{nilai}}",
+                          "{{grade}}",
+                          "{{tanggal}}",
+                          "{{kode}}",
+                          "{{penyelenggara}}",
+                        ].map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => sisipkanPlaceholderDiKursor(tag)}
+                            title={`Sisipkan ${tag} di posisi kursor`}
+                            className={`rounded-lg px-2 py-0.5 text-[10px] font-bold transition-colors cursor-pointer ${tag === "{{grade}}"
+                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100"
+                                : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40"
+                              }`}
+                          >
+                            + {tag}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
 
-                  <textarea
-                    ref={textareaTeksRef}
-                    rows={4}
-                    value={elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder}
-                    onSelect={(e) => {
-                      const el = e.currentTarget;
-                      seleksiTeksRef.current = {
-                        start: el.selectionStart,
-                        end: el.selectionEnd,
-                      };
-                    }}
-                    onChange={(e) => {
-                      seleksiTeksRef.current = {
-                        start: e.target.selectionStart,
-                        end: e.target.selectionEnd,
-                      };
-                      perbaruiElemen(elemenTerpilih.id, {
-                        teks_kustom: e.target.value,
-                      });
-                    }}
-                    placeholder="Contoh: Telah lulus **{{judul_ujian}}** dengan nilai [color=#B91C1C]**{{nilai}}**[/color]"
-                    className="w-full min-h-[96px] resize-y rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2.5 text-xs leading-relaxed font-medium focus:border-[#2563eb] focus:outline-none"
-                  />
-                  <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
-                    Blok kata/placeholder lalu klik <strong>B</strong>, <em>I</em>, atau <strong>Warna</strong> untuk menimpa gaya global. Tekan Enter untuk baris baru.
-                  </p>
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {[
-                      "{{nama}}",
-                      "{{judul_ujian}}",
-                      "{{nilai}}",
-                      "{{grade}}",
-                      "{{tanggal}}",
-                      "{{kode}}",
-                      "{{penyelenggara}}",
-                    ].map((tag) => (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => sisipkanPlaceholderDiKursor(tag)}
-                        title={`Sisipkan ${tag} di posisi kursor`}
-                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold transition-colors cursor-pointer ${
-                          tag === "{{grade}}"
-                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100"
-                            : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40"
-                        }`}
-                      >
-                        + {tag}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Font Family (15 Curated Google Fonts) */}
-                <div>
-                  <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
-                    Font Family (15 Google Fonts)
-                  </label>
-                  <select
-                    value={elemenTerpilih.font_family}
-                    onChange={(e) =>
-                      perbaruiElemen(elemenTerpilih.id, {
-                        font_family: e.target.value,
-                      })
-                    }
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold focus:border-[#2563eb] focus:outline-none"
-                  >
-                    {DAFTAR_GOOGLE_FONTS.map((font) => (
-                      <option key={font} value={font} style={{ fontFamily: font }}>
-                        {font}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Ukuran Font & Warna */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
-                      Ukuran (pt)
-                    </label>
-                    <input
-                      type="number"
-                      min={8}
-                      max={72}
-                      value={elemenTerpilih.font_size_pt}
-                      onChange={(e) =>
-                        perbaruiElemen(elemenTerpilih.id, {
-                          font_size_pt: Number(e.target.value),
-                        })
-                      }
-                      className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-bold focus:border-[#2563eb] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
-                      Warna Teks
-                    </label>
-                    <PemilihWarnaSertifikat
-                      nilai={elemenTerpilih.warna}
-                      onChange={(hexBaru) =>
-                        perbaruiElemen(elemenTerpilih.id, { warna: hexBaru })
-                      }
-                      onAktifkanPipetCanvas={aktifkanPipetCanvas}
-                    />
-                  </div>
-                </div>
-
-                {/* Gaya & Ketebalan Font */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
-                      Ketebalan
-                    </label>
-                    <select
-                      value={elemenTerpilih.font_weight}
-                      onChange={(e) =>
-                        perbaruiElemen(elemenTerpilih.id, {
-                          font_weight: e.target.value as any,
-                        })
-                      }
-                      className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold"
-                    >
-                      <option value="normal">Normal (400)</option>
-                      <option value="600">Semi Bold (600)</option>
-                      <option value="bold">Bold (700)</option>
-                      <option value="800">Extra Bold (800)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
-                      Gaya Font
-                    </label>
-                    <select
-                      value={elemenTerpilih.font_style}
-                      onChange={(e) =>
-                        perbaruiElemen(elemenTerpilih.id, {
-                          font_style: e.target.value as any,
-                        })
-                      }
-                      className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold"
-                    >
-                      <option value="normal">Normal</option>
-                      <option value="italic">Italic (Miring)</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Perataan Teks & Word Wrap */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
-                      Rata Teks
-                    </label>
-                    <select
-                      value={elemenTerpilih.text_align}
-                      onChange={(e) =>
-                        perbaruiElemen(elemenTerpilih.id, {
-                          text_align: e.target.value as any,
-                        })
-                      }
-                      className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold"
-                    >
-                      <option value="center">Tengah (Center)</option>
-                      <option value="left">Kiri (Left)</option>
-                      <option value="right">Kanan (Right)</option>
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col justify-end">
-                    <label className="flex items-center gap-2 cursor-pointer pb-2.5">
-                      <input
-                        type="checkbox"
-                        checked={elemenTerpilih.word_wrap}
+                    {/* Font Family (15 Curated Google Fonts) */}
+                    <div>
+                      <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
+                        Font Family (15 Google Fonts)
+                      </label>
+                      <select
+                        value={elemenTerpilih.font_family}
                         onChange={(e) =>
                           perbaruiElemen(elemenTerpilih.id, {
-                            word_wrap: e.target.checked,
+                            font_family: e.target.value,
                           })
                         }
-                        className="h-4 w-4 rounded accent-[#2563eb]"
-                      />
-                      <span className="font-bold text-slate-800 dark:text-slate-200">
-                        Word Wrap
-                      </span>
-                    </label>
-                  </div>
-                </div>
+                        className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold focus:border-[#2563eb] focus:outline-none"
+                      >
+                        {DAFTAR_GOOGLE_FONTS.map((font) => (
+                          <option key={font} value={font} style={{ fontFamily: font }}>
+                            {font}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Ukuran Font & Warna */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
+                          Ukuran (pt)
+                        </label>
+                        <input
+                          type="number"
+                          min={8}
+                          max={72}
+                          value={elemenTerpilih.font_size_pt}
+                          onChange={(e) =>
+                            perbaruiElemen(elemenTerpilih.id, {
+                              font_size_pt: Number(e.target.value),
+                            })
+                          }
+                          className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-bold focus:border-[#2563eb] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
+                          Warna Teks
+                        </label>
+                        <PemilihWarnaSertifikat
+                          nilai={elemenTerpilih.warna}
+                          onChange={(hexBaru) =>
+                            perbaruiElemen(elemenTerpilih.id, { warna: hexBaru })
+                          }
+                          onAktifkanPipetCanvas={aktifkanPipetCanvas}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Gaya & Ketebalan Font */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
+                          Ketebalan
+                        </label>
+                        <select
+                          value={elemenTerpilih.font_weight}
+                          onChange={(e) =>
+                            perbaruiElemen(elemenTerpilih.id, {
+                              font_weight: e.target.value as any,
+                            })
+                          }
+                          className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold"
+                        >
+                          <option value="normal">Normal (400)</option>
+                          <option value="600">Semi Bold (600)</option>
+                          <option value="bold">Bold (700)</option>
+                          <option value="800">Extra Bold (800)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
+                          Gaya Font
+                        </label>
+                        <select
+                          value={elemenTerpilih.font_style}
+                          onChange={(e) =>
+                            perbaruiElemen(elemenTerpilih.id, {
+                              font_style: e.target.value as any,
+                            })
+                          }
+                          className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold"
+                        >
+                          <option value="normal">Normal</option>
+                          <option value="italic">Italic (Miring)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Perataan Teks & Word Wrap */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-1.5">
+                          Rata Teks
+                        </label>
+                        <select
+                          value={elemenTerpilih.text_align}
+                          onChange={(e) =>
+                            perbaruiElemen(elemenTerpilih.id, {
+                              text_align: e.target.value as any,
+                            })
+                          }
+                          className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold"
+                        >
+                          <option value="center">Tengah (Center)</option>
+                          <option value="left">Kiri (Left)</option>
+                          <option value="right">Kanan (Right)</option>
+                        </select>
+                      </div>
+
+                      <div className="flex flex-col justify-end">
+                        <label className="flex items-center gap-2 cursor-pointer pb-2.5">
+                          <input
+                            type="checkbox"
+                            checked={elemenTerpilih.word_wrap}
+                            onChange={(e) =>
+                              perbaruiElemen(elemenTerpilih.id, {
+                                word_wrap: e.target.checked,
+                              })
+                            }
+                            className="h-4 w-4 rounded accent-[#2563eb]"
+                          />
+                          <span className="font-bold text-slate-800 dark:text-slate-200">
+                            Word Wrap
+                          </span>
+                        </label>
+                      </div>
+                    </div>
                   </>
                 )}
 
