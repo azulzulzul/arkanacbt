@@ -106,16 +106,24 @@ export function buatOpsiUbinKata(params: {
   ];
   const kunciTerpakai = new Set<string>([kunciTarget]);
   const labelTerpakai = new Set<string>([labelTarget]);
+  const kerangkaTerpakai = new Set<string>([kerangkaTarget]);
 
   const tambahJikaUnik = (item: ItemKataIndeks | undefined): boolean => {
     if (!item || !item.t) return false;
     const labelItem = hapusTandaWaqaf(item.t);
     const kunciItem = normalisasiKunciHarakat(item.t);
-    if (!labelItem || kunciTerpakai.has(kunciItem) || labelTerpakai.has(labelItem)) {
+    const kerangkaItem = kerangkaHuruf(item.t);
+    if (
+      !labelItem ||
+      kunciTerpakai.has(kunciItem) ||
+      labelTerpakai.has(labelItem) ||
+      (kerangkaItem && kerangkaTerpakai.has(kerangkaItem))
+    ) {
       return false;
     }
     kunciTerpakai.add(kunciItem);
     labelTerpakai.add(labelItem);
+    if (kerangkaItem) kerangkaTerpakai.add(kerangkaItem);
     terpilih.push({
       id: `opt-${terpilih.length}-${kunciItem}`,
       label: labelItem,

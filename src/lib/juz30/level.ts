@@ -19,7 +19,7 @@ export function ambilAturanUkuranLevel(jumlahKata: number): AturanUkuranLevel {
     return {
       kelas: "standar",
       nyawaMenghafal: 5,
-      nyawaMurojaah: 3,
+      nyawaMurojaah: 5,
       kuotaHint: 3,
       pakaiCheckpoint: false,
       batasSalahBintang3: 0,
@@ -30,7 +30,7 @@ export function ambilAturanUkuranLevel(jumlahKata: number): AturanUkuranLevel {
     return {
       kelas: "menengah_panjang",
       nyawaMenghafal: 6,
-      nyawaMurojaah: 4,
+      nyawaMurojaah: 6,
       kuotaHint: 4,
       pakaiCheckpoint: jumlahKata > 80,
       batasSalahBintang3: jumlahKata > 80 ? 1 : 0,
@@ -40,7 +40,7 @@ export function ambilAturanUkuranLevel(jumlahKata: number): AturanUkuranLevel {
   return {
     kelas: "full_panjang",
     nyawaMenghafal: 7,
-    nyawaMurojaah: 5,
+    nyawaMurojaah: 7,
     kuotaHint: 5,
     pakaiCheckpoint: true,
     batasSalahBintang3: 1,

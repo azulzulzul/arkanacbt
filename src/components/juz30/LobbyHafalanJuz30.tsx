@@ -522,7 +522,7 @@ export default function LobbyHafalanJuz30({
                         : "text-slate-600 dark:text-slate-300"
                     }`}
                   >
-                    Menghafal (Bayangan)
+                    Menghafal
                   </button>
                   <button
                     type="button"
@@ -533,9 +533,14 @@ export default function LobbyHafalanJuz30({
                         : "text-slate-600 dark:text-slate-300"
                     }`}
                   >
-                    Murojaah (Bintang Emas)
+                    Murojaah
                   </button>
                 </div>
+                <p className="mt-2 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {modeSheet === "menghafal"
+                    ? "Dengan bantuan bayangan huruf tipis sebagai panduan."
+                    : "Tanpa bantuan bayangan huruf — uji hafalan murni."}
+                </p>
               </div>
 
               {/* Daftar Level */}
