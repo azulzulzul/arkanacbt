@@ -124,7 +124,11 @@ export default function TombolJuz30Melayang({
 
   return (
     <div ref={pillRef}>
-      {/* Mobile (< lg): 2-tap compact (48px) serasi dengan Tanya Ustadz */}
+      <motion.div
+        animate={{ y: [0, -5, 0] }}
+        transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+      >
+        {/* Mobile (< lg): 2-tap compact (48px) serasi dengan Tanya Ustadz */}
       <motion.button
         type="button"
         layout
@@ -170,6 +174,7 @@ export default function TombolJuz30Melayang({
         </span>
         <SparkleHiasan />
       </button>
+      </motion.div>
     </div>
   );
 }
