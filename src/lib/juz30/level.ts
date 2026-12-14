@@ -33,7 +33,7 @@ export function ambilAturanUkuranLevel(jumlahKata: number): AturanUkuranLevel {
       nyawaMurojaah: 6,
       kuotaHint: 4,
       pakaiCheckpoint: jumlahKata > 80,
-      batasSalahBintang3: jumlahKata > 80 ? 1 : 0,
+      batasSalahBintang3: 0,
       batasSalahBintang2: jumlahKata > 80 ? 2 : 1,
     };
   }
@@ -43,7 +43,7 @@ export function ambilAturanUkuranLevel(jumlahKata: number): AturanUkuranLevel {
     nyawaMurojaah: 7,
     kuotaHint: 5,
     pakaiCheckpoint: true,
-    batasSalahBintang3: 1,
+    batasSalahBintang3: 0,
     batasSalahBintang2: 2,
   };
 }

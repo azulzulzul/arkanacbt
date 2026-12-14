@@ -950,7 +950,7 @@ export default function ArenaBermainJuz30({
               disabled={sisaHint <= 0 || statusGame !== "main"}
               title={
                 mode === "menghafal"
-                  ? "Sorot jawaban benar"
+                  ? "Sorot jawaban benar (membatasi maks. 2 Bintang)"
                   : "Intip bayangan kata aktif 1,2 detik (membatasi maks. 2 Bintang Emas)"
               }
               className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 text-xs font-black text-amber-800 dark:text-amber-300 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
@@ -1136,6 +1136,16 @@ export default function ArenaBermainJuz30({
                 </span>
               )}
             </div>
+
+            {bintangFinal < 3 && jumlahSalah === 0 && !pakaiCheckpoint && (
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                {jumlahHintDipakai > 0
+                  ? "Tips 3★: selesaikan tanpa memakai bantuan Hint."
+                  : mode === "murojaah"
+                  ? "Tips 3★: jawab minimal 50% kata dengan cepat & lancar."
+                  : null}
+              </p>
+            )}
 
             {hasilServer?.pesanSync && (
               <p className="text-[11px] text-amber-600 dark:text-amber-400">

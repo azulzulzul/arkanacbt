@@ -59,16 +59,22 @@ export function hitungBintangDanXp(params: {
   let bintang: 1 | 2 | 3 = 1;
 
   if (!pakaiCheckpoint) {
-    const memenuhiBintang3Akurasi =
-      salahAman <= aturan.batasSalahBintang3 &&
-      (kataAman <= 80 || akurasi >= 0.98);
-    const memenuhiBintang3Hint = mode === "menghafal" ? true : hintAman === 0;
+    // Syarat ketat 3 Bintang: 0 salah di semua level, 0 hint di semua mode,
+    // dan khusus Murojaah minimal 50% kata dijawab cepat (lancar tanpa jeda ragu).
+    const memenuhiBintang3Akurasi = salahAman <= aturan.batasSalahBintang3;
+    const memenuhiBintang3Hint = hintAman === 0;
+    const memenuhiBintang3Kecepatan =
+      mode === "menghafal" ? true : cepatAman >= Math.ceil(kataAman * 0.5);
 
-    if (memenuhiBintang3Akurasi && memenuhiBintang3Hint) {
+    if (
+      memenuhiBintang3Akurasi &&
+      memenuhiBintang3Hint &&
+      memenuhiBintang3Kecepatan
+    ) {
       bintang = 3;
     } else if (
       salahAman <= aturan.batasSalahBintang2 ||
-      (mode === "murojaah" && memenuhiBintang3Akurasi && hintAman > 0)
+      memenuhiBintang3Akurasi
     ) {
       bintang = 2;
     } else {
