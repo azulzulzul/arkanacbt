@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/cek-atribusi.mjs && node scripts/gabung-sql.mjs --cek",
+    "prebuild": "node scripts/cek-atribusi.mjs && node scripts/gabung-sql.mjs --cek && node scripts/cek-juz30.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
