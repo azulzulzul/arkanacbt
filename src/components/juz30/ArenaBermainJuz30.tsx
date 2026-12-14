@@ -100,7 +100,7 @@ export default function ArenaBermainJuz30({
 
   const nyawaAwal =
     mode === "murojaah" ? aturan.nyawaMurojaah : aturan.nyawaMenghafal;
-  const batasCepatMs = mode === "murojaah" ? 2500 : 3500;
+  const batasCepatMs = mode === "murojaah" ? 2500 : 3000;
 
   // State Gameplay
   const [indeksAktif, setIndeksAktif] = useState(0);
@@ -111,6 +111,7 @@ export default function ArenaBermainJuz30({
   const [salahBerturutSlot, setSalahBerturutSlot] = useState(0);
   const [ayatSalahSet, setAyatSalahSet] = useState<number[]>([]);
   const [combo, setCombo] = useState(0);
+  const [comboCepat, setComboCepat] = useState(0);
   const [comboMaks, setComboMaks] = useState(0);
   const [jumlahCepat, setJumlahCepat] = useState(0);
   const [pakaiCheckpoint, setPakaiCheckpoint] = useState(false);
@@ -125,6 +126,12 @@ export default function ArenaBermainJuz30({
   const [feedbackMelayang, setFeedbackMelayang] = useState<{
     id: number;
     teks: string;
+  } | null>(null);
+  const [popUpComboCepat, setPopUpComboCepat] = useState<{
+    id: number;
+    teks: string;
+    subTeks: string;
+    tema: "emerald" | "amber" | "rose" | "gold";
   } | null>(null);
 
   // State Lifecycle & Modal
@@ -214,12 +221,19 @@ export default function ArenaBermainJuz30({
     return () => window.removeEventListener("popstate", onPopState);
   }, [statusGame, indeksAktif, router]);
 
-  // Auto-scroll lembut menjaga kata aktif tetap di tengah mushaf
+  // Auto-hide pop-up kartun combo kecepatan agar selalu bersih & tidak mengganggu
+  useEffect(() => {
+    if (!popUpComboCepat) return;
+    const timer = setTimeout(() => setPopUpComboCepat(null), 1150);
+    return () => clearTimeout(timer);
+  }, [popUpComboCepat]);
+
+  // Auto-scroll lembut menjaga baris aktif selalu menempel dekat panel ubin di bawah
   useEffect(() => {
     if (slotAktifRef.current) {
       slotAktifRef.current.scrollIntoView({
         behavior: "smooth",
-        block: "center",
+        block: "end",
       });
     }
   }, [indeksAktif]);
@@ -349,17 +363,31 @@ export default function ArenaBermainJuz30({
       const selisihMs = Date.now() - waktuSlotMulaiRef.current;
       const dapatCepat = !sedangGracefulPeek && selisihMs <= batasCepatMs;
       const comboBaru = sedangGracefulPeek ? 0 : combo + 1;
+      const comboCepatBaru = dapatCepat ? comboCepat + 1 : 0;
       const comboMaksBaru = Math.max(comboMaks, comboBaru);
       const jumlahCepatBaru = jumlahCepat + (dapatCepat ? 1 : 0);
 
-      putarSfxBenar(sfxAktif, Math.max(1, comboBaru));
-      getarRingan(15);
+      const adalahMilestoneCepat = comboCepatBaru >= 5 && comboCepatBaru % 5 === 0;
+      putarSfxBenar(sfxAktif, adalahMilestoneCepat ? comboBaru + 4 : Math.max(1, comboBaru));
+      getarRingan(adalahMilestoneCepat ? [15, 25, 22] : 15);
 
-      const { label: labelCombo } = hitungMultiplierCombo(comboBaru);
-      if (comboBaru >= 5 && comboBaru % 5 === 0 && labelCombo) {
-        setFeedbackMelayang({ id: Date.now(), teks: `🔥 x${comboBaru} ${labelCombo}` });
-      } else if (dapatCepat) {
-        setFeedbackMelayang({ id: Date.now(), teks: "+Cepat!" });
+      if (adalahMilestoneCepat) {
+        const konfigurasi =
+          comboCepatBaru >= 20
+            ? { teks: "MasyaAllah!", subTeks: `👑 ${comboCepatBaru}× CEPAT!`, tema: "gold" as const }
+            : comboCepatBaru >= 15
+              ? { teks: "MasyaAllah!", subTeks: `🔥 ${comboCepatBaru}× CEPAT!`, tema: "rose" as const }
+              : comboCepatBaru >= 10
+                ? { teks: "MasyaAllah!", subTeks: `🌟 ${comboCepatBaru}× CEPAT!`, tema: "amber" as const }
+                : { teks: "MasyaAllah!", subTeks: `⚡ ${comboCepatBaru}× CEPAT!`, tema: "emerald" as const };
+        setPopUpComboCepat({ id: Date.now(), ...konfigurasi });
+      } else {
+        const { label: labelCombo } = hitungMultiplierCombo(comboBaru);
+        if (comboBaru >= 5 && comboBaru % 5 === 0 && labelCombo) {
+          setFeedbackMelayang({ id: Date.now(), teks: `🔥 x${comboBaru} ${labelCombo}` });
+        } else if (dapatCepat) {
+          setFeedbackMelayang({ id: Date.now(), teks: "+Cepat!" });
+        }
       }
 
       const indeksBerikut = indeksAktif + 1;
@@ -371,6 +399,7 @@ export default function ArenaBermainJuz30({
       }
 
       setCombo(comboBaru);
+      setComboCepat(comboCepatBaru);
       setComboMaks(comboMaksBaru);
       setJumlahCepat(jumlahCepatBaru);
       setSalahBerturutSlot(0);
@@ -418,6 +447,7 @@ export default function ArenaBermainJuz30({
       setJumlahSalah(salahBaru);
       setNyawa(nyawaBaru);
       setCombo(0);
+      setComboCepat(0);
       setSalahBerturutSlot(salahSlotBaru);
       setAyatSalahSet((prev) =>
         prev.includes(tokenAktif.nomorAyat) ? prev : [...prev, tokenAktif.nomorAyat]
@@ -464,7 +494,9 @@ export default function ArenaBermainJuz30({
     setSalahBerturutSlot(0);
     setAyatSalahSet([]);
     setCombo(0);
+    setComboCepat(0);
     setComboMaks(0);
+    setPopUpComboCepat(null);
     setJumlahCepat(0);
     setPakaiCheckpoint(false);
     setCheckpointTercapai(0);
@@ -481,6 +513,7 @@ export default function ArenaBermainJuz30({
     setNyawa(nyawaAwal);
     setSalahBerturutSlot(0);
     setCombo(0);
+    setComboCepat(0);
     setPakaiCheckpoint(true);
     setSedangGracefulPeek(false);
     setTampilIntipMurojaah(false);
@@ -684,9 +717,105 @@ export default function ArenaBermainJuz30({
         </div>
       </header>
 
-      {/* 2. AREA MUSHAF (Flexible Scrollable Card) */}
-      <main className="relative flex-1 min-h-0 overflow-y-auto px-3 sm:px-5 py-3">
-        <div className="max-w-2xl mx-auto">
+      {/* 2. AREA MUSHAF (Menempel di atas Word Bank — nol ruang kosong) */}
+      <main className="relative flex-1 min-h-0 flex flex-col justify-end px-2.5 sm:px-5 pt-2 pb-2">
+        <div className="w-full max-w-2xl mx-auto max-h-full flex flex-col min-h-0">
+          {/* Pop-Up Kartun Milestone Combo Kecepatan (MasyaAllah! / Tabarakallah! / dst.) */}
+          <AnimatePresence>
+            {popUpComboCepat && (
+              <motion.div
+                key={popUpComboCepat.id}
+                initial={{ opacity: 0, scale: 0.35, y: 24, rotate: -8 }}
+                animate={{
+                  opacity: [0, 1, 1, 0],
+                  scale: [0.35, 1.16, 0.97, 1.04],
+                  y: [24, -6, -12, -26],
+                  rotate: [-8, 2, -2, -1],
+                }}
+                exit={{ opacity: 0, scale: 0.85, y: -32 }}
+                transition={{ duration: 1.1, times: [0, 0.24, 0.78, 1], ease: "easeOut" }}
+                className="pointer-events-none fixed inset-x-0 top-[34%] z-40 flex items-center justify-center px-4"
+              >
+                <div className="relative flex flex-col items-center">
+                  {/* Partikel Bintang & Mini-Confetti Radial */}
+                  {[
+                    { dx: -92, dy: -46, rot: -45, warna: "#FBBF24", bentuk: "star" },
+                    { dx: 96, dy: -42, rot: 40, warna: "#10B981", bentuk: "star" },
+                    { dx: -108, dy: 8, rot: -70, warna: "#38BDF8", bentuk: "confetti" },
+                    { dx: 110, dy: 12, rot: 65, warna: "#F43F5E", bentuk: "confetti" },
+                    { dx: -68, dy: -68, rot: -25, warna: "#34D399", bentuk: "dot" },
+                    { dx: 72, dy: -64, rot: 30, warna: "#F59E0B", bentuk: "dot" },
+                    { dx: -76, dy: 44, rot: -55, warna: "#FBBF24", bentuk: "confetti" },
+                    { dx: 78, dy: 42, rot: 55, warna: "#A855F7", bentuk: "confetti" },
+                    { dx: 0, dy: -74, rot: 15, warna: "#FDE047", bentuk: "star" },
+                    { dx: 0, dy: 58, rot: -20, warna: "#34D399", bentuk: "dot" },
+                  ].map((p, idx) => (
+                    <motion.span
+                      key={idx}
+                      initial={{ x: 0, y: 0, scale: 0, opacity: 1, rotate: 0 }}
+                      animate={{
+                        x: p.dx,
+                        y: p.dy,
+                        scale: [0, 1.2, 0.8, 0],
+                        opacity: [1, 1, 0.9, 0],
+                        rotate: p.rot * 2.5,
+                      }}
+                      transition={{ duration: 0.9, ease: "easeOut", delay: 0.04 }}
+                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                      style={{ color: p.warna }}
+                    >
+                      {p.bentuk === "star" ? (
+                        <span className="block text-xl sm:text-2xl leading-none drop-shadow-xs">
+                          ✦
+                        </span>
+                      ) : p.bentuk === "confetti" ? (
+                        <span
+                          className="block h-2.5 w-4 rounded-[3px] shadow-xs"
+                          style={{ backgroundColor: p.warna }}
+                        />
+                      ) : (
+                        <span
+                          className="block h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: p.warna }}
+                        />
+                      )}
+                    </motion.span>
+                  ))}
+
+                  {/* Stiker Teks Kartun Tebal dengan Outline Putih + 3D Drop Shadow */}
+                  <div
+                    className={`relative rounded-3xl border-[3px] border-white px-6 py-2 shadow-[0_10px_0_rgba(15,23,42,0.18),0_18px_32px_rgba(15,23,42,0.22)] ${
+                      popUpComboCepat.tema === "gold"
+                        ? "bg-gradient-to-b from-yellow-300 via-amber-400 to-amber-500 text-amber-950"
+                        : popUpComboCepat.tema === "rose"
+                          ? "bg-gradient-to-b from-fuchsia-500 via-rose-500 to-orange-500 text-white"
+                          : popUpComboCepat.tema === "amber"
+                            ? "bg-gradient-to-b from-amber-400 via-orange-500 to-orange-600 text-white"
+                            : "bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white"
+                    }`}
+                  >
+                    <span
+                      className="block text-2xl sm:text-3xl font-black tracking-tight leading-none select-none"
+                      style={{
+                        textShadow:
+                          popUpComboCepat.tema === "gold"
+                            ? "0 2px 0 rgba(255,255,255,0.85)"
+                            : "0 3px 0 rgba(15,23,42,0.28)",
+                      }}
+                    >
+                      {popUpComboCepat.teks}
+                    </span>
+                  </div>
+
+                  {/* Pill Sub-Label Kecepatan */}
+                  <span className="-mt-2.5 z-10 rounded-full border-2 border-white bg-slate-900 px-3 py-0.5 text-[11px] font-black tracking-wide text-amber-300 shadow-md">
+                    {popUpComboCepat.subTeks}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {/* Floating Feedback Combo / Checkpoint */}
           <AnimatePresence>
             {feedbackMelayang && (
@@ -705,46 +834,80 @@ export default function ArenaBermainJuz30({
             )}
           </AnimatePresence>
 
-          {/* Kartu Kertas Mushaf */}
-          <div className="rounded-3xl border border-[#E7E0D0] dark:border-slate-800 bg-[#FFFDF7] dark:bg-[#131A29] shadow-md p-4 sm:p-6 space-y-4">
-            {/* Banner Nama Surat Arab */}
-            <div className="rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 py-2 px-4 text-center shadow-xs">
-              <h1
-                dir="rtl"
-                className="text-2xl sm:text-3xl font-bold text-white leading-tight"
-                style={{ fontFamily: "var(--font-mushaf), serif" }}
-              >
-                سورة {surat.nama_arab}
-              </h1>
+          {/* Kartu Kertas Mushaf (Menempel ke panel ubin, header melipat otomatis saat mulai) */}
+          <div className="flex flex-col max-h-full min-h-0 rounded-2xl sm:rounded-3xl border border-[#E7E0D0] dark:border-slate-800 bg-[#FFFDF7] dark:bg-[#131A29] shadow-md overflow-hidden">
+            {/* Header Surat: Penuh di awal, otomatis melipat ramping setelah kata pertama */}
+            <div className="shrink-0 px-3.5 sm:px-6 pt-3 sm:pt-4">
+              {indeksAktif === 0 ? (
+                <motion.div
+                  key="header-penuh"
+                  initial={{ opacity: 0.9 }}
+                  animate={{ opacity: 1 }}
+                  className="space-y-2.5 pb-2"
+                >
+                  <div className="rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 py-1.5 sm:py-2 px-4 text-center shadow-xs">
+                    <h1
+                      dir="rtl"
+                      className="text-xl sm:text-3xl font-bold text-white leading-tight"
+                      style={{ fontFamily: "var(--font-mushaf), serif" }}
+                    >
+                      سورة {surat.nama_arab}
+                    </h1>
+                  </div>
+                  {level.tampilkan_basmalah ? (
+                    <p
+                      dir="rtl"
+                      className="text-center text-lg sm:text-2xl font-bold text-emerald-900 dark:text-emerald-300/90 leading-relaxed"
+                      style={{ fontFamily: "var(--font-mushaf), serif" }}
+                    >
+                      {surat.basmalah}
+                    </p>
+                  ) : (
+                    <div className="text-center">
+                      <span className="inline-block rounded-full bg-amber-100/80 dark:bg-slate-800 px-3 py-0.5 text-[11px] font-bold text-amber-900 dark:text-slate-300">
+                        Lanjutan Ayat {level.ayat_mulai}–{level.ayat_akhir}
+                      </span>
+                    </div>
+                  )}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="header-ringkas"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-emerald-700/95 dark:bg-emerald-900/70 px-3 py-1 text-white shadow-xs"
+                >
+                  <span className="text-[11px] font-bold text-emerald-100">
+                    Ayat {level.ayat_mulai}–{level.ayat_akhir}
+                  </span>
+                  <span
+                    dir="rtl"
+                    className="text-base sm:text-lg font-bold leading-none"
+                    style={{ fontFamily: "var(--font-mushaf), serif" }}
+                  >
+                    سورة {surat.nama_arab}
+                  </span>
+                </motion.div>
+              )}
             </div>
 
-            {/* Basmalah HANYA di Level 1 & Full Surat; Level 2+ tampilkan penanda lanjutan */}
-            {level.tampilkan_basmalah ? (
-              <p
+            {/* Jendela Teks Ayat Mengalir RTL (dengan gradasi pudar halus di tepi atas) */}
+            <div className="relative flex-1 min-h-0 overflow-y-auto px-3.5 sm:px-6 pt-2 pb-3.5 sm:pb-5">
+              {/* Gradien pudar tepi atas agar baris lama menghilang halus */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none sticky top-0 -mx-3.5 sm:-mx-6 h-4 -mb-4 z-10 bg-gradient-to-b from-[#FFFDF7] dark:from-[#131A29] to-transparent"
+              />
+              <div
                 dir="rtl"
-                className="text-center text-xl sm:text-2xl font-bold text-emerald-900 dark:text-emerald-300/90 leading-relaxed"
-                style={{ fontFamily: "var(--font-mushaf), serif" }}
+                className="text-right text-[23px] sm:text-[28px] font-bold leading-[2.3] tracking-normal"
+                style={{
+                  fontFamily: "var(--font-mushaf), serif",
+                  backgroundImage:
+                    "repeating-linear-gradient(to bottom, transparent 0, transparent calc(2.3em - 1px), rgba(148,163,184,0.22) calc(2.3em - 1px), rgba(148,163,184,0.22) 2.3em)",
+                }}
               >
-                {surat.basmalah}
-              </p>
-            ) : (
-              <div className="text-center">
-                <span className="inline-block rounded-full bg-amber-100/80 dark:bg-slate-800 px-3 py-0.5 text-[11px] font-bold text-amber-900 dark:text-slate-300">
-                  Lanjutan Ayat {level.ayat_mulai}–{level.ayat_akhir}
-                </span>
-              </div>
-            )}
-
-            {/* Area Teks Ayat Mengalir RTL */}
-            <div
-              dir="rtl"
-              className="text-right text-[25px] sm:text-[29px] font-bold leading-[2.4] tracking-normal"
-              style={{
-                fontFamily: "var(--font-mushaf), serif",
-                backgroundImage:
-                  "repeating-linear-gradient(to bottom, transparent 0, transparent calc(2.4em - 1px), rgba(148,163,184,0.22) calc(2.4em - 1px), rgba(148,163,184,0.22) 2.4em)",
-              }}
-            >
               {daftarToken.map((tok) => {
                 const sudahTerisi = tok.indeks < indeksAktif;
                 const adalahAktif = tok.indeks === indeksAktif;
@@ -758,7 +921,7 @@ export default function ArenaBermainJuz30({
                     ) : adalahAktif ? (
                       <span
                         ref={slotAktifRef}
-                        className="inline-block mx-1 px-2.5 py-0.5 rounded-xl bg-[#FEF08A] dark:bg-amber-400/25 ring-2 ring-amber-400/80 text-slate-900 dark:text-amber-100 transition-all min-w-[2.5rem] text-center"
+                        className="inline-block scroll-mb-4 mx-1 px-2.5 py-0.5 rounded-xl bg-[#FEF08A] dark:bg-amber-400/25 ring-2 ring-amber-400/80 text-slate-900 dark:text-amber-100 transition-all min-w-[2.5rem] text-center"
                       >
                         {mode === "menghafal" ? (
                           <span className="opacity-15">{tok.teksAsli}</span>
@@ -794,16 +957,17 @@ export default function ArenaBermainJuz30({
                   </span>
                 );
               })}
+              </div>
             </div>
           </div>
         </div>
       </main>
 
       {/* 3. WORD BANK BOTTOM PANEL (Grid 3x2 — 6 Ubin Tactile 3D) */}
-      <section className="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200/90 dark:border-slate-800 px-3 sm:px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
-        <div className="max-w-2xl mx-auto space-y-2.5">
+      <section className="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200/90 dark:border-slate-800 px-2.5 sm:px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
+        <div className="max-w-2xl mx-auto space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold text-slate-600 dark:text-slate-300">
+            <span className="text-[11px] sm:text-xs font-extrabold text-slate-600 dark:text-slate-300">
               👆 Ketuk kata berikutnya ({indeksAktif}/{daftarToken.length})
             </span>
 
@@ -817,7 +981,7 @@ export default function ArenaBermainJuz30({
                   ? "Sorot jawaban benar"
                   : "Intip bayangan kata aktif 1,2 detik (membatasi maks. 2 Bintang Emas)"
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 px-3 py-1.5 text-xs font-black text-amber-800 dark:text-amber-300 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 text-xs font-black text-amber-800 dark:text-amber-300 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               <Lightbulb className="h-3.5 w-3.5 fill-amber-400 text-amber-600" />
               <span>{sisaHint}</span>
