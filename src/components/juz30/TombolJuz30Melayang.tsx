@@ -7,6 +7,44 @@ import { BookOpen, Sparkles } from "lucide-react";
 
 const KUNCI_CACHE_STATUS = "arkana_juz30_aktif_cache";
 
+function SparkleHiasan() {
+  return (
+    <>
+      {/* Sparkling besar kanan atas */}
+      <motion.span
+        aria-hidden="true"
+        animate={{
+          opacity: [0.35, 1, 0.35],
+          scale: [0.8, 1.2, 0.8],
+          rotate: [0, 14, 0],
+        }}
+        transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute -top-1.5 -right-1 text-amber-300 drop-shadow-[0_1px_4px_rgba(251,191,36,0.9)]"
+      >
+        <Sparkles className="h-4 w-4 fill-amber-300" />
+      </motion.span>
+      {/* Sparkling kecil kiri bawah */}
+      <motion.span
+        aria-hidden="true"
+        animate={{
+          opacity: [0.3, 1, 0.3],
+          scale: [0.75, 1.15, 0.75],
+          rotate: [0, -14, 0],
+        }}
+        transition={{
+          duration: 1.6,
+          delay: 0.8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="pointer-events-none absolute -bottom-1 -left-1 text-amber-200 drop-shadow-[0_1px_3px_rgba(251,191,36,0.85)]"
+      >
+        <Sparkles className="h-3 w-3 fill-amber-200" />
+      </motion.span>
+    </>
+  );
+}
+
 export default function TombolJuz30Melayang({
   aktifDariServer,
 }: {
@@ -86,7 +124,7 @@ export default function TombolJuz30Melayang({
 
   return (
     <div ref={pillRef}>
-      {/* Mobile (< lg): 2-tap compact (44px) agar tidak menutupi konten */}
+      {/* Mobile (< lg): 2-tap compact (48px) serasi dengan Tanya Ustadz */}
       <motion.button
         type="button"
         layout
@@ -100,25 +138,23 @@ export default function TombolJuz30Melayang({
         }}
         aria-label={pillTerbuka ? "Buka Hafalan Juz 30" : "Hafalan Juz 30"}
         transition={{ type: "spring", stiffness: 420, damping: 30 }}
-        className="lg:hidden relative flex h-11 items-center gap-2 rounded-full bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-500 px-3 text-white shadow-[0_10px_24px_-6px_rgba(16,185,129,0.65)] ring-2 ring-white/85 dark:ring-slate-900/90 active:scale-95 transition-colors cursor-pointer"
+        className="lg:hidden relative flex h-12 items-center gap-2 rounded-full bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-500 px-3.5 text-white shadow-[0_12px_30px_-6px_rgba(16,185,129,0.65)] ring-2 ring-white/85 dark:ring-slate-900/90 active:scale-95 transition-colors cursor-pointer"
       >
-        <BookOpen className="h-4 w-4 shrink-0" />
+        <BookOpen className="h-5 w-5 shrink-0" />
         <AnimatePresence initial={false}>
           {pillTerbuka && (
             <motion.span
               initial={{ opacity: 0, width: 0 }}
               animate={{ opacity: 1, width: "auto" }}
               exit={{ opacity: 0, width: 0 }}
-              transition={{ duration: 0.18 }}
+              transition={{ duration: 0.2 }}
               className="overflow-hidden whitespace-nowrap text-xs font-extrabold tracking-wide"
             >
               Hafalan Juz 30
             </motion.span>
           )}
         </AnimatePresence>
-        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-amber-950 ring-2 ring-white dark:ring-slate-900">
-          <Sparkles className="h-2.5 w-2.5" />
-        </span>
+        <SparkleHiasan />
       </motion.button>
 
       {/* Desktop (>= lg): 1 klik langsung ke /hafalan */}
@@ -132,9 +168,7 @@ export default function TombolJuz30Melayang({
         <span className="text-xs font-extrabold tracking-wide whitespace-nowrap">
           Hafalan Juz 30
         </span>
-        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-amber-950">
-          <Sparkles className="h-2.5 w-2.5" />
-        </span>
+        <SparkleHiasan />
       </button>
     </div>
   );
