@@ -749,11 +749,6 @@ export default function ArenaBermainJuz30({
                 const sudahTerisi = tok.indeks < indeksAktif;
                 const adalahAktif = tok.indeks === indeksAktif;
 
-                // Mode Murojaah: Progressive Reveal (hanya tampil kata terjawab + 1 slot aktif -> 0 layout shift!)
-                if (mode === "murojaah" && tok.indeks > indeksAktif) {
-                  return null;
-                }
-
                 return (
                   <span key={tok.indeks} className="inline">
                     {sudahTerisi ? (
@@ -763,32 +758,39 @@ export default function ArenaBermainJuz30({
                     ) : adalahAktif ? (
                       <span
                         ref={slotAktifRef}
-                        className="inline-block mx-1 px-2.5 py-0.5 rounded-xl bg-[#FEF08A] dark:bg-amber-400/25 ring-2 ring-amber-400/80 text-slate-900 dark:text-amber-100 transition-all"
+                        className="inline-block mx-1 px-2.5 py-0.5 rounded-xl bg-[#FEF08A] dark:bg-amber-400/25 ring-2 ring-amber-400/80 text-slate-900 dark:text-amber-100 transition-all min-w-[2.5rem] text-center"
                       >
                         {mode === "menghafal" ? (
-                          <span className="opacity-30">{tok.teksAsli}</span>
+                          <span className="opacity-15">{tok.teksAsli}</span>
                         ) : tampilIntipMurojaah ? (
-                          <span className="opacity-55">{tok.teksAsli}</span>
+                          <span className="opacity-35">{tok.teksAsli}</span>
                         ) : (
-                          <span className="inline-block min-w-[3.2rem] text-center opacity-50">
-                            &nbsp;
+                          <span className="opacity-0 pointer-events-none" aria-hidden="true">
+                            {tok.teksAsli}
                           </span>
                         )}
                       </span>
+                    ) : mode === "menghafal" ? (
+                      // Mode Menghafal: bayangan huruf lebih tipis (~10% opasitas)
+                      <span className="inline-block px-1 text-slate-900/10 dark:text-slate-100/10">
+                        {tok.teksAsli}
+                      </span>
                     ) : (
-                      // Hanya tercapai di Mode Menghafal (Ghost Text ~20% opasitas)
-                      <span className="inline-block px-1 text-slate-900/20 dark:text-slate-100/20">
+                      // Mode Murojaah: ruang kata tetap terukur (0 layout shift) tapi huruf 100% tak terlihat
+                      <span
+                        className="inline-block px-1 text-transparent pointer-events-none"
+                        aria-hidden="true"
+                      >
                         {tok.teksAsli}
                       </span>
                     )}
 
-                    {/* Bulatan Nomor Ayat Arab setelah kata terakhir ayat */}
-                    {tok.adalahAkhirAyat &&
-                      (mode === "menghafal" || sudahTerisi) && (
-                        <span className="inline-flex items-center justify-center mx-1.5 h-7 min-w-7 px-1.5 rounded-full border-2 border-emerald-600/70 dark:border-emerald-400/60 text-sm font-bold text-emerald-700 dark:text-emerald-300 align-middle">
-                          {angkaArabIndik(tok.nomorAyat)}
-                        </span>
-                      )}
+                    {/* Bulatan Nomor Ayat Arab selalu tampil di kedua mode */}
+                    {tok.adalahAkhirAyat && (
+                      <span className="inline-flex items-center justify-center mx-1.5 h-7 min-w-7 px-1.5 rounded-full border-2 border-emerald-600/70 dark:border-emerald-400/60 text-sm font-bold text-emerald-700 dark:text-emerald-300 align-middle">
+                        {angkaArabIndik(tok.nomorAyat)}
+                      </span>
+                    )}
                   </span>
                 );
               })}
@@ -798,7 +800,7 @@ export default function ArenaBermainJuz30({
       </main>
 
       {/* 3. WORD BANK BOTTOM PANEL (Grid 3x2 — 6 Ubin Tactile 3D) */}
-      <section className="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200/90 dark:border-slate-800 px-3 sm:px-5 pt-3 pb-4 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
+      <section className="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200/90 dark:border-slate-800 px-3 sm:px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
         <div className="max-w-2xl mx-auto space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-slate-600 dark:text-slate-300">
@@ -845,12 +847,12 @@ export default function ArenaBermainJuz30({
                   transition={{ duration: 0.35 }}
                   dir="rtl"
                   style={{ fontFamily: "var(--font-mushaf), serif" }}
-                  className={`min-h-[58px] sm:min-h-[64px] rounded-2xl border px-1.5 py-2 font-bold leading-snug text-center transition-all active:translate-y-0.5 cursor-pointer flex items-center justify-center ${
+                  className={`min-h-[62px] sm:min-h-[68px] rounded-2xl border px-1.5 py-1.5 font-bold leading-[1.85] text-center transition-all active:translate-y-0.5 cursor-pointer flex items-center justify-center overflow-visible ${
                     panjang >= 15
-                      ? "text-[17px] sm:text-[21px]"
+                      ? "text-[16px] sm:text-[20px]"
                       : panjang >= 12
-                      ? "text-[19px] sm:text-[23px]"
-                      : "text-[22px] sm:text-[26px]"
+                      ? "text-[18px] sm:text-[22px]"
+                      : "text-[21px] sm:text-[25px]"
                   } ${
                     adalahSalah
                       ? "bg-rose-50 dark:bg-rose-950/60 border-rose-400 border-b-4 border-b-rose-500 text-rose-700 dark:text-rose-200"
@@ -859,7 +861,7 @@ export default function ArenaBermainJuz30({
                       : "bg-[#FFFBEB] dark:bg-slate-800 border-amber-200/90 dark:border-slate-700 border-b-4 border-b-amber-300/90 dark:border-b-slate-950 text-slate-900 dark:text-white hover:bg-amber-50 dark:hover:bg-slate-700"
                   }`}
                 >
-                  <span className="truncate max-w-full">{ubin.label}</span>
+                  <span className="whitespace-nowrap">{ubin.label}</span>
                 </motion.button>
               );
             })}

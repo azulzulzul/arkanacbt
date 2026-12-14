@@ -472,11 +472,11 @@ export default function LobbyHafalanJuz30({
         suratDipilih &&
         createPortal(
           <div
-            className="fixed inset-0 z-[75] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4"
+            className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-4 pb-[max(4.5rem,env(safe-area-inset-bottom))] sm:pb-4"
             onClick={() => setSuratDipilih(null)}
           >
             <div
-              className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col"
+              className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[80dvh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header Modal Surat */}
@@ -539,7 +539,7 @@ export default function LobbyHafalanJuz30({
               </div>
 
               {/* Daftar Level */}
-              <div className="p-5 space-y-2.5 overflow-y-auto">
+              <div className="p-4 sm:p-5 pb-6 space-y-2.5 overflow-y-auto">
                 {memuatLevel ? (
                   <p className="py-6 text-center text-xs text-slate-400">
                     Menyiapkan daftar level...
