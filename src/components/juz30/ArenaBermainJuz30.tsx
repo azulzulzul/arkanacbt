@@ -717,9 +717,9 @@ export default function ArenaBermainJuz30({
         </div>
       </header>
 
-      {/* 2. AREA MUSHAF (Menempel di atas Word Bank — nol ruang kosong) */}
-      <main className="relative flex-1 min-h-0 flex flex-col justify-end px-2.5 sm:px-5 pt-2 pb-2">
-        <div className="w-full max-w-2xl mx-auto max-h-full flex flex-col min-h-0">
+      {/* 2. AREA MUSHAF (Tinggi natural untuk surat pendek, otomatis scroll untuk surat panjang) */}
+      <main className="relative flex-initial min-h-0 flex flex-col px-3 sm:px-5 pt-3 pb-1.5">
+        <div className="w-full max-w-2xl mx-auto flex flex-col min-h-0 max-h-full">
           {/* Pop-Up Kartun Milestone Combo Kecepatan (MasyaAllah! / Tabarakallah! / dst.) */}
           <AnimatePresence>
             {popUpComboCepat && (
@@ -834,61 +834,33 @@ export default function ArenaBermainJuz30({
             )}
           </AnimatePresence>
 
-          {/* Kartu Kertas Mushaf (Menempel ke panel ubin, header melipat otomatis saat mulai) */}
+          {/* Kartu Kertas Mushaf */}
           <div className="flex flex-col max-h-full min-h-0 rounded-2xl sm:rounded-3xl border border-[#E7E0D0] dark:border-slate-800 bg-[#FFFDF7] dark:bg-[#131A29] shadow-md overflow-hidden">
-            {/* Header Surat: Penuh di awal, otomatis melipat ramping setelah kata pertama */}
-            <div className="shrink-0 px-3.5 sm:px-6 pt-3 sm:pt-4">
-              {indeksAktif === 0 ? (
-                <motion.div
-                  key="header-penuh"
-                  initial={{ opacity: 0.9 }}
-                  animate={{ opacity: 1 }}
-                  className="space-y-2.5 pb-2"
+            {/* Header Surat Ramping & Konsisten (agar posisi ubin tidak melompat saat mulai) */}
+            <div className="shrink-0 px-3.5 sm:px-6 pt-3 sm:pt-4 space-y-2 pb-1">
+              <div className="rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 py-1.5 sm:py-2 px-4 text-center shadow-xs">
+                <h1
+                  dir="rtl"
+                  className="text-xl sm:text-3xl font-bold text-white leading-tight"
+                  style={{ fontFamily: "var(--font-mushaf), serif" }}
                 >
-                  <div className="rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 py-1.5 sm:py-2 px-4 text-center shadow-xs">
-                    <h1
-                      dir="rtl"
-                      className="text-xl sm:text-3xl font-bold text-white leading-tight"
-                      style={{ fontFamily: "var(--font-mushaf), serif" }}
-                    >
-                      سورة {surat.nama_arab}
-                    </h1>
-                  </div>
-                  {level.tampilkan_basmalah ? (
-                    <p
-                      dir="rtl"
-                      className="text-center text-lg sm:text-2xl font-bold text-emerald-900 dark:text-emerald-300/90 leading-relaxed"
-                      style={{ fontFamily: "var(--font-mushaf), serif" }}
-                    >
-                      {surat.basmalah}
-                    </p>
-                  ) : (
-                    <div className="text-center">
-                      <span className="inline-block rounded-full bg-amber-100/80 dark:bg-slate-800 px-3 py-0.5 text-[11px] font-bold text-amber-900 dark:text-slate-300">
-                        Lanjutan Ayat {level.ayat_mulai}–{level.ayat_akhir}
-                      </span>
-                    </div>
-                  )}
-                </motion.div>
+                  سورة {surat.nama_arab}
+                </h1>
+              </div>
+              {level.tampilkan_basmalah ? (
+                <p
+                  dir="rtl"
+                  className="text-center text-lg sm:text-2xl font-bold text-emerald-900 dark:text-emerald-300/90 leading-snug"
+                  style={{ fontFamily: "var(--font-mushaf), serif" }}
+                >
+                  {surat.basmalah}
+                </p>
               ) : (
-                <motion.div
-                  key="header-ringkas"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22 }}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-emerald-700/95 dark:bg-emerald-900/70 px-3 py-1 text-white shadow-xs"
-                >
-                  <span className="text-[11px] font-bold text-emerald-100">
-                    Ayat {level.ayat_mulai}–{level.ayat_akhir}
+                <div className="text-center">
+                  <span className="inline-block rounded-full bg-amber-100/80 dark:bg-slate-800 px-3 py-0.5 text-[11px] font-bold text-amber-900 dark:text-slate-300">
+                    Lanjutan Ayat {level.ayat_mulai}–{level.ayat_akhir}
                   </span>
-                  <span
-                    dir="rtl"
-                    className="text-base sm:text-lg font-bold leading-none"
-                    style={{ fontFamily: "var(--font-mushaf), serif" }}
-                  >
-                    سورة {surat.nama_arab}
-                  </span>
-                </motion.div>
+                </div>
               )}
             </div>
 
@@ -963,9 +935,9 @@ export default function ArenaBermainJuz30({
         </div>
       </main>
 
-      {/* 3. WORD BANK BOTTOM PANEL (Grid 3x2 — 6 Ubin Tactile 3D) */}
-      <section className="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200/90 dark:border-slate-800 px-2.5 sm:px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
-        <div className="max-w-2xl mx-auto space-y-2">
+      {/* 3. WORD BANK PANEL (Kartu mengambang dekat di bawah mushaf, sisa ruang jatuh ke bawah) */}
+      <section className="shrink-0 px-3 sm:px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-2xl mx-auto rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-4 py-3 shadow-sm space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] sm:text-xs font-extrabold text-slate-600 dark:text-slate-300">
               👆 Ketuk kata berikutnya ({indeksAktif}/{daftarToken.length})
