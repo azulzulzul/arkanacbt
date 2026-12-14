@@ -61,7 +61,8 @@ function bersihkanWaqaf(teks) {
 function normalisasiKunciHarakat(teks) {
   return bersihkanWaqaf(teks)
     .normalize("NFC")
-    .replace(/\u0640/g, "");
+    .replace(/\u0640/g, "")
+    .replace(/([\u064B-\u0650\u0652\u0670])\u0651/g, "\u0651$1");
 }
 
 function kerangkaHuruf(teks) {
