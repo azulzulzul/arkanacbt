@@ -1,9 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  apakahDemoAdmin,
-  dapatkanPenggunaSaatIni,
-  PESAN_MODE_DEMO,
-} from "@/lib/auth";
+import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import {
   buatDaftarLevelSurat,
@@ -19,9 +15,6 @@ export async function POST(request: NextRequest) {
     const sesi = await dapatkanPenggunaSaatIni();
     if (!sesi) {
       return NextResponse.json({ error: "Anda harus masuk terlebih dahulu." }, { status: 401 });
-    }
-    if (apakahDemoAdmin(sesi.profil.peran)) {
-      return NextResponse.json({ error: PESAN_MODE_DEMO }, { status: 403 });
     }
 
     const body = await request.json();

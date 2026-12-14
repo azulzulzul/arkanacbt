@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { bolehBacaStaf, dapatkanPenggunaSaatIni } from "@/lib/auth";
+import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { ambilPengaturanSitusSegar } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { cekSkemaJuz30Tersedia } from "@/lib/juz30/server";
@@ -31,7 +31,8 @@ export async function GET() {
       });
     }
 
-    const adalahStaf = bolehBacaStaf(sesi.profil.peran);
+    const adalahStaf =
+      sesi.profil.peran === "admin" || sesi.profil.peran === "editor_soal";
     const aktif = pengaturan.aktif_minigame_juz30 !== false;
     if (!aktif && !adalahStaf) {
       return NextResponse.json({

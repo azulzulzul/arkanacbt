@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import ArenaBermainJuz30 from "@/components/juz30/ArenaBermainJuz30";
-import { apakahDemoAdmin, bolehBacaStaf, wajibLogin } from "@/lib/auth";
+import { wajibLogin } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import {
   buatDaftarLevelSurat,
@@ -41,7 +41,7 @@ export default async function HalamanArenaJuz30({
   if (!level) redirect("/hafalan");
 
   // Cek kunci 5 surat awal untuk peserta non-staf
-  const adalahStaf = bolehBacaStaf(profil.peran);
+  const adalahStaf = profil.peran === "admin" || profil.peran === "editor_soal";
   if (!adalahStaf) {
     const adminDb = buatKlienSupabaseAdmin();
     const tersedia = await cekSkemaJuz30Tersedia(adminDb);
@@ -74,7 +74,7 @@ export default async function HalamanArenaJuz30({
       totalLevelSurat={daftarLevel.length}
       modeAwal={mode}
       namaDepan={namaDepan}
-      adalahDemoAdmin={apakahDemoAdmin(profil.peran)}
+      adalahDemoAdmin={false}
     />
   );
 }

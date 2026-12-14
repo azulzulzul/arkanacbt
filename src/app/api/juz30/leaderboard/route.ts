@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { bolehBacaStaf, dapatkanPenggunaSaatIni } from "@/lib/auth";
+import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { ambilPengaturanSitusSegar } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { cekSkemaJuz30Tersedia, sensorNamaPublikJuz30 } from "@/lib/juz30/server";
@@ -14,7 +14,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Anda harus masuk terlebih dahulu." }, { status: 401 });
     }
 
-    const adalahStaf = bolehBacaStaf(sesi.profil.peran);
+    const adalahStaf =
+      sesi.profil.peran === "admin" || sesi.profil.peran === "editor_soal";
     const adminDb = buatKlienSupabaseAdmin();
     const [tersedia, pengaturan] = await Promise.all([
       cekSkemaJuz30Tersedia(adminDb),

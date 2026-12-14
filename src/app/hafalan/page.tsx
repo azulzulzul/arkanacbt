@@ -2,7 +2,7 @@ import { BookOpen } from "lucide-react";
 import AppShellPeserta from "@/components/AppShellPeserta";
 import HeaderHalamanAdmin from "@/components/HeaderHalamanAdmin";
 import LobbyHafalanJuz30 from "@/components/juz30/LobbyHafalanJuz30";
-import { apakahDemoAdmin, bolehBacaStaf, wajibLogin } from "@/lib/auth";
+import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitusSegar } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import {
@@ -23,8 +23,8 @@ export default async function HalamanHafalanJuz30() {
 
   const adminDb = buatKlienSupabaseAdmin();
   const tersedia = await cekSkemaJuz30Tersedia(adminDb);
-  const adalahStaf = bolehBacaStaf(profil.peran);
-  const adalahDemo = apakahDemoAdmin(profil.peran);
+  const adalahStaf = profil.peran === "admin" || profil.peran === "editor_soal";
+  const adalahDemo = false;
 
   // Hitung jumlah level per surat dari dataset statis lokal (cepat, di memori)
   const petaJumlahLevel: Record<number, number> = {};
