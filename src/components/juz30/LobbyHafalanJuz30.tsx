@@ -18,7 +18,9 @@ import {
   Sparkles,
   CheckCircle2,
   ExternalLink,
+  Share2,
 } from "lucide-react";
+import ModalShareJuz30 from "./ModalShareJuz30";
 import {
   DAFTAR_SURAT_JUZ30,
   URUTAN_WAJIB_AWAL,
@@ -65,6 +67,7 @@ export default function LobbyHafalanJuz30({
   const [urutanMushaf, setUrutanMushaf] = useState(false);
   const [sfxAktif, setSfxAktif] = useState(false); // Default OFF (adab ruang kelas/masjid)
   const [modalInfoTerbuka, setModalInfoTerbuka] = useState(false);
+  const [shareTerbuka, setShareTerbuka] = useState(false);
 
   const [progres, setProgres] = useState<ProgresLevelBaris[]>(progresAwal);
   const [statistik, setStatistik] = useState<StatistikJuz30Ringkas>(statistikAwal);
@@ -254,6 +257,15 @@ export default function LobbyHafalanJuz30({
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition-colors cursor-pointer"
           >
             {sfxAktif ? <Volume2 className="h-4 w-4 text-emerald-600" /> : <VolumeX className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShareTerbuka(true)}
+            title="Bagikan Mini-Game"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Bagikan</span>
           </button>
           <button
             type="button"
@@ -672,6 +684,11 @@ export default function LobbyHafalanJuz30({
           </div>,
           document.body
         )}
+
+      <ModalShareJuz30
+        konteks={shareTerbuka ? { tipe: "peta" } : null}
+        onTutup={() => setShareTerbuka(false)}
+      />
     </div>
   );
 }
