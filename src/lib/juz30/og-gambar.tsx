@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import {
+  angkaArabIndik,
   buatDaftarLevelSurat,
   buatOpsiUbinKata,
   DAFTAR_SURAT_JUZ30,
@@ -85,6 +86,28 @@ function bersihkanTeksLatin(teks: string, maks: number): string {
     .replace(/\s+/g, " ")
     .trim();
   return polos.length <= maks ? polos : `${polos.slice(0, maks - 1).trim()}...`;
+}
+
+function BulatanAyatOg({ nomor }: { nomor: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        minWidth: "34px",
+        height: "34px",
+        padding: "0 8px",
+        borderRadius: "999px",
+        border: "2px solid #059669",
+        color: "#047857",
+        fontSize: "19px",
+        fontWeight: 700,
+      }}
+    >
+      {angkaArabIndik(nomor)}
+    </div>
+  );
 }
 
 export async function buatGambarOgJuz30(searchParams: URLSearchParams) {
@@ -296,17 +319,25 @@ export async function buatGambarOgJuz30(searchParams: URLSearchParams) {
   const metaAcak = DAFTAR_SURAT_JUZ30.surat[indeksSuratAcak];
   const surat = await muatDataSuratJuz30(metaAcak.nomor);
   const level = surat ? buatDaftarLevelSurat(surat)[0] : null;
-  const semuaKata = level ? level.ayat.flatMap((a) => a.kata) : [];
+  const semuaToken = level
+    ? level.ayat.flatMap((a) =>
+        a.kata.map((teks, idx) => ({
+          teks,
+          nomorAyat: a.nomor,
+          adalahAkhirAyat: idx === a.kata.length - 1,
+        }))
+      )
+    : [];
 
   const jumlahTerjawab = 3;
-  const kataTerjawab = semuaKata.slice(0, jumlahTerjawab);
-  const kataTarget = semuaKata[jumlahTerjawab] || semuaKata[0] || "";
-  const kataSisa = semuaKata.slice(jumlahTerjawab + 1, jumlahTerjawab + 11);
+  const tokenTerjawab = semuaToken.slice(0, jumlahTerjawab);
+  const tokenTarget = semuaToken[jumlahTerjawab] || semuaToken[0] || { teks: "", nomorAyat: 1, adalahAkhirAyat: false };
+  const tokenSisa = semuaToken.slice(jumlahTerjawab + 1, jumlahTerjawab + 11);
 
-  const ubinOpsi = kataTarget
+  const ubinOpsi = tokenTarget.teks
     ? buatOpsiUbinKata({
-        kataTarget,
-        kataSebelumnya: semuaKata[jumlahTerjawab - 1] || null,
+        kataTarget: tokenTarget.teks,
+        kataSebelumnya: semuaToken[jumlahTerjawab - 1]?.teks || null,
         nomorSurat: metaAcak.nomor,
         mode: "menghafal",
         indeks: INDEKS_KATA_JUZ30,
@@ -415,33 +446,42 @@ export async function buatGambarOgJuz30(searchParams: URLSearchParams) {
               fontWeight: 700,
             }}
           >
-            {kataTerjawab.map((k, idx) => (
-              <span key={`j-${idx}`} style={{ color: "#0F172A" }}>
-                {formatTeksArabSatori(k)}
-              </span>
+            {tokenTerjawab.map((tok, idx) => (
+              <div key={`j-${idx}`} style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", gap: "10px" }}>
+                <span style={{ color: "#0F172A" }}>
+                  {formatTeksArabSatori(tok.teks)}
+                </span>
+                {tok.adalahAkhirAyat && <BulatanAyatOg nomor={tok.nomorAyat} />}
+              </div>
             ))}
 
             {/* Kotak Kuning Aktif (Kata ke-4) */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "4px 16px",
-                borderRadius: "12px",
-                background: "#FEF08A",
-                border: "3px solid #F59E0B",
-                color: "rgba(15, 23, 42, 0.22)",
-                minWidth: "74px",
-              }}
-            >
-              {formatTeksArabSatori(kataTarget)}
+            <div style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", gap: "10px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "4px 16px",
+                  borderRadius: "12px",
+                  background: "#FEF08A",
+                  border: "3px solid #F59E0B",
+                  color: "rgba(15, 23, 42, 0.22)",
+                  minWidth: "74px",
+                }}
+              >
+                {formatTeksArabSatori(tokenTarget.teks)}
+              </div>
+              {tokenTarget.adalahAkhirAyat && <BulatanAyatOg nomor={tokenTarget.nomorAyat} />}
             </div>
 
-            {kataSisa.map((k, idx) => (
-              <span key={`s-${idx}`} style={{ color: "rgba(15, 23, 42, 0.16)" }}>
-                {formatTeksArabSatori(k)}
-              </span>
+            {tokenSisa.map((tok, idx) => (
+              <div key={`s-${idx}`} style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", gap: "10px" }}>
+                <span style={{ color: "rgba(15, 23, 42, 0.16)" }}>
+                  {formatTeksArabSatori(tok.teks)}
+                </span>
+                {tok.adalahAkhirAyat && <BulatanAyatOg nomor={tok.nomorAyat} />}
+              </div>
             ))}
           </div>
         </div>
@@ -459,7 +499,7 @@ export async function buatGambarOgJuz30(searchParams: URLSearchParams) {
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: "15px", fontWeight: 700, color: "#475569" }}>
-              Ketuk kata berikutnya ({jumlahTerjawab}/{semuaKata.length})
+              Ketuk kata berikutnya ({jumlahTerjawab}/{semuaToken.length})
             </span>
             <span style={{ fontSize: "15px", fontWeight: 700, color: "#059669" }}>
               Uji Hafalan Juz 30 Sekarang →
