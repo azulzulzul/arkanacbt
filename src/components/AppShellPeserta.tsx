@@ -595,9 +595,9 @@ export default function AppShellPeserta({
                     : "Tampilkan tombol Portal Admin"
                 }
                 transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                className="flex h-11 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-3 text-white shadow-[0_12px_30px_-6px_rgba(37,99,235,0.6)] ring-2 ring-white/80 dark:ring-slate-900/90 backdrop-blur-md cursor-pointer active:scale-95"
+                className="flex h-12 items-center gap-2 rounded-full bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 px-3.5 text-white shadow-[0_12px_30px_-6px_rgba(37,99,235,0.65)] ring-2 ring-white/85 dark:ring-slate-900/90 backdrop-blur-md cursor-pointer active:scale-95"
               >
-                <ArrowLeftRight className="h-4 w-4 shrink-0" />
+                <ArrowLeftRight className="h-5 w-5 shrink-0" />
                 <AnimatePresence initial={false}>
                   {adminPillTerbuka && (
                     <motion.span
