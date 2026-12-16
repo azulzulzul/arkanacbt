@@ -374,8 +374,8 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
     damping: 20,
     mass: 0.6,
   });
-  const jipingBgY = useTransform(progresJipingVert, [0, 1], ["-14%", "14%"]);
-  const kitabY = useTransform(progresJipingVert, [0, 1], [110, -110]);
+  const jipingBgX = useTransform(progresJipingVert, [0, 1], ["-6%", "6%"]);
+  const kitabX = useTransform(progresJipingVert, [0, 1], [90, -90]);
   const kitabRotate = useTransform(progresJipingVert, [0, 1], [-8, 8]);
   const jipingTakeawayOpacity = useTransform(progresJiping, [0.76, 0.9], [0, 1]);
   const jipingTakeawayY = useTransform(progresJiping, [0.76, 0.9], [16, 0]);
@@ -734,7 +734,11 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
             <img
               src={pengaturan.logo_url?.trim() || "/arkana.webp"}
               alt={pengaturan.nama_situs}
-              className="h-8 w-8 rounded-lg object-contain bg-white/95 p-0.5 shadow-xs"
+              className={`h-8 w-8 rounded-lg shadow-xs ${
+                pengaturan.logo_url?.trim()
+                  ? "bg-white/95 object-cover p-0.5"
+                  : "bg-gradient-to-tr from-blue-700 to-indigo-600 object-contain p-1 ring-1 ring-white/20"
+              }`}
             />
             <span
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
@@ -975,11 +979,11 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
           className="relative z-20 scroll-mt-16 h-[240dvh] w-full bg-[#070b14]"
         >
           <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex items-center pt-20 sm:pt-24 pb-8 sm:pb-12">
-            {/* Foto Latar Penuh dengan Parallax Halus */}
+            {/* Foto Latar Penuh dengan Parallax Horizontal Halus */}
             <motion.div
               aria-hidden="true"
-              style={{ y: jipingBgY }}
-              className="pointer-events-none absolute -inset-y-24 inset-x-0 will-change-transform"
+              style={{ x: jipingBgX }}
+              className="pointer-events-none absolute inset-y-0 -inset-x-24 will-change-transform"
             >
               <Image
                 src="/landing/story-jiping.jpg"
@@ -996,9 +1000,9 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070b14]/88 via-[#070b14]/75 to-[#070b14]/92"
             />
 
-            {/* FLOATING CUTOUT PNG — KITAB & PENA BERGERAK DENGAN PARALLAX */}
+            {/* FLOATING CUTOUT PNG — KITAB & PENA BERGERAK DENGAN PARALLAX HORIZONTAL */}
             <motion.div
-              style={{ y: kitabY, rotate: kitabRotate }}
+              style={{ x: kitabX, rotate: kitabRotate }}
               aria-hidden="true"
               className="pointer-events-none hidden lg:block absolute right-[4%] xl:right-[7%] top-1/2 -translate-y-1/2 z-10 w-64 xl:w-80 drop-shadow-[0_40px_60px_rgba(0,0,0,0.65)] will-change-transform"
             >
