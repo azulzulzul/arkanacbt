@@ -87,9 +87,23 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
   // Konfirmasi hapus
   const [soalAkanDihapus, setSoalAkanDihapus] = useState<Soal | null>(null);
   const [sedangHapus, setSedangHapus] = useState(false);
+  const [idSoalDisorot, setIdSoalDisorot] = useState<string | null>(null);
 
-  const muatData = useCallback(async () => {
-    setSedangMuat(true);
+  const sorotKartuSoal = useCallback((idTarget: string | null) => {
+    if (!idTarget) return;
+    setIdSoalDisorot(idTarget);
+    requestAnimationFrame(() => {
+      document
+        .getElementById(`kartu-soal-${idTarget}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    setTimeout(() => {
+      setIdSoalDisorot((curr) => (curr === idTarget ? null : curr));
+    }, 3500);
+  }, []);
+
+  const muatData = useCallback(async (muatUlangDiam = false) => {
+    if (!muatUlangDiam) setSedangMuat(true);
     setPesanError(null);
     try {
       const [resUjian, resSoal] = await Promise.all([
@@ -192,12 +206,14 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
       throw new Error(json.error || "Gagal menyimpan soal.");
     }
 
+    const idTargetSimpan = soalDiedit?.id || json.soal?.id || null;
     setEditorTerbuka(false);
     setSoalDiedit(null);
     setPesanSukses(
       soalDiedit ? "Soal berhasil diperbarui." : "Soal baru berhasil ditambahkan."
     );
-    await muatData();
+    await muatData(true);
+    sorotKartuSoal(idTargetSimpan);
     setTimeout(() => setPesanSukses(null), 4000);
   };
 
@@ -234,10 +250,12 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
       if (!res.ok) {
         throw new Error(json.error || "Gagal menduplikat soal.");
       }
+      const idSalinan = json.soal?.id || soalDiedit?.id || null;
       setEditorTerbuka(false);
       setSoalDiedit(null);
       setPesanSukses("Soal berhasil diduplikat dengan status Draf.");
-      await muatData();
+      await muatData(true);
+      sorotKartuSoal(idSalinan);
       setTimeout(() => setPesanSukses(null), 4000);
     } catch (err: unknown) {
       setPesanError(err instanceof Error ? err.message : "Gagal menduplikat soal.");
@@ -281,8 +299,10 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
       if (!res.ok) {
         throw new Error(json.error || "Gagal menduplikat soal.");
       }
+      const idSalinan = json.soal?.id || soal.id;
       setPesanSukses("Salinan soal berhasil dibuat dengan status Draf.");
-      await muatData();
+      await muatData(true);
+      sorotKartuSoal(idSalinan);
       setTimeout(() => setPesanSukses(null), 4000);
     } catch (err: unknown) {
       setPesanError(err instanceof Error ? err.message : "Gagal menduplikat soal.");
@@ -305,7 +325,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
       }
       setSoalAkanDihapus(null);
       setPesanSukses("Soal berhasil dihapus.");
-      await muatData();
+      await muatData(true);
       setTimeout(() => setPesanSukses(null), 4000);
     } catch (err: unknown) {
       setPesanError(err instanceof Error ? err.message : "Gagal menghapus soal.");
@@ -502,7 +522,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
 
             <button
               type="button"
-              onClick={muatData}
+              onClick={() => muatData(false)}
               disabled={sedangMuat}
               aria-label="Muat Ulang Soal"
               title="Muat Ulang"
@@ -540,7 +560,7 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
 
             <button
               type="button"
-              onClick={muatData}
+              onClick={() => muatData(false)}
               disabled={sedangMuat}
               className="hidden sm:inline-flex tombol-sekunder !min-h-[38px] !px-3 !text-xs sm:!text-sm"
             >
@@ -592,7 +612,12 @@ export default function KelolaBankSoal({ ujianId }: { ujianId: string }) {
             return (
               <div
                 key={soal.id}
-                className="glass-card shadow-kartu-bawah rounded-2xl p-4 sm:p-5 transition-all hover:border-blue-400/60"
+                id={`kartu-soal-${soal.id}`}
+                className={`glass-card shadow-kartu-bawah rounded-2xl p-4 sm:p-5 transition-all hover:border-blue-400/60 scroll-mt-24 ${
+                  idSoalDisorot === soal.id
+                    ? "ring-2 ring-emerald-500/80 border-emerald-400/80 bg-emerald-50/40 dark:bg-emerald-950/25"
+                    : ""
+                }`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex-1 min-w-0 space-y-2">
