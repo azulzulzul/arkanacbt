@@ -730,25 +730,12 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 sm:px-10">
           <Link href="/" className="flex items-center gap-3">
-            {pengaturan.logo_url ? (
-              <Image
-                src={pengaturan.logo_url}
-                alt={pengaturan.nama_situs}
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-lg object-contain bg-white p-0.5"
-              />
-            ) : (
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold tracking-wider transition-colors ${
-                  lewatHero
-                    ? "bg-[#1e3a8a] text-white"
-                    : "bg-white/15 backdrop-blur-md border border-white/25 text-white"
-                }`}
-              >
-                {pengaturan.nama_situs?.slice(0, 1).toUpperCase() || "A"}
-              </span>
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={pengaturan.logo_url?.trim() || "/arkana.webp"}
+              alt={pengaturan.nama_situs}
+              className="h-8 w-8 rounded-lg object-contain bg-white/95 p-0.5 shadow-xs"
+            />
             <span
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
               className="whitespace-nowrap text-base sm:text-xl font-semibold tracking-[0.02em]"
@@ -1105,7 +1092,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               {/* ============================================================ *
                *  KARTU 1 — RUANG BACA TENANG (HP MOCKUP AUTO-CHOREOGRAPHY)    *
                * ============================================================ */}
-              <div className="sticky top-16 sm:top-20 z-10">
+              <div className="sticky top-[max(5rem,calc(50dvh-265px))] sm:top-[max(6rem,calc(50dvh-235px))] z-10">
                 <motion.div
                   style={{ scale: card1Scale, y: card1Y }}
                   className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#0b1120] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.55)] origin-top will-change-transform"
@@ -1277,7 +1264,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               {/* ============================================================ *
                *  KARTU 2 — TANYA USTADZ PRIVAT & ANONIM (AUTO-CHOREOGRAPHY)   *
                * ============================================================ */}
-              <div className="sticky top-20 sm:top-24 z-20">
+              <div className="sticky top-[max(5.5rem,calc(50dvh-257px))] sm:top-[max(6.75rem,calc(50dvh-225px))] z-20">
                 <motion.div
                   style={{ scale: card2Scale, y: card2Y }}
                   className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#0a0f1d] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_-18px_55px_rgba(0,0,0,0.4),0_32px_90px_-24px_rgba(15,23,42,0.65)] origin-top will-change-transform"
@@ -1424,7 +1411,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               {/* ============================================================ *
                *  KARTU 3 — ACAK SOAL ANTI-CONTEK (AUTO-SHUFFLE SPRING LOOP)   *
                * ============================================================ */}
-              <div className="sticky top-24 sm:top-28 z-30">
+              <div className="sticky top-[max(6rem,calc(50dvh-249px))] sm:top-[max(7.5rem,calc(50dvh-215px))] z-30">
                 <motion.div
                   style={{ scale: card3Scale, y: card3Y }}
                   className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0c1222] via-[#111c36] to-[#080d1a] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_-18px_55px_rgba(0,0,0,0.4),0_32px_90px_-24px_rgba(15,23,42,0.65)] origin-top will-change-transform"
@@ -1508,7 +1495,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               {/* ============================================================ *
                *  KARTU 4 — PENGAWASAN SENYAP (LIVE PROCTOR AUTO-CHOREOGRAPHY) *
                * ============================================================ */}
-              <div className="sticky top-28 sm:top-32 z-40">
+              <div className="sticky top-[max(6.5rem,calc(50dvh-241px))] sm:top-[max(8.25rem,calc(50dvh-205px))] z-40">
                 <motion.div
                   style={{ scale: card4Scale, y: card4Y }}
                   className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#0f172a] via-[#1a132b] to-[#090d16] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_-22px_65px_rgba(0,0,0,0.5),0_32px_90px_-24px_rgba(15,23,42,0.75)] origin-top will-change-transform"
@@ -1680,7 +1667,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               {/* ============================================================ *
                *  KARTU 5 — MINI-GAME HAFALAN JUZ 30 (KILLING TIME BERMANFAAT) *
                * ============================================================ */}
-              <div className="sticky top-32 sm:top-36 z-50">
+              <div className="sticky top-[max(7rem,calc(50dvh-233px))] sm:top-[max(9rem,calc(50dvh-195px))] z-50">
                 <div className="relative min-h-[540px] sm:min-h-[470px] flex items-center overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#062c22] via-[#0b1f2a] to-[#070d17] border border-white/15 p-6 sm:p-10 lg:p-12 text-white shadow-[0_-24px_70px_rgba(0,0,0,0.55),0_32px_90px_-24px_rgba(6,44,34,0.8)]">
                   <div className="relative z-10 grid w-full gap-8 lg:grid-cols-12 items-center">
                     {/* Kiri: Narasi Ringkas */}
