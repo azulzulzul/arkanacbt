@@ -95,7 +95,7 @@
   </tr>
 </table>
 
-## Tampilan Mobile (PWA · Light & Dark Mode)
+## Tampilan Mobile (PWA)
 
 <div align="center">
   <table>
@@ -116,14 +116,14 @@
         <sub><strong>Tanya Ustadz Anonim</strong></sub>
       </td>
       <td align="center">
-        <img src="./docs/screenshots/mobile-juz30-light.jpg" alt="Mini-Game Juz 30 Light Mode" width="180" />
+        <img src="./docs/screenshots/mobile-juz30-peta.jpg" alt="Peta Surat Juz 30 Mobile" width="180" />
         <br />
-        <sub><strong>Juz 30 (Light)</strong></sub>
+        <sub><strong>Peta Surat Juz 30</strong></sub>
       </td>
       <td align="center">
-        <img src="./docs/screenshots/mobile-juz30-dark.jpg" alt="Mini-Game Juz 30 Dark Mode" width="180" />
+        <img src="./docs/screenshots/mobile-juz30-light.jpg" alt="Arena Hafalan Juz 30 Mobile" width="180" />
         <br />
-        <sub><strong>Juz 30 (Dark)</strong></sub>
+        <sub><strong>Arena Juz 30</strong></sub>
       </td>
     </tr>
   </table>
