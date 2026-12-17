@@ -47,6 +47,18 @@
 <table>
   <tr>
     <td align="center" width="50%">
+      <img src="./docs/screenshots/tanya-ustadz.jpg" alt="Tanya Ustadz Privat & Anonim" />
+      <br />
+      <sub><strong>Tanya Ustadz Privat</strong> — Mode anonim menjaga privasi penanya, balasan terarsip rapi</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/desainer-sertifikat.jpg" alt="Template Sertifikat WYSIWYG" />
+      <br />
+      <sub><strong>Template Sertifikat</strong> — Drag-to-resize, warna Hex inline, latar kustom &amp; QR</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
       <img src="./docs/screenshots/admin-dasbor.jpg" alt="Dasbor Utama Admin ArkanaCBT" />
       <br />
       <sub><strong>Dasbor Utama Admin</strong> — Metrik kelulusan, sesi selesai &amp; modul manajemen</sub>
@@ -67,18 +79,6 @@
       <img src="./docs/screenshots/analisis-butir-soal.jpg" alt="Analisis Butir Soal Tersulit" />
       <br />
       <sub><strong>Analisis Butir Soal</strong> — Deteksi otomatis materi tersulit berdasarkan persentase benar</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="./docs/screenshots/tanya-ustadz.jpg" alt="Tanya Ustadz Privat & Anonim" />
-      <br />
-      <sub><strong>Tanya Ustadz Privat</strong> — Mode anonim menjaga privasi penanya, balasan terarsip rapi</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="./docs/screenshots/desainer-sertifikat.jpg" alt="Template Sertifikat WYSIWYG" />
-      <br />
-      <sub><strong>Template Sertifikat</strong> — Drag-to-resize, warna Hex inline, latar kustom &amp; QR</sub>
     </td>
   </tr>
   <tr>
