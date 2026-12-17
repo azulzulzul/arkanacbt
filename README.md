@@ -152,17 +152,22 @@
 2. Hubungkan **Supabase Integration** dan isi `INSTALL_TOKEN` (kode rahasia minimal 5 karakter, ingat kode ini).
 3. Setelah deploy selesai, buka `https://<domain-anda>/install` → masukkan `INSTALL_TOKEN` → klik **Siapkan Sekarang** → isi nama lembaga & buat akun Admin pertama (kunci Web Push VAPID dibuat otomatis dan `/install` langsung terkunci permanen).
 
-### 2. Aktifkan Login Google *(Opsional)*
+### 2. Jalur Manual (Download ZIP / Upload ke Vercel atau VPS)
+1. Unduh kode lewat **`<> Code` → Download ZIP** (atau `git clone`) lalu ekstrak, atau unggah ke repo GitHub Anda sendiri.
+2. Buat proyek baru di [Supabase](https://supabase.com) → buka **SQL Editor** → jalankan `supabase/schema.sql`, lalu jalankan semua file di `supabase/migrations/` secara berurutan (`0002` s.d. `0013`) *(atau langsung pakai wizard `/install` bila variabel `POSTGRES_URL_NON_POOLING` diisi)*.
+3. Salin `.env.example` menjadi `.env.local` (atau isi di *Environment Variables* Vercel / VPS) dengan `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, dan `ADMIN_EMAILS`.
+4. Jalankan di komputer/VPS dengan Node.js 20+:
+   ```bash
+   npm install
+   npm run build
+   npm start
+   ```
+   *(Untuk mode pengembangan lokal, cukup `npm run dev`.)*
+
+### 3. Aktifkan Login Google *(Opsional)*
 Di Supabase **Authentication → Providers → Google**, masukkan *Client ID* & *Client Secret* dari Google Cloud Console, lalu atur **Authentication → URL Configuration**:
 - **Site URL:** `https://<domain-anda>`
 - **Redirect URLs:** `https://<domain-anda>/auth/callback`
-
-### 3. Jalankan Lokal
-```bash
-cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local
-npm install
-npm run dev
-```
 
 ---
 
