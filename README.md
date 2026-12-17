@@ -186,7 +186,8 @@ Saat versi baru dirilis, banner **"Pembaruan ArkanaCBT tersedia"** otomatis munc
 
 ## Anti-Tidur Supabase Free & Go-Live
 
-- Proyek Supabase Free dapat *auto-pause* jika tidak aktif ~7 hari. Pasang cron gratis (`cron-job.org` / UptimeRobot) untuk memanggil **`GET https://<domain-anda>/api/health`** 1× sehari.
+- **Otomatis di Vercel (`vercel.json`):** Vercel Cron sudah dikonfigurasi bawaan untuk memanggil **`GET /api/health`** setiap 3 hari sekali (mencegah proyek Supabase Free *auto-pause* setelah 7 hari tanpa aktivitas) serta **`GET /api/cron/notifikasi`** harian.
+- *(Opsional)* Jika Anda menjalankan aplikasi di luar Vercel (mis. VPS) atau ingin pengingat push notifikasi ujian terjadwal berjalan lebih rapat tiap 5 menit, Anda dapat memanggil endpoint tersebut lewat cron eksternal gratis seperti `cron-job.org`.
 - Panduan lengkap produksi & checklist verifikasi tersedia di **[DOKUMENTASI-GO-LIVE.md](./DOKUMENTASI-GO-LIVE.md)**.
 
 ---
