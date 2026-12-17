@@ -28,7 +28,9 @@
 
 <br />
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fazulzulzul%2Farkanacbt&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22supabase%22%2C%22integrationSlug%22%3A%22supabase%22%7D%5D&env=INSTALL_TOKEN&envDescription=Buat%20Kode%20Keamanan%20Instalasi%20%28min.%205%20karakter%3A%20huruf%2C%20angka%2C%20-%2C%20_%20tanpa%20spasi%29%20dan%20ingat%20kode%20ini%20untuk%20halaman%20%2Finstall)
+<a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fazulzulzul%2Farkanacbt&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22supabase%22%2C%22integrationSlug%22%3A%22supabase%22%7D%5D&env=INSTALL_TOKEN&envDescription=Buat%20Kode%20Keamanan%20Instalasi%20%28min.%205%20karakter%3A%20huruf%2C%20angka%2C%20-%2C%20_%20tanpa%20spasi%29%20dan%20ingat%20kode%20ini%20untuk%20halaman%20%2Finstall">
+  <img src="https://vercel.com/button" alt="Deploy with Vercel" height="44" />
+</a>
 
 </div>
 
@@ -152,8 +154,8 @@
 2. Hubungkan **Supabase Integration** dan isi `INSTALL_TOKEN` (kode rahasia minimal 5 karakter, ingat kode ini).
 3. Setelah deploy selesai, buka `https://<domain-anda>/install` → masukkan `INSTALL_TOKEN` → klik **Siapkan Sekarang** → isi nama lembaga & buat akun Admin pertama (kunci Web Push VAPID dibuat otomatis dan `/install` langsung terkunci permanen).
 
-### 2. Jalur Manual (Download ZIP / Upload ke Vercel atau VPS)
-1. Unduh kode lewat **`<> Code` → Download ZIP** (atau `git clone`) lalu ekstrak, atau unggah ke repo GitHub Anda sendiri.
+### 2. Jalur Manual (Unduh dari Releases / Upload ke Vercel atau VPS)
+1. Unduh paket versi stabil terbaru dari halaman **[Releases](https://github.com/azulzulzul/arkanacbt/releases)** (file *Source code (zip)*), lalu ekstrak atau unggah ke repo GitHub Anda sendiri.
 2. Buat proyek baru di [Supabase](https://supabase.com) → buka **SQL Editor** → jalankan `supabase/schema.sql`, lalu jalankan semua file di `supabase/migrations/` secara berurutan (`0002` s.d. `0013`) *(atau langsung pakai wizard `/install` bila variabel `POSTGRES_URL_NON_POOLING` diisi)*.
 3. Salin `.env.example` menjadi `.env.local` (atau isi di *Environment Variables* Vercel / VPS) dengan `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, dan `ADMIN_EMAILS`.
 4. Jalankan di komputer/VPS dengan Node.js 20+:
@@ -173,15 +175,12 @@ Di Supabase **Authentication → Providers → Google**, masukkan *Client ID* & 
 
 ## Pembaruan
 
-Saat versi baru tersedia, muncul pemberitahuan otomatis di `/admin`:
+Saat versi baru dirilis, banner **"Pembaruan ArkanaCBT tersedia"** otomatis muncul di halaman `/admin`:
 - **Jalur Fork GitHub:** Buka repo fork Anda → klik **Sync fork → Update branch** (Vercel otomatis deploy ulang).
-- **Jalur Deploy Button (tanpa install Git di PC):** Buka repo Anda → **`<> Code`** → **Codespaces** → jalankan:
-  ```bash
-  git remote add upstream https://github.com/azulzulzul/arkanacbt.git
-  git pull upstream main --no-rebase --allow-unrelated-histories -X theirs --no-edit
-  git push origin main
-  ```
-- Jika versi baru membawa perubahan skema database, cukup klik **Perbarui Database Sekarang** pada banner di `/admin` *(tanpa perlu menjalankan SQL manual)*.
+- **Jalur *Deploy with Vercel* (Update via GitHub Actions — Tanpa Terminal, Ramah HP):**
+  1. **Khusus pertama kali:** dari banner update di `/admin`, klik **A. Pasang Update Otomatis (1× Saja)** — file `.github/workflows/update-arkanacbt.yml` sudah terisi otomatis → klik **Commit changes**.
+  2. **Setiap kali ada update:** klik **B. Jalankan Update Sekarang** → **Run workflow** → **Run workflow** (Vercel otomatis deploy ulang dalam ~1 menit).
+- **Pembaruan Database Otomatis:** Jika versi baru membawa perubahan skema database, cukup klik **Perbarui Database Sekarang** pada banner di `/admin` *(tanpa perlu menjalankan SQL manual)*.
 
 ---
 
