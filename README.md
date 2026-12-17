@@ -29,7 +29,7 @@
 <br />
 
 <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fazulzulzul%2Farkanacbt&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22supabase%22%2C%22integrationSlug%22%3A%22supabase%22%7D%5D&env=INSTALL_TOKEN&envDescription=Buat%20Kode%20Keamanan%20Instalasi%20%28min.%205%20karakter%3A%20huruf%2C%20angka%2C%20-%2C%20_%20tanpa%20spasi%29%20dan%20ingat%20kode%20ini%20untuk%20halaman%20%2Finstall">
-  <img src="https://vercel.com/button" alt="Deploy with Vercel" height="44" />
+  <img src="./docs/screenshots/btn-deploy-vercel.svg" alt="Install 1-Klik di Vercel · Wizard" width="340" />
 </a>
 
 </div>
