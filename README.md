@@ -3,15 +3,15 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/banner-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/banner-light.svg" />
-  <img alt="ArkanaCBT" src="./docs/screenshots/banner-light.svg" width="520" />
+  <img alt="ArkanaCBT" src="./docs/screenshots/banner-light.svg" width="480" />
 </picture>
 
 ### Platform Ujian Online, Evaluasi Kajian & Hafalan Juz 30
 
 <p>
   <a href="https://arkana-lms.vercel.app">Demo</a> &middot;
-  <a href="#tampilan">Tampilan</a> &middot;
-  <a href="#fitur-utama">Fitur</a> &middot;
+  <a href="#tampilan-desktop">Tampilan</a> &middot;
+  <a href="#fitur--alur-utama">Fitur</a> &middot;
   <a href="#instalasi-cepat">Instalasi</a> &middot;
   <a href="#pembaruan">Update</a> &middot;
   <a href="./DOKUMENTASI-GO-LIVE.md">Go-Live</a> &middot;
@@ -34,70 +34,130 @@
 
 ---
 
-**ArkanaCBT** adalah aplikasi CBT & evaluasi kajian berbasis **Next.js 15 + Supabase + Vercel** yang dirancang *mobile-first* dan berbahasa Indonesia penuh. Mulai dari ujian anti-curang berjadwal, bank soal Arab-Latin (RTL) + impor Excel/CSV, sertifikat PDF ber-QR verifikasi, ruang **Tanya Ustadz anonim**, hingga **Mini-Game Hafalan Juz 30** — semuanya siap jalan gratis di paket *free tier* Vercel & Supabase lewat wizard `/install`.
+**ArkanaCBT** adalah platform ujian online, evaluasi kajian, dan pendamping belajar berbasis **Next.js 15 + Supabase + Vercel** yang dirancang *mobile-first* dalam Bahasa Indonesia. Mencakup ujian terjadwal anti-curang, analisis butir soal tersulit, desainer sertifikat visual WYSIWYG ber-QR verifikasi, ruang **Tanya Ustadz anonim**, mading pengumuman & push notifikasi, hingga **Mini-Game Hafalan Juz 30** — siap pakai di paket gratis Vercel & Supabase lewat wizard 1-klik `/install`.
 
 > **Atribusi Wajib:** Anda bebas memodifikasi dan menyesuaikan **ArkanaCBT** untuk lembaga Anda, namun kredit kecil *"Made by Azul (Andika Zulfa Saputra)"* beserta tautan [instagram.com/andika.zulfa](https://instagram.com/andika.zulfa) tidak boleh dihapus atau disembunyikan. Lihat [NOTICE](./NOTICE).
 
 ---
 
-## Tampilan
+## Tampilan Desktop
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./docs/screenshots/landing-fitur.jpg" alt="Landing Page ArkanaCBT" />
+      <img src="./docs/screenshots/admin-dasbor.jpg" alt="Dasbor Utama Admin ArkanaCBT" />
       <br />
-      <sub><strong>Landing Page Editorial</strong> — Preview ruang baca offline & fitur sistem</sub>
+      <sub><strong>Dasbor Utama Admin</strong> — Metrik kelulusan, sesi selesai &amp; modul manajemen</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./docs/screenshots/admin-bank-soal.jpg" alt="Panel Admin Bank Soal" />
+      <img src="./docs/screenshots/peserta-lobi.jpg" alt="Lobi Portal Peserta ArkanaCBT" />
       <br />
-      <sub><strong>Panel Admin & Bank Soal</strong> — Editor Arab/Latin, impor Excel/CSV & filter cepat</sub>
+      <sub><strong>Lobi Portal Peserta</strong> — Katalog ulangan, riwayat nilai &amp; pintasan Juz 30</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./docs/screenshots/desainer-sertifikat.jpg" alt="Desainer Sertifikat Canvas" />
+      <img src="./docs/screenshots/admin-bank-soal.jpg" alt="Panel Admin & Bank Soal" />
       <br />
-      <sub><strong>Desainer Sertifikat WYSIWYG</strong> — Drag-to-resize, warna inline & QR verifikasi</sub>
+      <sub><strong>Bank Soal &amp; Impor Excel/CSV</strong> — Editor Arab-Latin (RTL), filter &amp; duplikasi cepat</sub>
     </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/analisis-butir-soal.jpg" alt="Analisis Butir Soal Tersulit" />
+      <br />
+      <sub><strong>Analisis Butir Soal</strong> — Deteksi otomatis materi tersulit berdasarkan persentase benar</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/tanya-ustadz.jpg" alt="Tanya Ustadz Privat & Anonim" />
+      <br />
+      <sub><strong>Tanya Ustadz Privat</strong> — Mode anonim menjaga privasi penanya, balasan terarsip rapi</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/desainer-sertifikat.jpg" alt="Template Sertifikat WYSIWYG" />
+      <br />
+      <sub><strong>Template Sertifikat</strong> — Drag-to-resize, warna Hex inline, latar kustom &amp; QR</sub>
+    </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <img src="./docs/screenshots/minigame-juz30.png" alt="Mini-Game Hafalan Juz 30" />
       <br />
-      <sub><strong>Mini-Game Hafalan Juz 30</strong> — Mode Menghafal & Murojaah (37 surat Tanzil v1.1)</sub>
+      <sub><strong>Mini-Game Hafalan Juz 30</strong> — Mode Menghafal &amp; Murojaah (37 surat Tanzil v1.1)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/landing-fitur.jpg" alt="Landing Page Editorial ArkanaCBT" />
+      <br />
+      <sub><strong>Landing Page Editorial</strong> — Preview ruang baca offline, tanya ustadz &amp; mini-game</sub>
     </td>
   </tr>
 </table>
 
+## Tampilan Mobile (PWA · Light & Dark Mode)
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <img src="./docs/screenshots/mobile-peserta-lobi.jpg" alt="Lobi Portal Peserta Mobile" width="180" />
+        <br />
+        <sub><strong>Lobi Peserta</strong></sub>
+      </td>
+      <td align="center">
+        <img src="./docs/screenshots/mobile-peringkat.jpg" alt="Papan Peringkat Mobile" width="180" />
+        <br />
+        <sub><strong>Papan Peringkat</strong></sub>
+      </td>
+      <td align="center">
+        <img src="./docs/screenshots/mobile-tanya-ustadz.jpg" alt="Tanya Ustadz Anonim Mobile" width="180" />
+        <br />
+        <sub><strong>Tanya Ustadz Anonim</strong></sub>
+      </td>
+      <td align="center">
+        <img src="./docs/screenshots/mobile-juz30-light.jpg" alt="Mini-Game Juz 30 Light Mode" width="180" />
+        <br />
+        <sub><strong>Juz 30 (Light)</strong></sub>
+      </td>
+      <td align="center">
+        <img src="./docs/screenshots/mobile-juz30-dark.jpg" alt="Mini-Game Juz 30 Dark Mode" width="180" />
+        <br />
+        <sub><strong>Juz 30 (Dark)</strong></sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
 ---
 
-## Fitur Utama
+## Fitur & Alur Utama
 
-| Modul | Ringkasan Kemampuan |
+| Modul | Kemampuan & Alur Terbaru |
 | :--- | :--- |
-| **Ujian Anti-Curang** | Fullscreen wajib, deteksi pindah tab & *window blur*, blokir salin-tempel, acak soal & opsi unik per peserta, *auto-save* offline, serta *auto-submit* saat waktu habis atau batas pelanggaran terlewati. |
-| **Bank Soal & Impor** | Pilihan ganda tunggal/multi-jawaban, teks Arab **RTL**, unggah gambar terkompres WebP, embed YouTube, serta impor massal **Excel (`.xlsx`) & CSV**. |
-| **Desainer Sertifikat** | Editor visual *drag-and-drop* & *resize* langsung di canvas, teks WYSIWYG (Bold/Italic/warna Hex), unggah latar kustom A4 Landscape, generator PDF server (`pdf-lib`), saklar ON/OFF per ujian, & verifikasi QR publik `/verify/[kode]`. |
-| **Mini-Game Juz 30** | 37 surat Juz 30 verbatim (Tanzil Uthmani v1.1 + SHA-256 guard), mode **Menghafal** (bayangan huruf 10%) & **Murojaah**, penilaian ketat 3 bintang, combo *MasyaAllah!*, papan peringkat, & generator thumbnail share medsos. |
-| **Tanya Ustadz Privat** | Ruang konsultasi peserta dengan **Mode Anonim** (identitas disembunyikan), balasan privat dari pengajar, serta notifikasi balasan belum dibaca. |
-| **Pengumuman & Push** | Mading & pop-up carousel otomatis, jadwal kegiatan, pengingat push notifikasi (Web Push VAPID) ujian terjadwal, serta PWA siap install di HP. |
-| **Admin & Analisis** | Dasbor hasil & analisis butir soal sulit, pantau *live* & reset sesi 1 klik, anulir nilai, ekspor CSV Excel, kontrol tutup pendaftaran, dan peran berjenjang (*Admin*, *Editor Soal*, *Peserta*) berbasis Supabase RLS. |
+| **Ujian & Anti-Curang** | Mode dadakan/terjadwal/berulang, **Ruang Tunggu dengan countdown live** (otomatis terbuka 30 detik sebelum jadwal), fullscreen wajib, deteksi pindah tab & *window blur*, pengacakan soal & opsi unik per peserta, *auto-save* cadangan offline, & *auto-submit*. |
+| **Hasil & Analisis Soal** | **Analisis Butir Soal Tersulit** otomatis untuk mendeteksi materi yang belum dikuasai, pantau sesi *live* + reset 1 klik oleh pengajar, inspeksi log pelanggaran, anulir nilai (otomatis membatalkan sertifikat), papan peringkat (Mingguan/Bulanan/Semua), & ekspor CSV UTF-8 siap Excel. |
+| **Bank Soal & Impor** | Pilihan ganda tunggal & multi-jawaban, teks Arab **RTL**, kompresi otomatis gambar soal ke **WebP**, embed YouTube, impor massal **Excel (`.xlsx`) & CSV**, jejak pembuat/pengedit soal, & posisi scroll tetap terjaga setelah simpan edit. |
+| **Tanya Ustadz (Anonim)** | Ruang konsultasi peserta dengan **Mode Anonim** agar tidak sungkan bertanya persoalan pribadi/materi — identitas disembunyikan, balasan ustadz diterima privat & terarsip rapi dengan notifikasi balasan belum dibaca. |
+| **Template Sertifikat** | Editor visual *drag-to-resize* teks & QR langsung di canvas, teks WYSIWYG (Bold, Italic, `***` Bold+Italic, pemilih warna + input Hex), latar bawaan A4 Landscape & unggah latar kustom sendiri, **saklar aktif/nonaktif per ujian**, prefix kode otomatis dari nama situs, generator PDF server (`pdf-lib`), & verifikasi publik `/verify/[kode]`. |
+| **Mini-Game Juz 30** | Selingan bermanfaat saat waktu luang: 37 surat verbatim *Tanzil Uthmani v1.1* (`CC BY 3.0`, cek SHA-256 saat build), mode **Menghafal** (bayangan 10%) & **Murojaah**, progresi 5 surat awal berurutan, penilaian ketat 3 bintang (0 salah, 0 hint, ≥50% cepat di Murojaah), combo *MasyaAllah!*, papan peringkat + opsi anonim *Hamba Allah*, & generator thumbnail share medsos (`1200×630`). |
+| **Pengumuman, Push & PWA** | Mading & pop-up carousel editorial (*Auto Edge-Color Gradient*, tampil 1× per sesi buka aplikasi), pengingat Web Push VAPID ujian terjadwal via cron 5 menit, slot screenshot *Richer Install UI*, badge notifikasi kustom, & kustomisasi landing page (`src/landing-custom`). |
+| **Wizard Instalasi (`/install`)** | Pemasangan otomatis tanpa SQL manual: cek koneksi database, inisialisasi skema & kunci Web Push VAPID otomatis, pembuatan akun Admin pertama, penguncian permanen setelah selesai, & banner **Perbarui Database 1-Klik** di `/admin` saat upgrade versi. |
+| **Autentikasi & Privasi** | Login Email + Sandi & Google OAuth (tautkan Gmail), nama peserta otomatis *Title Case*, **nomor WhatsApp opsional**, opsi **Anonim** di Tanya Ustadz & papan peringkat Juz 30, peran berjenjang (*Admin*, *Editor Soal*, *Peserta*) berbasis Supabase RLS, saklar **Tutup Pendaftaran Akun Baru**, & hapus akun permanen. |
 
 ---
 
 ## Instalasi Cepat
 
 ### 1. Jalur 1-Klik Vercel + Wizard `/install` *(Direkomendasikan)*
-1. Klik tombol **Deploy with Vercel** di atas (atau **Fork** repo ini lalu import di Vercel — jalur *Fork* direkomendasikan agar bisa update 1-klik lewat *Sync fork*).
-2. Hubungkan **Supabase Integration** dan isi variabel `INSTALL_TOKEN` (minimal 5 karakter, bebas — simpan kode ini).
-3. Setelah deploy selesai, buka `https://<domain-anda>/install` → masukkan `INSTALL_TOKEN` → klik **Siapkan Sekarang** → buat akun Admin pertama. Halaman `/install` otomatis terkunci setelah selesai.
+1. Klik **Deploy with Vercel** di atas — atau **Fork** repo ini lalu *Import* di Vercel *(jalur Fork direkomendasikan agar bisa update 1-klik lewat Sync fork)*.
+2. Hubungkan **Supabase Integration** dan isi `INSTALL_TOKEN` (kode rahasia minimal 5 karakter, ingat kode ini).
+3. Setelah deploy selesai, buka `https://<domain-anda>/install` → masukkan `INSTALL_TOKEN` → klik **Siapkan Sekarang** → isi nama lembaga & buat akun Admin pertama (kunci Web Push VAPID dibuat otomatis dan `/install` langsung terkunci permanen).
 
 ### 2. Aktifkan Login Google *(Opsional)*
-Di Supabase **Authentication → Providers → Google**, masukkan *Client ID* & *Client Secret* dari Google Cloud Console, lalu tambahkan URL berikut pada **Authentication → URL Configuration**:
+Di Supabase **Authentication → Providers → Google**, masukkan *Client ID* & *Client Secret* dari Google Cloud Console, lalu atur **Authentication → URL Configuration**:
 - **Site URL:** `https://<domain-anda>`
 - **Redirect URLs:** `https://<domain-anda>/auth/callback`
 
-### 3. Jalankan Secara Lokal
+### 3. Jalankan Lokal
 ```bash
 cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local
 npm install
@@ -108,20 +168,21 @@ npm run dev
 
 ## Pembaruan
 
+Saat versi baru tersedia, muncul pemberitahuan otomatis di `/admin`:
 - **Jalur Fork GitHub:** Buka repo fork Anda → klik **Sync fork → Update branch** (Vercel otomatis deploy ulang).
-- **Jalur Deploy Button (tanpa install Git di PC):** Buka repo Anda di GitHub → **`<> Code`** → **Codespaces** → jalankan:
+- **Jalur Deploy Button (tanpa install Git di PC):** Buka repo Anda → **`<> Code`** → **Codespaces** → jalankan:
   ```bash
   git remote add upstream https://github.com/azulzulzul/arkanacbt.git
   git pull upstream main --no-rebase --allow-unrelated-histories -X theirs --no-edit
   git push origin main
   ```
-- Jika versi baru menambah migrasi SQL, banner **Perbarui Database Sekarang** akan muncul otomatis di `/admin`.
+- Jika versi baru membawa perubahan skema database, cukup klik **Perbarui Database Sekarang** pada banner di `/admin` *(tanpa perlu menjalankan SQL manual)*.
 
 ---
 
 ## Anti-Tidur Supabase Free & Go-Live
 
-- Proyek Supabase Free dapat *auto-pause* jika tidak ada aktivitas ~7 hari. Pasang cron gratis (mis. `cron-job.org` / UptimeRobot) untuk memanggil **`GET https://<domain-anda>/api/health`** 1× sehari.
+- Proyek Supabase Free dapat *auto-pause* jika tidak aktif ~7 hari. Pasang cron gratis (`cron-job.org` / UptimeRobot) untuk memanggil **`GET https://<domain-anda>/api/health`** 1× sehari.
 - Panduan lengkap produksi & checklist verifikasi tersedia di **[DOKUMENTASI-GO-LIVE.md](./DOKUMENTASI-GO-LIVE.md)**.
 
 ---

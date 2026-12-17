@@ -279,6 +279,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
 
   // Navbar adaptif saat melewati Hero
   const [lewatHero, setLewatHero] = useState(false);
+  const [gagalLatarVideo, setGagalLatarVideo] = useState(false);
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => {
     setLewatHero(y > 60);
@@ -795,15 +796,26 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               style={{ scale: heroScale }}
               className="absolute inset-0 will-change-transform"
             >
-              <Image
-                src={pengaturan.hero_gambar_url || "/landing/hero-majelis.jpg"}
-                alt="Suasana mencatat kajian dan evaluasi digital"
-                fill
-                priority
-                fetchPriority="high"
-                sizes="100vw"
-                className="object-cover object-center"
-              />
+              {!pengaturan.hero_gambar_url && !gagalLatarVideo ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src="/latar.webp"
+                  alt="Suasana mencatat kajian dan evaluasi digital"
+                  fetchPriority="high"
+                  onError={() => setGagalLatarVideo(true)}
+                  className="h-full w-full object-cover object-center"
+                />
+              ) : (
+                <Image
+                  src={pengaturan.hero_gambar_url || "/landing/hero-majelis.jpg"}
+                  alt="Suasana mencatat kajian dan evaluasi digital"
+                  fill
+                  priority
+                  fetchPriority="high"
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              )}
             </motion.div>
 
             <div
