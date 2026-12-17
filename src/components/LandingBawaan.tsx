@@ -797,14 +797,18 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               className="absolute inset-0 will-change-transform"
             >
               {!pengaturan.hero_gambar_url && !gagalLatarVideo ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src="/latar.webp"
-                  alt="Suasana mencatat kajian dan evaluasi digital"
-                  fetchPriority="high"
+                <video
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  poster="/landing/hero-majelis.jpg"
                   onError={() => setGagalLatarVideo(true)}
                   className="h-full w-full object-cover object-center"
-                />
+                >
+                  <source src="/latar.webm?v=2" type="video/webm" />
+                </video>
               ) : (
                 <Image
                   src={pengaturan.hero_gambar_url || "/landing/hero-majelis.jpg"}
