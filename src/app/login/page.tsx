@@ -10,7 +10,7 @@ import { ambilPengaturanSitus } from "@/lib/pengaturan";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  return buatMetadataWebUtama();
+  return buatMetadataWebUtama("login");
 }
 
 export default async function LoginPage({
