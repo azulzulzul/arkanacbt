@@ -2,6 +2,17 @@
 
 Semua pembaruan penting pada **ArkanaCBT** dicatat pada berkas ini.
 
+## [v1.2.1] - 2026-12-18
+### Peningkatan UI/UX & Dokumentasi
+- **Pembaruan Landing Page & Thumbnail Share:**
+  - Mengganti latar Hero dengan video animasi `latar.webm` (beserta *fallback* gambar statis), latar Section 02 dengan `story-jiping.webp`, dan mengubah arah *parallax* Section 02 menjadi horizontal.
+  - Menambahkan kartu `03.02 · Tanya Ustadz Privat` dan `03.05 · Mini-Game Hafalan Juz 30` pada tumpukan kartu Bab 03 (sekaligus menengahkan posisi *sticky* seluruh kartu di layar).
+  - Menambahkan tombol **Install Gratis (GitHub)** di navbar, hero, epilog, dan footer, memakai fallback logo bawaan `/arkana.webp` berlatar biru-indigo, serta merombak thumbnail *Open Graph* utama (`/opengraph-image`) menampilkan narasi Section 02 (*Mengapa Ini Dibutuhkan*).
+  - Menyembunyikan banner/pop-up ajakan *Install Aplikasi (PWA)* pada halaman Landing Page dan Login agar hanya muncul setelah masuk ke portal.
+- **Desain Sertifikat Bawaan Baru:** Menggunakan `sertifikat-default.jpg` (A4 Landscape `1754×1240`) dan tata letak baru yang ringkas sebagai template standar hingga diubah oleh Admin.
+- **Perbaikan Bank Soal Admin:** Mempertahankan posisi *scroll* dan menyorot kartu soal yang baru disimpan/diduplikat agar tidak melompat kembali ke soal `#1`.
+- **Pembaruan `README.md`:** Merombak tampilan dokumentasi utama dengan banner logo asli, galeri screenshot *Light Mode* (Desktop & Mobile), tombol besar *Install 1-Klik di Vercel · Wizard*, serta panduan update via GitHub Actions dan Vercel Cron.
+
 ## [v1.2.0] - 2026-12-14
 ### Fitur Baru & Peningkatan
 - **Mini-Game Hafalan Juz 30 (`/hafalan`, `0013_minigame_juz30.sql`):**

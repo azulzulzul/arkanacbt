@@ -1028,7 +1028,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
               className="pointer-events-none absolute inset-y-0 -inset-x-24 will-change-transform"
             >
               <Image
-                src="/landing/story-jiping.jpg"
+                src="/landing/story-jiping.webp"
                 alt=""
                 fill
                 loading="lazy"
