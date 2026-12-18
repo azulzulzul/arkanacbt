@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import Antigravity from "@/components/Antigravity";
-import BannerInstallPwa from "@/components/BannerInstallPwa";
 import LoginForm from "@/components/LoginForm";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { cekGoogleAuthAktif } from "@/lib/google-auth";
@@ -69,12 +68,6 @@ export default async function LoginPage({
           errorAwal={sp.error || null}
         />
       </div>
-
-      <BannerInstallPwa
-        namaSitus={pengaturan.nama_situs}
-        logoUrl={pengaturan.logo_url}
-        varian="melayang"
-      />
     </div>
   );
 }

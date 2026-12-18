@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import LandingBawaan from "@/components/LandingBawaan";
-import BannerInstallPwa from "@/components/BannerInstallPwa";
 import KreditArkana from "@/components/KreditArkana";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { cekStatusInstalasi } from "@/lib/instalasi";
@@ -88,11 +87,6 @@ export default async function HomePage() {
             <footer className="bg-[#070b14] border-t border-white/10 py-4 text-center">
               <KreditArkana varian="gelap" rataTengah ukuran="xs" />
             </footer>
-            <BannerInstallPwa
-        namaSitus={pengaturan.nama_situs}
-        logoUrl={pengaturan.logo_url}
-        varian="melayang"
-      />
           </>
         );
       }
@@ -103,18 +97,11 @@ export default async function HomePage() {
 
   const sections = await ambilLandingSections();
   return (
-    <>
-      <LandingBawaan
-        pengaturan={pengaturan}
-        sections={sections}
-        ujianPublik={ujianPublik}
-        sudahLogin={false}
-      />
-      <BannerInstallPwa
-        namaSitus={pengaturan.nama_situs}
-        logoUrl={pengaturan.logo_url}
-        varian="melayang"
-      />
-    </>
+    <LandingBawaan
+      pengaturan={pengaturan}
+      sections={sections}
+      ujianPublik={ujianPublik}
+      sudahLogin={false}
+    />
   );
 }
