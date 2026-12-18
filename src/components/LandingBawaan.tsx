@@ -21,7 +21,6 @@ import {
   BookOpen,
   Check,
   Clock,
-  Download,
   EyeOff,
   FileSpreadsheet,
   GraduationCap,
@@ -46,6 +45,19 @@ interface Props {
   sections: LandingSection[];
   ujianPublik: Array<{ id: string; judul: string; deskripsi: string | null }>;
   sudahLogin: boolean;
+}
+
+function IkonGitHub({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+    </svg>
+  );
 }
 
 /* ========================================================================== *
@@ -770,22 +782,8 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
             )}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-3">
             <SakelarTema ringkas />
-            <a
-              href="https://github.com/azulzulzul/arkanacbt"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Install Open-Source di GitHub"
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-[13px] font-semibold transition-all ${
-                lewatHero
-                  ? "border border-slate-300/80 dark:border-white/20 bg-white/70 dark:bg-white/10 text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/15"
-                  : "backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white"
-              }`}
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Install</span>
-            </a>
             <Link
               href={tujuanUtama}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-[13px] font-semibold transition-all ${
@@ -794,7 +792,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                   : "bg-white text-slate-950 hover:bg-blue-50"
               }`}
             >
-              <span>{sudahLogin ? "Dasbor" : "Masuk"}</span>
+              <span>{sudahLogin ? "Dasbor" : "Lihat Demo"}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -872,7 +870,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                       href={tujuanUtama}
                       className="group inline-flex min-h-[50px] items-center gap-2.5 rounded-full bg-white text-slate-950 hover:bg-blue-50 px-6 sm:px-7 py-3 text-sm font-semibold transition-all"
                     >
-                      <span>{sudahLogin ? "Buka Dasbor" : "Mulai Evaluasi"}</span>
+                      <span>{sudahLogin ? "Buka Dasbor" : "Coba Sistem Evaluasi"}</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </Link>
 
@@ -882,7 +880,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[50px] items-center gap-2 rounded-full backdrop-blur-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 px-5 sm:px-6 py-3 text-sm font-semibold text-emerald-100 transition-all"
                     >
-                      <Download className="h-4 w-4 text-emerald-300" />
+                      <IkonGitHub className="h-4 w-4 text-emerald-300" />
                       <span>Install Gratis</span>
                       <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
                     </a>
@@ -1912,7 +1910,7 @@ export default function LandingBawaan({ pengaturan, sudahLogin }: Props) {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[52px] w-full sm:w-auto items-center justify-center gap-2 rounded-full backdrop-blur-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 px-6 py-3 text-sm font-semibold text-emerald-100 transition-all"
               >
-                <Download className="h-4 w-4 text-emerald-300" />
+                <IkonGitHub className="h-4 w-4 text-emerald-300" />
                 <span>Install Gratis (GitHub)</span>
                 <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
               </a>
