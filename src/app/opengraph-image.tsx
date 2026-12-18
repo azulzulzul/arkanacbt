@@ -14,7 +14,7 @@ export const size = {
   width: 1200,
   height: 630,
 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 let cacheFontPlayfair: ArrayBuffer | null = null;
 let cacheFontPlayfairItalic: ArrayBuffer | null = null;
@@ -123,7 +123,7 @@ export default async function OpenGraphImageUtama() {
     fonts.push({ name: "Inter", data: fontInter, style: "normal", weight: 600 });
   }
 
-  return new ImageResponse(
+  const imgRes = new ImageResponse(
     (
       <div
         style={{
@@ -321,4 +321,19 @@ export default async function OpenGraphImageUtama() {
       fonts,
     }
   );
+
+  // Kompres hasil ImageResponse ke JPEG agar ukuran file < 150 KB (lolos batas ketat ~300 KB WhatsApp)
+  const pngBuffer = Buffer.from(await imgRes.arrayBuffer());
+  const { default: sharp } = await import("sharp");
+  const jpgBuffer = await sharp(pngBuffer)
+    .flatten({ background: "#070b14" })
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toBuffer();
+
+  return new Response(new Uint8Array(jpgBuffer), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+    },
+  });
 }

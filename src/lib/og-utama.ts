@@ -33,7 +33,7 @@ export async function buatMetadataWebUtama(
       ? `${deskripsiRaw.slice(0, 155).trim()}...`
       : deskripsiRaw;
 
-  const ogImageUrl = `${origin}/opengraph-image`;
+  const ogImageUrl = `${origin}/opengraph-image?v=2`;
 
   return {
     title: judulOg,
@@ -49,7 +49,7 @@ export async function buatMetadataWebUtama(
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          type: "image/png",
+          type: "image/jpeg",
           alt: `${namaSitus} — Ujian Online & Evaluasi Kajian`,
         },
       ],
