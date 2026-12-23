@@ -2,6 +2,20 @@
 
 Semua pembaruan penting pada **ArkanaCBT** dicatat pada berkas ini.
 
+## [v1.3.0] - 2026-12-23
+### Fitur Baru & Peningkatan
+- **Modul Materi, Kelas Privat & Jalur Bertingkat (`0014_modul_materi.sql`):**
+  - Menambahkan manajemen kelas & materi di panel Admin (`/admin/materi`) lengkap dengan dukungan video YouTube, audio, teks/modul, lampiran PDF, editor WYSIWYG untuk ringkasan, durasi otomatis YouTube/audio, serta perapi transkrip otomatis.
+  - Mendukung **Kelas Privat** (kode akses/keanggotaan), jalur belajar bertingkat dengan gerbang KKM (evaluasi wajib lulus sebelum membuka materi berikutnya dengan indikator gembok), serta koneksi soal/kuis langsung dari halaman materi.
+  - Menyediakan tampilan peserta (`/materi`, `/materi/[id]`) yang dipadatkan untuk layar mobile, pelacakan progres simak atomik anti-fraud, dan kartu evaluasi terhubung tepat di bawah ringkasan/materi.
+- **Tanya Ustadz per Materi & Catatan ala Notes (`0015_tanya_catatan_materi.sql`):**
+  - Menambahkan saklar **Izinkan Tanya Ustadz** per materi di panel Admin; peserta dapat bertanya langsung di menit video/audio tertentu (jeda otomatis, opsi anonim, batas 1000 karakter) dan melihat riwayat balasan Ustadz.
+  - Panel Admin (`/admin/pesan`) menampilkan `Judul materi • mm:ss` beserta pemutar pop-up di dalam modal balasan (mulai 15 detik sebelum timestamp, tombol *Ulangi dari mm:ss*, cuplikan transkrip, tautan buka materi, dan penyimpanan draf balasan per pesan).
+  - Fitur **Catatanku** ala Notes dengan editor teks kaya (`EditorTeksKaya`), penanda menit di dalam catatan, *autosave* + notifikasi toast, video mini yang mengikuti layar saat menulis catatan, serta *fallback* teks polos untuk catatan lama.
+  - Menyesuaikan label tab `Ringkasan` menjadi `Materi` saat terdapat lampiran PDF dan menyembunyikan teks kosong ringkasan bila PDF sudah terlampir.
+- **Landing Page, SEO & Open Graph:**
+  - Memisahkan `og:description` landing page (fokus SEO) dari teks sambutan login, mengompres thumbnail `/opengraph-image` ke format JPEG (<150 KB) agar tampil baik di WhatsApp, menggunakan ikon GitHub pada tombol **Install Gratis**, serta memperbarui CTA navbar/hero ke **Lihat Demo** dan **Coba Sistem Evaluasi**.
+
 ## [v1.2.1] - 2026-12-18
 ### Peningkatan UI/UX & Dokumentasi
 - **Pembaruan Landing Page & Thumbnail Share:**
