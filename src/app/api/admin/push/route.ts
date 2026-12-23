@@ -89,6 +89,7 @@ export async function GET() {
     return NextResponse.json({
       sukses: true,
       terkonfigurasi,
+      push_aktif: pengaturan.push_aktif !== false,
       tabel_siap: !errSub,
       jumlah_perangkat: totalPerangkat,
       statistik_perangkat: {
@@ -155,6 +156,17 @@ export async function POST(request: NextRequest) {
         {
           error:
             "Kunci VAPID belum dikonfigurasi di environment server maupun database.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const pengaturanSaatIni = await ambilPengaturanSitusSegar();
+    if (pengaturanSaatIni.push_aktif === false) {
+      return NextResponse.json(
+        {
+          error:
+            "Web Push sedang dinonaktifkan. Aktifkan kembali saklar Web Push di bagian atas untuk mengirim notifikasi.",
         },
         { status: 400 }
       );
@@ -454,6 +466,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = (await request.json()) as {
+      aksi?: string;
+      push_aktif?: boolean;
       notif_terbit_aktif?: boolean;
       notif_terbit_judul?: string;
       notif_terbit_isi?: string;
@@ -469,6 +483,32 @@ export async function PATCH(request: NextRequest) {
       notif_sebelum_mulai_aktif?: boolean;
       notif_sebelum_mulai_menit?: number;
     };
+
+    const adminDb = buatKlienSupabaseAdmin();
+
+    if (body.aksi === "toggle_push_aktif") {
+      const nilaiBaru = Boolean(body.push_aktif);
+      const { error: errToggle } = await adminDb
+        .from("pengaturan_situs")
+        .update({
+          push_aktif: nilaiBaru,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", 1);
+
+      if (errToggle) {
+        return NextResponse.json({ error: errToggle.message }, { status: 500 });
+      }
+
+      revalidateTag(TAG_CACHE_PENGATURAN);
+      return NextResponse.json({
+        sukses: true,
+        push_aktif: nilaiBaru,
+        pesan: nilaiBaru
+          ? "Web Push Notifikasi diaktifkan."
+          : "Web Push Notifikasi dinonaktifkan.",
+      });
+    }
 
     const jamKirim = Math.min(
       23,
@@ -487,7 +527,6 @@ export async function PATCH(request: NextRequest) {
       Math.max(1, Math.round(Number(body.notif_sebelum_mulai_menit ?? 5)))
     );
 
-    const adminDb = buatKlienSupabaseAdmin();
     const { error } = await adminDb
       .from("pengaturan_situs")
       .update({

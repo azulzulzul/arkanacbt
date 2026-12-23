@@ -51,6 +51,7 @@ interface RingkasanUjian {
 
 interface DataPushAdmin {
   terkonfigurasi: boolean;
+  push_aktif?: boolean;
   tabel_siap: boolean;
   jumlah_perangkat: number;
   statistik_perangkat: {
@@ -230,6 +231,9 @@ export default function DasborNotifikasiAdmin({
   const [sedangUnggahGambar, setSedangUnggahGambar] = useState(false);
   const [sedangDrag, setSedangDrag] = useState(false);
   const inputFileRef = useRef<HTMLInputElement | null>(null);
+
+  // State Toggle Global Web Push
+  const [sedangTogglePush, setSedangTogglePush] = useState(false);
 
   // State Pengaturan Otomatis
   const [notifTerbitAktif, setNotifTerbitAktif] = useState(true);
@@ -589,7 +593,48 @@ export default function DasborNotifikasiAdmin({
     },
   ];
 
-  const siapKirim = Boolean(dataPush?.terkonfigurasi && dataPush?.tabel_siap);
+  const siapKirim = Boolean(
+    dataPush?.terkonfigurasi &&
+      dataPush?.tabel_siap &&
+      dataPush?.push_aktif !== false
+  );
+  const layananSiap = Boolean(dataPush?.terkonfigurasi && dataPush?.tabel_siap);
+  const pushAktif = dataPush?.push_aktif !== false;
+
+  const togglePushAktif = async () => {
+    if (!layananSiap || sedangTogglePush) return;
+    const nilaiBaru = !pushAktif;
+    setSedangTogglePush(true);
+    setPesanError(null);
+    setPesanSukses(null);
+    try {
+      const res = await fetch("/api/admin/push", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          aksi: "toggle_push_aktif",
+          push_aktif: nilaiBaru,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || "Gagal mengubah status Web Push.");
+      }
+      setDataPush((prev) => (prev ? { ...prev, push_aktif: nilaiBaru } : prev));
+      setPesanSukses(
+        json.pesan ||
+          (nilaiBaru
+            ? "Web Push Notifikasi diaktifkan."
+            : "Web Push Notifikasi dinonaktifkan.")
+      );
+    } catch (err: unknown) {
+      setPesanError(
+        err instanceof Error ? err.message : "Gagal mengubah status Web Push."
+      );
+    } finally {
+      setSedangTogglePush(false);
+    }
+  };
 
   return (
     <div className="space-y-6 pb-8">
@@ -601,30 +646,48 @@ export default function DasborNotifikasiAdmin({
         deskripsi="Kirim notifikasi ke perangkat peserta dan atur pengingat otomatis."
         aksi={
           <div className="flex items-center justify-between sm:justify-end gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold border ${
+            <button
+              type="button"
+              onClick={togglePushAktif}
+              disabled={sedangMuat || !layananSiap || sedangTogglePush}
+              title={
+                !layananSiap
+                  ? "Konfigurasi VAPID atau tabel push belum siap"
+                  : pushAktif
+                  ? "Klik untuk menonaktifkan Web Push Notifikasi"
+                  : "Klik untuk mengaktifkan Web Push Notifikasi"
+              }
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold border transition-colors ${
                 sedangMuat
-                  ? "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
-                  : siapKirim
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60"
-                  : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60"
+                  ? "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 cursor-wait"
+                  : !layananSiap
+                  ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 cursor-not-allowed"
+                  : pushAktif
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60 dark:hover:bg-emerald-900/50 cursor-pointer"
+                  : "bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700 cursor-pointer"
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
                   sedangMuat
                     ? "bg-slate-400"
-                    : siapKirim
+                    : !layananSiap
+                    ? "bg-amber-500"
+                    : pushAktif
                     ? "bg-emerald-500 animate-pulse"
-                    : "bg-amber-500"
+                    : "bg-slate-400"
                 }`}
               />
               {sedangMuat
                 ? "Memeriksa layanan..."
-                : siapKirim
+                : sedangTogglePush
+                ? "Menyimpan..."
+                : !layananSiap
+                ? "VAPID / Tabel Belum Siap"
+                : pushAktif
                 ? "Web Push Aktif"
-                : "VAPID / Tabel Belum Siap"}
-            </span>
+                : "Web Push Nonaktif"}
+            </button>
 
             <button
               type="button"

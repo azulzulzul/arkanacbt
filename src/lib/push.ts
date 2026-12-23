@@ -207,6 +207,9 @@ async function kirimKeDaftarLangganan(
   let versiIkon = "1";
   try {
     const pengaturan = await ambilPengaturanSitusSegar();
+    if (pengaturan.push_aktif === false) {
+      return { terkirim: 0, gagal: 0, total: 0 };
+    }
     if (pengaturan.updated_at) {
       versiIkon = String(Date.parse(pengaturan.updated_at) || "1");
     }
