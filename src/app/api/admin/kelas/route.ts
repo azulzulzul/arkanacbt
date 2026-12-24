@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {  bolehBacaStaf,
-  dapatkanPenggunaSaatIni,} from "@/lib/auth";
+import {
+  bolehBacaStaf,
+  dapatkanPenggunaSaatIni,
+} from "@/lib/auth";
 import { buatKodeGabungAcak } from "@/lib/akses-kelas";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import type { ModeAksesKelas, ModeAlurKelas, StatusKelas } from "@/types/database";
@@ -10,6 +12,11 @@ export const dynamic = "force-dynamic";
 const STATUS_VALID: StatusKelas[] = ["draf", "terbit", "arsip"];
 const AKSES_VALID: ModeAksesKelas[] = ["publik", "tertutup"];
 const ALUR_VALID: ModeAlurKelas[] = ["bebas", "bertingkat"];
+
+function ringkasJudul(daftar: Array<{ judul: string }>): string {
+  const nama = daftar.slice(0, 3).map((d) => d.judul).join(", ");
+  return daftar.length > 3 ? `${nama}, dan ${daftar.length - 3} lainnya` : nama;
+}
 
 export async function GET() {
   try {
@@ -303,25 +310,73 @@ export async function DELETE(request: NextRequest) {
     }
 
     const adminDb = buatKlienSupabaseAdmin();
-    const [{ count: jmlMateri }, { count: jmlUjian }] = await Promise.all([
+    const body = (await request.json().catch(() => ({}))) as {
+      hapus_isi?: boolean;
+      konfirmasi?: string;
+    };
+
+    const [resKelas, resMateri, resUjian] = await Promise.all([
+      adminDb.from("kelas").select("id, judul").eq("id", id).maybeSingle(),
       adminDb
         .from("materi")
-        .select("id", { count: "exact", head: true })
+        .select("id, judul, lampiran_pdf_path, audio_path")
         .eq("kelas_id", id),
-      adminDb
-        .from("ujian")
-        .select("id", { count: "exact", head: true })
-        .eq("kelas_id", id),
+      adminDb.from("ujian").select("id, judul").eq("kelas_id", id),
     ]);
+    const errBaca = resKelas.error || resMateri.error || resUjian.error;
+    if (errBaca) {
+      return NextResponse.json({ error: errBaca.message }, { status: 500 });
+    }
+    if (!resKelas.data) {
+      return NextResponse.json({ error: "Kelas tidak ditemukan." }, { status: 404 });
+    }
+    const materi = resMateri.data || [];
+    const ujian = resUjian.data || [];
 
-    if ((jmlMateri ?? 0) > 0 || (jmlUjian ?? 0) > 0) {
-      return NextResponse.json(
-        {
-          error:
-            "Kelas tidak dapat dihapus karena masih memiliki materi atau ujian terhubung. Hapus atau arsipkan terlebih dahulu.",
-        },
-        { status: 400 }
-      );
+    if (materi.length > 0 || ujian.length > 0) {
+      if (body.hapus_isi !== true) {
+        const sisa = [
+          materi.length > 0 && `${materi.length} materi (${ringkasJudul(materi)})`,
+          ujian.length > 0 && `${ujian.length} ujian (${ringkasJudul(ujian)})`,
+        ].filter(Boolean);
+        return NextResponse.json(
+          {
+            error: `Kelas belum bisa dihapus. Masih ada ${sisa.join(
+              " dan "
+            )}. Hapus satu per satu, atau centang pilihan hapus beserta isinya.`,
+          },
+          { status: 400 }
+        );
+      }
+      if ((body.konfirmasi || "").trim() !== resKelas.data.judul.trim()) {
+        return NextResponse.json(
+          { error: "Nama kelas untuk konfirmasi tidak cocok." },
+          { status: 400 }
+        );
+      }
+
+      // Ujian lebih dulu: tautan ujian_materi menahan penghapusan materi.
+      // Bila terhenti di tengah, permintaan yang sama aman diulang.
+      const { error: errUjian } = await adminDb
+        .from("ujian")
+        .delete()
+        .eq("kelas_id", id);
+      if (errUjian) {
+        return NextResponse.json({ error: errUjian.message }, { status: 500 });
+      }
+      const { error: errMateri } = await adminDb
+        .from("materi")
+        .delete()
+        .eq("kelas_id", id);
+      if (errMateri) {
+        return NextResponse.json({ error: errMateri.message }, { status: 500 });
+      }
+      const berkas = materi
+        .flatMap((m) => [m.lampiran_pdf_path, m.audio_path])
+        .filter((x): x is string => Boolean(x));
+      if (berkas.length > 0) {
+        await adminDb.storage.from("materi-aset").remove(berkas).catch(() => {});
+      }
     }
 
     const { error } = await adminDb.from("kelas").delete().eq("id", id);
@@ -329,7 +384,13 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ sukses: true, pesan: "Kelas berhasil dihapus." });
+    return NextResponse.json({
+      sukses: true,
+      pesan:
+        materi.length > 0 || ujian.length > 0
+          ? `Kelas dihapus beserta ${materi.length} materi dan ${ujian.length} ujian.`
+          : "Kelas berhasil dihapus.",
+    });
   } catch (err: unknown) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Terjadi kesalahan." },

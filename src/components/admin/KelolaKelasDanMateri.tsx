@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import EditorTeksKaya from "@/components/EditorTeksKaya";
 import ToastNotifikasi from "@/components/ToastNotifikasi";
+import ModalHapusKelas from "@/components/admin/ModalHapusKelas";
 import {
   ambilDurasiAudio,
   ambilDurasiYoutube,
@@ -117,6 +118,7 @@ export default function KelolaKelasDanMateri({
     Array<{ id: string; judul: string; status: string; jumlah_soal?: number }>
   >([]);
   const [memuatUjianKelas, setMemuatUjianKelas] = useState(false);
+  const [kelasAkanDihapus, setKelasAkanDihapus] = useState<KelasAdminItem | null>(null);
 
   // Modal Atur Kuis (Bagian D)
   const [modalAturSoal, setModalAturSoal] = useState<{
@@ -313,20 +315,6 @@ export default function KelolaKelasDanMateri({
       return;
     }
     tampilNotif("Kode gabung kelas berhasil diperbarui.", null);
-    await muatKelas();
-  }
-
-  async function hapusKelas(k: KelasAdminItem) {
-    if (!confirm(`Hapus kelas "${k.judul}" secara permanen?`)) return;
-    const res = await fetch(`/api/admin/kelas?id=${encodeURIComponent(k.id)}`, {
-      method: "DELETE",
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      tampilNotif(null, data.error || "Gagal menghapus kelas.");
-      return;
-    }
-    tampilNotif("Kelas berhasil dihapus.", null);
     await muatKelas();
   }
 
@@ -691,10 +679,12 @@ export default function KelolaKelasDanMateri({
         const kandidat = data.ujian.filter(
           (u: {
             id: string;
+            status?: string;
             kelas_id?: string | null;
             ujian_materi?: Array<{ materi_id: string; gerbang: boolean }>;
           }) => {
-            if (u.kelas_id !== m.kelas_id) return false;
+            const mandiriDraf = !u.kelas_id && u.status === "draf";
+            if (u.kelas_id !== m.kelas_id && !mandiriDraf) return false;
             const gerbangLain = (u.ujian_materi || []).some(
               (r) => r.gerbang && r.materi_id !== m.id
             );
@@ -758,7 +748,7 @@ export default function KelolaKelasDanMateri({
   }
 
   async function lepasSoalMateri(materiId: string, ujianId: string) {
-    if (!confirm("Lepaskan tautan soal ini dari materi? (Paket ujian tetap tersimpan di Ujian & Bank Soal)")) {
+    if (!confirm("Lepas soal ini dari materi dan kelas? Paketnya tetap tersimpan sebagai draf di menu Ujian.")) {
       return;
     }
     setAksiSoalMemuatId(materiId);
@@ -979,7 +969,7 @@ export default function KelolaKelasDanMateri({
                       </button>
                       <button
                         type="button"
-                        onClick={() => hapusKelas(kelasAktif)}
+                        onClick={() => setKelasAkanDihapus(kelasAktif)}
                         className="inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-100 cursor-pointer"
                         title="Hapus Kelas"
                       >
@@ -2118,6 +2108,19 @@ export default function KelolaKelasDanMateri({
       )}
 
       {/* MODAL PILIH UJIAN YANG ADA UNTUK DITAUTKAN KE MATERI */}
+      {kelasAkanDihapus && (
+        <ModalHapusKelas
+          kelas={kelasAkanDihapus}
+          onTutup={() => setKelasAkanDihapus(null)}
+          onGagal={(pesan) => tampilNotif(null, pesan)}
+          onTerhapus={(pesan) => {
+            setKelasAkanDihapus(null);
+            tampilNotif(pesan, null);
+            void muatKelas();
+          }}
+        />
+      )}
+
       {modalPilihUjianMateri && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 max-h-[80vh] overflow-y-auto">
@@ -2127,7 +2130,7 @@ export default function KelolaKelasDanMateri({
                   Pakai Ujian yang Ada
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Pilih ujian dalam kelas ini untuk ditautkan ke &ldquo;
+                  Pilih ujian di kelas ini atau ujian mandiri berstatus draf untuk ditautkan ke &ldquo;
                   {modalPilihUjianMateri.judul}&rdquo;.
                 </p>
               </div>
@@ -2146,7 +2149,7 @@ export default function KelolaKelasDanMateri({
               </div>
             ) : daftarUjianKelas.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
-                Belum ada ujian lain di kelas ini yang tersedia. Gunakan tombol{" "}
+                Belum ada ujian yang bisa dipakai. Gunakan tombol{" "}
                 <strong>Buat soal</strong> untuk membuat paket soal baru secara otomatis.
               </p>
             ) : (

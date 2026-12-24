@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {  bolehTulisStaf,
-  dapatkanPenggunaSaatIni,} from "@/lib/auth";
+import {
+  bolehTulisStaf,
+  dapatkanPenggunaSaatIni,
+} from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 
@@ -56,11 +58,14 @@ export async function POST(
       if (!ujianAda) {
         return NextResponse.json({ error: "Ujian tidak ditemukan." }, { status: 404 });
       }
-      if (ujianAda.kelas_id !== materi.kelas_id) {
+      // Ujian mandiri berstatus draf (mis. yang pernah dilepas) boleh dimasukkan lagi.
+      const perluMasukKelas =
+        ujianAda.kelas_id === null && ujianAda.status === "draf";
+      if (ujianAda.kelas_id !== materi.kelas_id && !perluMasukKelas) {
         return NextResponse.json(
           {
             error:
-              "Hanya ujian dari kelas yang sama yang dapat ditautkan ke materi ini.",
+              "Hanya ujian dari kelas yang sama, atau ujian mandiri berstatus draf, yang dapat ditautkan ke materi ini.",
           },
           { status: 400 }
         );
@@ -84,6 +89,16 @@ export async function POST(
         );
       }
 
+      if (perluMasukKelas) {
+        const { error: errKelas } = await adminDb
+          .from("ujian")
+          .update({ kelas_id: materi.kelas_id })
+          .eq("id", ujianIdDiminta);
+        if (errKelas) {
+          return NextResponse.json({ error: errKelas.message }, { status: 400 });
+        }
+      }
+
       const { error: errUpsert } = await adminDb.from("ujian_materi").upsert(
         {
           ujian_id: ujianIdDiminta,
@@ -96,6 +111,12 @@ export async function POST(
       );
 
       if (errUpsert) {
+        if (perluMasukKelas) {
+          await adminDb
+            .from("ujian")
+            .update({ kelas_id: null })
+            .eq("id", ujianIdDiminta);
+        }
         return NextResponse.json({ error: errUpsert.message }, { status: 400 });
       }
 
@@ -412,7 +433,8 @@ export async function PATCH(
 
 /**
  * DELETE /api/admin/materi/[id]/soal?ujian_id=...
- * Hanya melepas tautan ujian_materi, paket ujian tetap ada di bank ujian.
+ * Melepas ujian dari materi. Bila tidak tertaut ke materi lain, ujian juga keluar
+ * dari kelas dan kembali ke draf, karena ujian mandiri yang terbit terbuka untuk umum.
  */
 export async function DELETE(
   request: NextRequest,
@@ -437,19 +459,60 @@ export async function DELETE(
     }
 
     const adminDb = buatKlienSupabaseAdmin();
-    const { error } = await adminDb
+    const { data: terlepas, error } = await adminDb
       .from("ujian_materi")
       .delete()
       .eq("materi_id", materiId)
-      .eq("ujian_id", ujianId);
+      .eq("ujian_id", ujianId)
+      .select("ujian_id");
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+    if (!terlepas || terlepas.length === 0) {
+      return NextResponse.json(
+        { error: "Tautan ujian pada materi ini tidak ditemukan." },
+        { status: 404 }
+      );
+    }
+
+    const { count: tautanLain, error: errTautan } = await adminDb
+      .from("ujian_materi")
+      .select("ujian_id", { count: "exact", head: true })
+      .eq("ujian_id", ujianId);
+    if (errTautan) {
+      return NextResponse.json({ error: errTautan.message }, { status: 500 });
+    }
+    if ((tautanLain ?? 0) > 0) {
+      return NextResponse.json({
+        sukses: true,
+        pesan:
+          "Soal dilepas dari materi ini, tetapi tetap di kelas karena masih dipakai materi lain.",
+      });
+    }
+
+    const { error: errKeluar } = await adminDb
+      .from("ujian")
+      .update({
+        kelas_id: null,
+        status: "draf",
+        diubah_oleh: sesi.user.id,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", ujianId);
+    if (errKeluar) {
+      return NextResponse.json(
+        {
+          error: `Soal sudah dilepas dari materi, tetapi gagal dikeluarkan dari kelas: ${errKeluar.message}`,
+        },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({
       sukses: true,
-      pesan: "Tautan soal dilepaskan dari materi (paket ujian tetap tersimpan).",
+      pesan:
+        "Soal dilepas dari materi dan kelas. Paketnya tersimpan sebagai draf di menu Ujian.",
     });
   } catch (err: unknown) {
     return NextResponse.json(
