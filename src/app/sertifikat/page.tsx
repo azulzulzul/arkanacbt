@@ -6,6 +6,7 @@ import DaftarSertifikatPeserta, {
 import { wajibLogin } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { pastikanSertifikatTerbit } from "@/lib/sertifikat-server";
+import { periksaSertifikatKelasAman } from "@/lib/sertifikat-kelas";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { Award, Sparkles, GraduationCap, CheckCircle2 } from "lucide-react";
 
@@ -57,25 +58,37 @@ export default async function SertifikatPage() {
     );
   }
 
-  // 1. Ambil sertifikat peserta yang berstatus 'valid' & ujiannya masih mengaktifkan sertifikat
+  // Tangkap peserta yang sudah memenuhi syarat sebelum sertifikat kelas dinyalakan.
+  const { data: semuaKelas } = await adminDb.from("kelas").select("*");
+  await Promise.all(
+    (semuaKelas || [])
+      .filter((k) => k.sertifikat_aktif && k.sertifikat_siap)
+      .map((k) => periksaSertifikatKelasAman(adminDb, k.id, profil.id))
+  );
+
+  // 1. Semua sertifikat 'valid'. Saklar ujian hanya mengatur penerbitan baru, bukan yang sudah diraih.
   const { data: certsRaw } = await adminDb
     .from("sertifikat")
-    .select(
-      "id, kode_verifikasi, percobaan_id, ujian_id, terbit_pada, status, ujian:ujian_id(judul, aktif_sertifikat), percobaan:percobaan_id(nilai, grade)"
-    )
+    .select("*, ujian:ujian_id(judul), percobaan:percobaan_id(nilai, grade)")
     .eq("peserta_id", profil.id)
     .eq("status", "valid")
     .order("terbit_pada", { ascending: false });
 
-  const daftarSertifikat: ItemSertifikat[] = (certsRaw || [])
-    .filter((c: any) => Boolean(c.ujian?.aktif_sertifikat))
-    .map((c: any) => ({
+  const daftarSertifikat: ItemSertifikat[] = (certsRaw || []).map((c: any) => ({
     id: c.id,
     kode_verifikasi: c.kode_verifikasi,
+    jenis: c.jenis === "kelas" ? "kelas" : "ujian",
     percobaan_id: c.percobaan_id,
     ujian_id: c.ujian_id,
-    judul_ujian: c.ujian?.judul || "Ujian",
-    nilai: Number(c.percobaan?.nilai || 0),
+    judul_ujian:
+      c.jenis === "kelas"
+        ? c.snapshot_data_json?.judul_kelas || "Kelas"
+        : c.ujian?.judul || "Ujian",
+    jumlah_materi: c.snapshot_data_json?.jumlah_materi ?? null,
+    nilai:
+      c.jenis === "kelas"
+        ? c.snapshot_data_json?.nilai_rata_rata ?? null
+        : Number(c.percobaan?.nilai || 0),
     grade: c.percobaan?.grade || null,
     terbit_pada: c.terbit_pada,
   }));

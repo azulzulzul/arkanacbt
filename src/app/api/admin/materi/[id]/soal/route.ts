@@ -5,6 +5,7 @@ import {
 } from "@/lib/auth";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { kunciSertifikatKuis } from "@/lib/kunci-sertifikat-kuis";
 
 export const dynamic = "force-dynamic";
 
@@ -119,6 +120,8 @@ export async function POST(
         }
         return NextResponse.json({ error: errUpsert.message }, { status: 400 });
       }
+
+      await kunciSertifikatKuis(adminDb, ujianIdDiminta);
 
       return NextResponse.json(
         {

@@ -105,8 +105,13 @@ export default async function HalamanVerifikasiSertifikat({
   }
 
   const data = sertifikat?.snapshot_data_json;
+  const adalahKelas = sertifikat?.jenis === "kelas";
+  const paramUnduh = adalahKelas
+    ? `sertifikat_id=${sertifikat?.id}`
+    : `percobaan_id=${sertifikat?.percobaan_id}`;
   const bolehUnduh = Boolean(
-    sertifikat?.percobaan_id &&
+    sertifikat &&
+      (adalahKelas || sertifikat.percobaan_id) &&
       sesi &&
       (sesi.profil.peran === "admin" || sertifikat.peserta_id === sesi.user.id)
   );
@@ -187,16 +192,22 @@ export default async function HalamanVerifikasiSertifikat({
 
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Nilai Kelulusan
+                    {adalahKelas ? "Materi Diselesaikan" : "Nilai Kelulusan"}
                   </span>
                   <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                    Skor: {data.nilai} / 100
+                    {adalahKelas
+                      ? `${data.jumlah_materi} materi${
+                          data.nilai_rata_rata != null
+                            ? ` • rata-rata kuis ${data.nilai_rata_rata}`
+                            : ""
+                        }`
+                      : `Skor: ${data.nilai} / 100`}
                   </p>
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Mata Ujian / Pelatihan
+                    {adalahKelas ? "Kelas" : "Mata Ujian / Pelatihan"}
                   </span>
                   <p className="text-base font-bold text-slate-900 dark:text-white">
                     {data.judul_ujian}
@@ -234,10 +245,10 @@ export default async function HalamanVerifikasiSertifikat({
               </div>
 
               {/* Aksi Unduh Sertifikat Asli (Hanya Pemilik / Admin) */}
-              {bolehUnduh && sertifikat.percobaan_id && (
+              {bolehUnduh && (
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a
-                    href={`/api/sertifikat/unduh?percobaan_id=${sertifikat.percobaan_id}&format=pdf`}
+                    href={`/api/sertifikat/unduh?${paramUnduh}&format=pdf`}
                     download={buatNamaFileSertifikat(
                       data.nama_peserta,
                       data.judul_ujian,

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { kunciSertifikatKuis } from "@/lib/kunci-sertifikat-kuis";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { formatTemplateNotifikasi, kirimPushKeSemua, kirimPushKeUserIds } from "@/lib/push";
 import { kirimNotifPembahasanUjian } from "@/lib/notif-otomatis";
@@ -493,6 +494,7 @@ export async function POST(request: NextRequest) {
         await adminDb.from("ujian").delete().eq("id", data.id);
         return NextResponse.json({ error: hasilTaut.error }, { status: 400 });
       }
+      if (await kunciSertifikatKuis(adminDb, data.id)) data.aktif_sertifikat = false;
     }
 
     return NextResponse.json(
@@ -706,6 +708,8 @@ export async function PATCH(request: NextRequest) {
         // Kegagalan push tidak membatalkan penutupan ujian
       }
     }
+
+    if (await kunciSertifikatKuis(adminDb, id)) data.aktif_sertifikat = false;
 
     return NextResponse.json({
       sukses: true,

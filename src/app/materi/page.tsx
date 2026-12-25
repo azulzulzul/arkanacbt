@@ -9,6 +9,8 @@ import {
   muatJalurBelajarKelas,
 } from "@/lib/akses-kelas";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
+import { periksaSertifikatKelasAman } from "@/lib/sertifikat-kelas";
+import { teksSisaSyarat } from "@/lib/syarat-sertifikat";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import type { Kelas, Materi } from "@/types/database";
 
@@ -96,7 +98,26 @@ export default async function KatalogMateriPage({
         };
       });
 
+      // Sekaligus menerbitkan bagi yang sudah memenuhi syarat sebelum fitur dinyalakan.
+      const status =
+        !staf && k.sertifikat_aktif
+          ? await periksaSertifikatKelasAman(adminDb, k.id, profil.id)
+          : null;
+      const sertifikat = status
+        ? {
+            id: status.sertifikat?.id ?? null,
+            materi_selesai: status.hasil?.materiSelesai ?? 0,
+            total_materi: status.hasil?.totalMateri ?? 0,
+            sisa: !status.hasil
+              ? null
+              : !status.siap
+              ? "sertifikat terbit setelah kelas lengkap"
+              : teksSisaSyarat(status.hasil, status.syarat),
+          }
+        : null;
+
       return {
+        sertifikat,
         id: k.id,
         judul: k.judul,
         deskripsi: k.deskripsi,

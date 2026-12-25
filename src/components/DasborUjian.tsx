@@ -316,6 +316,11 @@ export default function DasborUjian() {
     setBukaModal(true);
   };
 
+  // Ujian yang menjadi gerbang materi tidak punya sertifikat sendiri.
+  const kuisMateri =
+    Boolean(form.materi_gerbang && form.materi_gerbang_id) ||
+    tautanMultiBacaSaja.some((t) => t.gerbang);
+
   const tanganiSimpanUjian = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!modeEdit && tabModal !== "jadwal") {
@@ -1582,28 +1587,38 @@ export default function DasborUjian() {
                             Terbitkan Sertifikat Kelulusan
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400">
-                            Aktifkan agar peserta yang lulus dapat mengunduh sertifikat PDF/PNG &amp; QR verifikasi. Jika nonaktif, peserta hanya melihat nilai.
+                            {kuisMateri ? (
+                              <>
+                                Kuis materi mengikuti Sertifikat Kelas.{" "}
+                                <Link href="/admin/materi" className="font-bold text-blue-600 dark:text-blue-400 underline">
+                                  Atur di pengaturan kelas
+                                </Link>
+                              </>
+                            ) : (
+                              "Aktifkan agar peserta yang lulus dapat mengunduh sertifikat PDF/PNG & QR verifikasi. Jika nonaktif, peserta hanya melihat nilai."
+                            )}
                           </p>
                         </div>
                         <button
                           type="button"
                           role="switch"
-                          aria-checked={form.aktif_sertifikat}
+                          aria-checked={!kuisMateri && form.aktif_sertifikat}
+                          disabled={kuisMateri}
                           onClick={() =>
                             setForm({
                               ...form,
                               aktif_sertifikat: !form.aktif_sertifikat,
                             })
                           }
-                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                            form.aktif_sertifikat
+                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                            !kuisMateri && form.aktif_sertifikat
                               ? "bg-emerald-600"
                               : "bg-slate-300 dark:bg-slate-600"
                           }`}
                         >
                           <span
                             className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
-                              form.aktif_sertifikat
+                              !kuisMateri && form.aktif_sertifikat
                                 ? "translate-x-6"
                                 : "translate-x-1"
                             }`}

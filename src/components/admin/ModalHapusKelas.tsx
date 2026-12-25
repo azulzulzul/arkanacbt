@@ -169,7 +169,8 @@ export default function ModalHapusKelas({
                   <span>
                     Progres, catatan peserta,
                     {jumlahPercobaan > 0 && ` ${jumlahPercobaan} hasil pengerjaan,`}{" "}
-                    dan sertifikatnya ikut terhapus. Tidak bisa dikembalikan.
+                    dan sertifikat ujiannya ikut terhapus. Tidak bisa dikembalikan.
+                    Sertifikat kelas yang sudah terbit tetap sah.
                   </span>
                 </p>
                 <label className="block space-y-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">

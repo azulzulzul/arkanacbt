@@ -28,6 +28,7 @@ import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { lengkapiNamaPembalas } from "@/lib/pesan";
 import { dapatkanInfoGrade } from "@/lib/grade";
 import { buatNamaFileSertifikat } from "@/lib/sertifikat";
+import SelamatSertifikatKelas from "@/components/SelamatSertifikatKelas";
 import { parseDaftarJawaban } from "@/lib/jawaban";
 import type {
   ArahTeks,
@@ -230,8 +231,27 @@ export default async function HasilUjianPage({
 
   const nilaiKelulusan = ujian.nilai_kelulusan ?? 70;
   const adalahLulus = percobaan.lulus;
-  const bolehSertifikat = adalahLulus && Boolean(ujian.aktif_sertifikat);
+  // Sertifikat yang sudah terbit tetap bisa diunduh walau saklar ujian dimatikan.
+  const { count: sertifikatSah } = await adminDb
+    .from("sertifikat")
+    .select("id", { count: "exact", head: true })
+    .eq("percobaan_id", percobaan.id)
+    .eq("status", "valid");
+  const bolehSertifikat =
+    adalahLulus && (Boolean(ujian.aktif_sertifikat) || (sertifikatSah ?? 0) > 0);
   const infoGrade = dapatkanInfoGrade(percobaan.grade);
+
+  // Sertifikat kelas yang sah, bila ujian ini bagian dari sebuah kelas.
+  const { data: sertifikatKelas } =
+    adalahLulus && ujian.kelas_id
+      ? await adminDb
+          .from("sertifikat")
+          .select("*")
+          .eq("kelas_id", ujian.kelas_id)
+          .eq("peserta_id", percobaan.peserta_id)
+          .eq("status", "valid")
+          .maybeSingle()
+      : { data: null };
 
   // 6. Ambil pesan peserta yang sudah pernah dikirim untuk percobaan ini (graceful jika migrasi belum dijalankan)
   let daftarPesanAwal: ItemPesanPesertaRingkas[] = [];
@@ -389,6 +409,15 @@ export default async function HasilUjianPage({
           </div>
 
           {/* Tombol Aksi Rapi & Sejajar */}
+          {sertifikatKelas && (
+            <div className="px-3.5 pb-3.5 sm:px-5">
+              <SelamatSertifikatKelas
+                sertifikatId={sertifikatKelas.id}
+                judulKelas={sertifikatKelas.snapshot_data_json?.judul_kelas ?? ""}
+              />
+            </div>
+          )}
+
           <div className="rounded-b-2xl sm:rounded-b-3xl p-3.5 sm:p-5 bg-slate-50/60 dark:bg-white/[0.02] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <Link
               href="/ujian"

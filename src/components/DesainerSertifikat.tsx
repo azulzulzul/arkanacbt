@@ -39,6 +39,8 @@ import {
   LATAR_DEFAULT_SERTIFIKAT,
   LEBAR_PDF_SERTIFIKAT,
   parseTeksBergayaSertifikat,
+  ELEMEN_DEFAULT_SERTIFIKAT,
+  salinElemenUntukKelas,
 } from "@/lib/sertifikat";
 
 export const DAFTAR_GOOGLE_FONTS = [
@@ -82,7 +84,12 @@ export default function DesainerSertifikat({
   daftarContohLulus,
   logoUrl,
   namaSitus,
+  jenis = "ujian",
+  templateUjian = null,
 }: {
+  jenis?: "ujian" | "kelas";
+  /** Sumber untuk tombol "Salin desain dari Ujian". */
+  templateUjian?: TemplateSertifikat | null;
   templateAwal: TemplateSertifikat;
   daftarContohLulus: ContohPeserta[];
   logoUrl?: string | null;
@@ -435,6 +442,7 @@ export default function DesainerSertifikat({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: template.id,
+          jenis,
           nama: template.nama,
           latar_path: template.latar_path,
           lebar_asli: template.lebar_asli,
@@ -494,7 +502,26 @@ export default function DesainerSertifikat({
         })
       )
       .replace(/\{\{kode\}\}/gi, `${prefixKodePratinjau}-2026-DEMO`)
-      .replace(/\{\{penyelenggara\}\}/gi, namaPenyelenggaraPratinjau);
+      .replace(/\{\{penyelenggara\}\}/gi, namaPenyelenggaraPratinjau)
+      .replace(/\{\{judul_kelas\}\}/gi, "Aqidah Dasar")
+      .replace(/\{\{jumlah_materi\}\}/gi, "10")
+      .replace(/\{\{nilai_rata_rata\}\}/gi, "92");
+
+  const salinDariUjian = () => {
+    if (!window.confirm("Ganti desain sertifikat kelas dengan salinan desain ujian?")) return;
+    const sumber = templateUjian?.elemen_json?.length
+      ? templateUjian.elemen_json
+      : ELEMEN_DEFAULT_SERTIFIKAT;
+    catatRiwayat(template.elemen_json);
+    setTemplate((prev) => ({
+      ...prev,
+      latar_path: templateUjian?.latar_path || prev.latar_path,
+      lebar_asli: templateUjian?.lebar_asli || prev.lebar_asli,
+      tinggi_asli: templateUjian?.tinggi_asli || prev.tinggi_asli,
+      elemen_json: salinElemenUntukKelas(sumber),
+    }));
+    setElemenTerpilihId(null);
+  };
 
   const aktifkanPipetCanvas = () => {
     setPesanError(null);
@@ -803,6 +830,27 @@ export default function DesainerSertifikat({
         </div>
 
         <div className="flex items-center gap-2.5">
+          {jenis === "kelas" && (
+            <>
+              <button
+                type="button"
+                onClick={salinDariUjian}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                <Copy className="h-4 w-4" />
+                <span>Salin desain dari Ujian</span>
+              </button>
+              <a
+                href="/api/sertifikat/unduh?contoh=kelas&format=pdf"
+                title="Memakai desain yang sudah disimpan"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-300"
+              >
+                <Download className="h-4 w-4" />
+                <span>Uji PDF</span>
+              </a>
+            </>
+          )}
+
           {dataPratinjau.id !== "dummy" && (
             <button
               type="button"
@@ -1141,6 +1189,7 @@ export default function DesainerSertifikat({
                       key={elemenTerpilih.id}
                       nilai={elemenTerpilih.teks_kustom ?? elemenTerpilih.placeholder}
                       warnaGlobal={elemenTerpilih.warna}
+                      jenis={jenis}
                       onChange={(markupBaru) =>
                         perbaruiElemen(elemenTerpilih.id, {
                           teks_kustom: markupBaru,

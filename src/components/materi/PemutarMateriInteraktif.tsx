@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import type { CatatanMateri, Materi, ProgresMateri } from "@/types/database";
 import PanelCatatanMateri from "@/components/materi/PanelCatatanMateri";
+import SelamatSertifikatKelas from "@/components/SelamatSertifikatKelas";
 import KartuTanyaUstadz, {
   type ItemPertanyaanMateri,
 } from "@/components/materi/KartuTanyaUstadz";
@@ -133,6 +134,7 @@ export default function PemutarMateriInteraktif({
   const [peringatanSkip, setPeringatanSkip] = useState<string | null>(null);
   const [modalCekHadir, setModalCekHadir] = useState(false);
   const [modalMateriTerkunci, setModalMateriTerkunci] = useState(false);
+  const [sertifikatBaruId, setSertifikatBaruId] = useState<string | null>(null);
   const [sedangPutarUi, setSedangPutarUi] = useState(false);
 
   // Tab aktif
@@ -217,6 +219,7 @@ export default function PemutarMateriInteraktif({
         });
         if (!res.ok) return;
         const json = await res.json();
+        if (json.sertifikat_baru?.id) setSertifikatBaruId(json.sertifikat_baru.id);
         if (json.progres) {
           setPersenSimak(Number(json.progres.persen_simak ?? 0));
           setDetikTerjauh(Number(json.progres.detik_ditonton ?? 0));
@@ -1010,6 +1013,10 @@ export default function PemutarMateriInteraktif({
             })}
           </div>
         </div>
+      )}
+
+      {sertifikatBaruId && (
+        <SelamatSertifikatKelas sertifikatId={sertifikatBaruId} judulKelas={kelas.judul} />
       )}
 
       {/* Footer Navigasi Materi Berikutnya — Full-Width di Mobile agar Aman dari FAB */}

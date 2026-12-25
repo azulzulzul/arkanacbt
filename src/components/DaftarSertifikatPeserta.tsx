@@ -20,10 +20,13 @@ import { buatNamaFileSertifikat } from "@/lib/sertifikat";
 export interface ItemSertifikat {
   id: string;
   kode_verifikasi: string;
-  percobaan_id: string;
-  ujian_id: string;
+  jenis: "ujian" | "kelas";
+  percobaan_id: string | null;
+  ujian_id: string | null;
+  /** Judul ujian, atau judul kelas untuk sertifikat kelas. */
   judul_ujian: string;
-  nilai: number;
+  jumlah_materi: number | null;
+  nilai: number | null;
   grade: string | null;
   terbit_pada: string;
 }
@@ -39,8 +42,23 @@ function formatTanggalIndo(isoString: string | null): string {
   });
 }
 
+function urlUnduh(cert: ItemSertifikat, format: "pdf" | "png"): string {
+  const kunci =
+    cert.jenis === "kelas"
+      ? `sertifikat_id=${cert.id}`
+      : `percobaan_id=${cert.percobaan_id}`;
+  return `/api/sertifikat/unduh?${kunci}&format=${format}`;
+}
+
+function urlBagikan(cert: ItemSertifikat, origin: string): string {
+  return cert.jenis === "kelas" ? `${origin}/materi` : `${origin}/ujian/${cert.ujian_id}`;
+}
+
 function buatTeksUcapan(cert: ItemSertifikat, origin: string): string {
-  const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
+  const urlUjian = urlBagikan(cert, origin);
+  if (cert.jenis === "kelas") {
+    return `Alhamdulillah, kelas "${cert.judul_ujian}" telah diselesaikan. Semoga Allah mudahkan mengamalkan ilmunya.\n\nIkut belajar di sini:\n${urlUjian}`;
+  }
 
   return `Alhamdulillah, ujian "${cert.judul_ujian}" telah dikerjakan. Semoga Allah mudahkan mengamalkan ilmunya.\n\nIkut kerjakan soal ujian "${cert.judul_ujian}" di sini:\n${urlUjian}`;
 }
@@ -108,7 +126,7 @@ export default function DaftarSertifikatPeserta({
 
     let batal = false;
     setSedangSiapkanGambar(true);
-    fetch(`/api/sertifikat/unduh?percobaan_id=${certDibagikan.percobaan_id}&format=png`)
+    fetch(urlUnduh(certDibagikan, "png"))
       .then((res) => (res.ok ? res.blob() : null))
       .then((rawBlob) => (rawBlob ? konversiSvgKePngBlob(rawBlob) : null))
       .then((pngBlob) => {
@@ -157,7 +175,7 @@ export default function DaftarSertifikatPeserta({
     setStatusShare(null);
     const origin = dapatkanOrigin();
     const teks = buatTeksUcapan(cert, origin);
-    const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
+    const urlUjian = urlBagikan(cert, origin);
 
     const namaFilePng = buatNamaFileSertifikat(namaPeserta, cert.judul_ujian, "png");
 
@@ -214,7 +232,7 @@ export default function DaftarSertifikatPeserta({
   ) => {
     const origin = dapatkanOrigin();
     const teks = buatTeksUcapan(cert, origin);
-    const urlUjian = `${origin}/ujian/${cert.ujian_id}`;
+    const urlUjian = urlBagikan(cert, origin);
 
     const namaFilePng = buatNamaFileSertifikat(namaPeserta, cert.judul_ujian, "png");
 
@@ -331,10 +349,18 @@ export default function DaftarSertifikatPeserta({
                         </span>
                       )}
                       <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 text-[11px] sm:text-xs font-black text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 tabular-nums">
-                        Nilai: {Math.round(Number(cert.nilai || 0))}
+                        {cert.jenis === "kelas"
+                          ? cert.nilai === null
+                            ? `${cert.jumlah_materi ?? 0} materi`
+                            : `Rata-rata: ${Math.round(cert.nilai)}`
+                          : `Nilai: ${Math.round(Number(cert.nilai || 0))}`}
                       </span>
                     </div>
                   </div>
+
+                  <span className="inline-block rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    {cert.jenis === "kelas" ? "Kelas" : "Ujian"}
+                  </span>
 
                   {/* Judul Ujian */}
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug truncate">
@@ -374,9 +400,7 @@ export default function DaftarSertifikatPeserta({
                     onClick={async () => {
                       setSedangUnduhPdfId(cert.id);
                       try {
-                        const res = await fetch(
-                          `/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=pdf`
-                        );
+                        const res = await fetch(urlUnduh(cert, "pdf"));
                         if (!res.ok) return;
                         const pdfBlob = await res.blob();
                         picuDownloadBlob(
@@ -403,9 +427,7 @@ export default function DaftarSertifikatPeserta({
                     onClick={async () => {
                       setSedangUnduhPngId(cert.id);
                       try {
-                        const res = await fetch(
-                          `/api/sertifikat/unduh?percobaan_id=${cert.percobaan_id}&format=png`
-                        );
+                        const res = await fetch(urlUnduh(cert, "png"));
                         if (!res.ok) return;
                         const pngBlob = await konversiSvgKePngBlob(await res.blob());
                         if (pngBlob) {

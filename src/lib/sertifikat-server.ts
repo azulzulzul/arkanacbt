@@ -4,11 +4,26 @@ import { rapikanNamaPeserta } from "@/lib/nama";
 import { buatPrefixKodeSertifikat } from "@/lib/sertifikat";
 import type { Sertifikat, TemplateSertifikat } from "@/types/database";
 
-function buatKodeSertifikat(namaSitus?: string): string {
+export function buatKodeSertifikat(namaSitus?: string): string {
   const prefix = buatPrefixKodeSertifikat(namaSitus);
   const acak = Math.random().toString(36).substring(2, 7).toUpperCase();
   const waktu = Date.now().toString(36).slice(-4).toUpperCase();
   return `${prefix}-${waktu}-${acak}`;
+}
+
+/**
+ * Template aktif untuk satu jenis sertifikat. Penyaringan dilakukan di sini, bukan di
+ * query, agar tetap jalan sebelum kolom `jenis` ada (semua template lama = ujian).
+ */
+export async function ambilTemplateAktif(
+  adminDb: ReturnType<typeof buatKlienSupabaseAdmin>,
+  jenis: "ujian" | "kelas"
+): Promise<TemplateSertifikat | null> {
+  const { data } = await adminDb.from("template_sertifikat").select("*");
+  const sejenis = ((data || []) as TemplateSertifikat[]).filter(
+    (t) => (t.jenis ?? "ujian") === jenis
+  );
+  return sejenis.find((t) => t.aktif) ?? sejenis[0] ?? null;
 }
 
 /**
@@ -27,22 +42,11 @@ export async function pastikanSertifikatTerbit(
     grade: string | null | undefined;
     waktuSelesai: string | null | undefined;
     namaPenyelenggara?: string;
+    /** Susun datanya saja tanpa menyimpan ke database. */
+    hanyaPratinjau?: boolean;
   }
 ): Promise<{ sertifikat: Sertifikat | null; templateAktif: TemplateSertifikat | null }> {
-  let { data: templateAktif } = await adminDb
-    .from("template_sertifikat")
-    .select("*")
-    .eq("aktif", true)
-    .maybeSingle();
-
-  if (!templateAktif) {
-    const { data: firstTemplate } = await adminDb
-      .from("template_sertifikat")
-      .select("*")
-      .limit(1)
-      .maybeSingle();
-    templateAktif = firstTemplate;
-  }
+  const templateAktif = await ambilTemplateAktif(adminDb, "ujian");
 
   const { data: sertifikatAda } = await adminDb
     .from("sertifikat")
@@ -53,7 +57,7 @@ export async function pastikanSertifikatTerbit(
   if (sertifikatAda) {
     return {
       sertifikat: sertifikatAda as Sertifikat,
-      templateAktif: (templateAktif as TemplateSertifikat) || null,
+      templateAktif: templateAktif,
     };
   }
 
@@ -74,6 +78,24 @@ export async function pastikanSertifikatTerbit(
     penyelenggara: params.namaPenyelenggara || "ArkanaCBT",
   };
 
+  if (params.hanyaPratinjau) {
+    return {
+      sertifikat: {
+        id: crypto.randomUUID(),
+        kode_verifikasi: kodeVerifikasi,
+        percobaan_id: params.percobaanId,
+        peserta_id: params.pesertaId,
+        ujian_id: params.ujianId,
+        template_id: templateAktif?.id || null,
+        snapshot_data_json: snapshotData,
+        snapshot_template_json: templateAktif || {},
+        status: "valid",
+        terbit_pada: new Date().toISOString(),
+      } as unknown as Sertifikat,
+      templateAktif: templateAktif,
+    };
+  }
+
   const { data: sertifikatBaru, error } = await adminDb
     .from("sertifikat")
     .insert({
@@ -81,7 +103,7 @@ export async function pastikanSertifikatTerbit(
       percobaan_id: params.percobaanId,
       peserta_id: params.pesertaId,
       ujian_id: params.ujianId,
-      template_id: (templateAktif as { id?: string } | null)?.id || null,
+      template_id: templateAktif?.id || null,
       snapshot_data_json: snapshotData,
       snapshot_template_json: templateAktif || {},
       status: "valid",
@@ -92,12 +114,12 @@ export async function pastikanSertifikatTerbit(
   if (error || !sertifikatBaru) {
     return {
       sertifikat: null,
-      templateAktif: (templateAktif as TemplateSertifikat) || null,
+      templateAktif: templateAktif,
     };
   }
 
   return {
     sertifikat: sertifikatBaru as Sertifikat,
-    templateAktif: (templateAktif as TemplateSertifikat) || null,
+    templateAktif: templateAktif,
   };
 }

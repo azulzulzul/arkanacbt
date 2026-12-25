@@ -4,6 +4,8 @@ import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { ambilPengaturanSitus } from "@/lib/pengaturan";
 import { hitungGrade } from "@/lib/grade";
 import { pastikanSertifikatTerbit } from "@/lib/sertifikat-server";
+import { periksaSertifikatKelasAman } from "@/lib/sertifikat-kelas";
+import { kunciSertifikatKuis } from "@/lib/kunci-sertifikat-kuis";
 import {
   evaluasiJawabanAllOrNothing,
   normalisasiJawabanString,
@@ -203,7 +205,11 @@ export async function POST(request: NextRequest) {
     }
 
     // 7. Terbitkan sertifikat otomatis hanya jika lulus DAN sertifikat aktif pada ujian ini
-    if (lulus && Boolean(ujian?.aktif_sertifikat)) {
+    const kuisMateri =
+      lulus && ujian?.kelas_id
+        ? await kunciSertifikatKuis(adminDb, percobaan.ujian_id)
+        : false;
+    if (lulus && !kuisMateri && Boolean(ujian?.aktif_sertifikat)) {
       try {
         await pastikanSertifikatTerbit(adminDb, {
           percobaanId: percobaanUpdated.id,
@@ -219,6 +225,10 @@ export async function POST(request: NextRequest) {
       } catch {
         // Kegagalan terbit otomatis tidak membatalkan penyimpanan hasil; tetap ada fallback saat unduh
       }
+    }
+
+    if (lulus && ujian?.kelas_id) {
+      await periksaSertifikatKelasAman(adminDb, ujian.kelas_id, percobaan.peserta_id);
     }
 
     return NextResponse.json({

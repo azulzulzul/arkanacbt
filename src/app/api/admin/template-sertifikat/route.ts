@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { ambilTemplateAktif } from "@/lib/sertifikat-server";
 import {
   ELEMEN_DEFAULT_SERTIFIKAT,
   LATAR_DEFAULT_SERTIFIKAT,
@@ -25,43 +26,28 @@ export async function GET(request: NextRequest) {
     const adminDb = buatKlienSupabaseAdmin();
 
     // 1. Ambil template aktif atau bawaan
-    let { data: template } = await adminDb
-      .from("template_sertifikat")
-      .select("*")
-      .eq("aktif", true)
-      .maybeSingle();
+    let template = await ambilTemplateAktif(adminDb, "ujian");
 
     if (!template) {
-      // Coba ambil sembarang template jika ada
-      const { data: firstTemplate } = await adminDb
+      // Buat template ujian bawaan pertama
+      const { data: baru, error: errBaru } = await adminDb
         .from("template_sertifikat")
+        .insert({
+          nama: "Template Sertifikat Standar",
+          adalah_bawaan: true,
+          aktif: true,
+          latar_path: LATAR_DEFAULT_SERTIFIKAT,
+          lebar_asli: 1754,
+          tinggi_asli: 1240,
+          elemen_json: ELEMEN_DEFAULT_SERTIFIKAT,
+        })
         .select("*")
-        .limit(1)
-        .maybeSingle();
+        .single();
 
-      if (firstTemplate) {
-        template = firstTemplate;
-      } else {
-        // Buat template bawaan pertama
-        const { data: baru, error: errBaru } = await adminDb
-          .from("template_sertifikat")
-          .insert({
-            nama: "Template Sertifikat Standar",
-            adalah_bawaan: true,
-            aktif: true,
-            latar_path: LATAR_DEFAULT_SERTIFIKAT,
-            lebar_asli: 1754,
-            tinggi_asli: 1240,
-            elemen_json: ELEMEN_DEFAULT_SERTIFIKAT,
-          })
-          .select("*")
-          .single();
-
-        if (errBaru) {
-          return NextResponse.json({ error: errBaru.message }, { status: 500 });
-        }
-        template = baru;
+      if (errBaru) {
+        return NextResponse.json({ error: errBaru.message }, { status: 500 });
       }
+      template = baru as TemplateSertifikat;
     }
 
     // 2. Ambil contoh peserta lulus untuk pratinjau interaktif
@@ -156,6 +142,8 @@ export async function POST(request: NextRequest) {
       const { data, error } = await adminDb
         .from("template_sertifikat")
         .insert({
+          // Kolom `jenis` hanya dikirim untuk kelas agar simpan ujian jalan sebelum migrasi 0017.
+          ...(body.jenis === "kelas" ? { jenis: "kelas" } : {}),
           nama,
           latar_path: latarPath,
           lebar_asli: lebarAsli,

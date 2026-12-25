@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Award } from "lucide-react";
 import DesainerSertifikat from "@/components/DesainerSertifikat";
 import HeaderHalamanAdmin from "@/components/HeaderHalamanAdmin";
@@ -6,37 +7,36 @@ import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { ambilPengaturanSitusSegar } from "@/lib/pengaturan";
 import {
   ELEMEN_DEFAULT_SERTIFIKAT,
+  ELEMEN_DEFAULT_SERTIFIKAT_KELAS,
   LATAR_DEFAULT_SERTIFIKAT,
 } from "@/lib/sertifikat";
+import { ambilTemplateAktif } from "@/lib/sertifikat-server";
 import type { TemplateSertifikat } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminSertifikatPage() {
+export default async function AdminSertifikatPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ jenis?: string }>;
+}) {
   await wajibLogin({
     peranDiizinkan: ["admin", "editor_soal"],
     wajibProfilLengkap: true,
   });
 
+  const jenis = (await searchParams).jenis === "kelas" ? "kelas" : "ujian";
   const adminDb = buatKlienSupabaseAdmin();
 
-  // 1. Ambil template sertifikat aktif
-  let { data: templateData } = await adminDb
-    .from("template_sertifikat")
-    .select("*")
-    .eq("aktif", true)
-    .maybeSingle();
+  // 1. Ambil template aktif untuk jenis yang dipilih, plus template ujian untuk disalin
+  const [templateData, templateUjian] = await Promise.all([
+    ambilTemplateAktif(adminDb, jenis),
+    ambilTemplateAktif(adminDb, "ujian"),
+  ]);
+  const elemenBawaan =
+    jenis === "kelas" ? ELEMEN_DEFAULT_SERTIFIKAT_KELAS : ELEMEN_DEFAULT_SERTIFIKAT;
 
-  if (!templateData) {
-    const { data: firstTemplate } = await adminDb
-      .from("template_sertifikat")
-      .select("*")
-      .limit(1)
-      .maybeSingle();
-    templateData = firstTemplate;
-  }
-
-  const templateMentah = templateData as TemplateSertifikat | null;
+  const templateMentah = templateData;
   const latarEfektif =
     !templateMentah?.latar_path ||
     templateMentah.latar_path === "/sertifikat-dummy.png"
@@ -50,13 +50,14 @@ export default async function AdminSertifikatPage() {
       }
     : {
         id: "default-template",
-        nama: "Template Sertifikat Standar",
+        nama: jenis === "kelas" ? "Template Sertifikat Kelas" : "Template Sertifikat Standar",
+        jenis,
         adalah_bawaan: true,
         aktif: true,
         latar_path: LATAR_DEFAULT_SERTIFIKAT,
         lebar_asli: 1754,
         tinggi_asli: 1240,
-        elemen_json: ELEMEN_DEFAULT_SERTIFIKAT,
+        elemen_json: elemenBawaan,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
@@ -75,7 +76,8 @@ export default async function AdminSertifikatPage() {
     ambilPengaturanSitusSegar(),
   ]);
 
-  const daftarContohLulus = (pesertaLulusRaw || []).map((p: any) => ({
+  // Peserta lulus ujian tidak relevan untuk pratinjau sertifikat kelas.
+  const daftarContohLulus = (jenis === "kelas" ? [] : pesertaLulusRaw || []).map((p: any) => ({
     id: p.id,
     nama_peserta: p.profil?.nama_lengkap || "Peserta Contoh",
     email_peserta: p.profil?.email || "peserta@arkana.id",
@@ -93,7 +95,27 @@ export default async function AdminSertifikatPage() {
         deskripsi="Atur latar, tata letak teks, font, dan QR verifikasi sertifikat."
       />
 
+      <nav aria-label="Jenis sertifikat" className="inline-flex gap-1 rounded-2xl border border-slate-200 dark:border-slate-800 p-1">
+        {(["ujian", "kelas"] as const).map((j) => (
+          <Link
+            key={j}
+            href={`/admin/sertifikat?jenis=${j}`}
+            aria-current={jenis === j ? "page" : undefined}
+            className={`rounded-xl px-5 py-2 text-xs font-bold capitalize ${
+              jenis === j
+                ? "bg-blue-600 text-white"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            }`}
+          >
+            {j}
+          </Link>
+        ))}
+      </nav>
+
       <DesainerSertifikat
+        key={jenis}
+        jenis={jenis}
+        templateUjian={templateUjian}
         templateAwal={template}
         daftarContohLulus={daftarContohLulus}
         logoUrl={pengaturanSitus.logo_url}

@@ -6,6 +6,7 @@ import {
   muatJalurBelajarKelas,
 } from "@/lib/akses-kelas";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { periksaSertifikatKelasAman } from "@/lib/sertifikat-kelas";
 
 export const dynamic = "force-dynamic";
 
@@ -92,9 +93,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: errRpc.message }, { status: 500 });
     }
 
+    const baris = (Array.isArray(progres) ? progres[0] : progres) as
+      | { selesai?: boolean }
+      | null;
+    const sertifikat = baris?.selesai
+      ? await periksaSertifikatKelasAman(adminDb, materi.kelas_id, sesi.user.id)
+      : null;
+
     return NextResponse.json({
       sukses: true,
       progres,
+      sertifikat_baru:
+        sertifikat?.baruTerbit && sertifikat.sertifikat
+          ? { id: sertifikat.sertifikat.id }
+          : null,
     });
   } catch (err: unknown) {
     return NextResponse.json(

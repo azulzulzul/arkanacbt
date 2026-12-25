@@ -22,6 +22,7 @@ import {
   Layers,
   Award,
 } from "lucide-react";
+import SelamatSertifikatKelas from "@/components/SelamatSertifikatKelas";
 import type { AlasanKunciMateri, StatusGerbangUjian } from "@/lib/jalur-belajar";
 import type { JenisMediaMateri, ModeAksesKelas, ModeAlurKelas, StatusKelas } from "@/types/database";
 
@@ -56,6 +57,13 @@ export interface ItemKelasKatalog {
   total_tuntas: number;
   persen_kelas: number;
   materi: ItemMateriKatalog[];
+  /** Null bila kelas ini tidak memakai Sertifikat Kelas. */
+  sertifikat: {
+    id: string | null;
+    materi_selesai: number;
+    total_materi: number;
+    sisa: string | null;
+  } | null;
 }
 
 function formatDurasi(detik: number | null): string {
@@ -315,6 +323,24 @@ export default function HalamanKatalogMateri({
                   </div>
                 </div>
               </div>
+
+              {kelas.sertifikat &&
+                (kelas.sertifikat.id ? (
+                  <SelamatSertifikatKelas
+                    sertifikatId={kelas.sertifikat.id}
+                    judulKelas={kelas.judul}
+                  />
+                ) : (
+                  <p className="flex items-start gap-2 rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+                    <Award className="h-4 w-4 shrink-0" />
+                    <span>
+                      <strong>Sertifikat kelas:</strong> {kelas.sertifikat.materi_selesai} dari{" "}
+                      {kelas.sertifikat.total_materi} materi.
+                      {kelas.sertifikat.sisa &&
+                        ` ${kelas.sertifikat.sisa.charAt(0).toUpperCase()}${kelas.sertifikat.sisa.slice(1)}.`}
+                    </span>
+                  </p>
+                ))}
 
               {/* Daftar Materi dalam Kelas */}
               {kelas.materi.length === 0 ? (

@@ -358,14 +358,18 @@ export interface TemplateSertifikat {
   elemen_json: ElemenTemplateSertifikat[];
   created_at: string;
   updated_at: string;
+  jenis?: "ujian" | "kelas";
 }
 
 export interface Sertifikat {
   id: string;
   kode_verifikasi: string;
-  percobaan_id: string;
+  jenis?: "ujian" | "kelas";
+  kelas_id?: string | null;
+  /** Kosong untuk sertifikat kelas. */
+  percobaan_id: string | null;
   peserta_id: string;
-  ujian_id: string;
+  ujian_id: string | null;
   template_id: string | null;
   snapshot_data_json: {
     nama_peserta: string;
@@ -374,6 +378,11 @@ export interface Sertifikat {
     tanggal_lulus: string;
     kode_verifikasi: string;
     penyelenggara: string;
+    judul_kelas?: string;
+    jumlah_materi?: number;
+    nilai_rata_rata?: number | null;
+    materi_ids?: string[];
+    ujian_ids?: string[];
   };
   snapshot_template_json: TemplateSertifikat;
   status: "valid" | "dibatalkan";
@@ -402,6 +411,10 @@ export interface Kelas {
   dibuat_oleh: string | null;
   created_at: string;
   updated_at: string;
+  sertifikat_aktif?: boolean;
+  sertifikat_syarat?: "simak" | "simak_kuis" | "ujian_akhir";
+  sertifikat_ujian_akhir_id?: string | null;
+  sertifikat_siap?: boolean;
 }
 
 export interface AnggotaKelas {

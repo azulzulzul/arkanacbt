@@ -1,3 +1,4 @@
+import { tinjauSertifikatKelasSetelahHasilHilang } from "@/lib/sertifikat-kelas";
 import { NextResponse, type NextRequest } from "next/server";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
@@ -302,18 +303,34 @@ export async function DELETE(request: NextRequest) {
     }
 
     const adminDb = buatKlienSupabaseAdmin();
-    const { error } = await adminDb
+    const { data: dihapus, error } = await adminDb
       .from("percobaan_ujian")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .select("peserta_id, ujian_id");
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    let peringatan = "";
+    const korban = dihapus?.[0];
+    if (korban) {
+      try {
+        await tinjauSertifikatKelasSetelahHasilHilang(
+          adminDb,
+          korban.peserta_id,
+          korban.ujian_id
+        );
+      } catch (err) {
+        console.error("[reset] gagal meninjau sertifikat kelas", err);
+        peringatan = " Sertifikat kelas peserta gagal ditinjau, periksa secara manual.";
+      }
+    }
+
     return NextResponse.json({
       sukses: true,
-      pesan: "Percobaan peserta berhasil direset. Peserta dapat mengerjakan ulang.",
+      pesan: `Percobaan peserta berhasil direset. Peserta dapat mengerjakan ulang.${peringatan}`,
     });
   } catch (err: unknown) {
     return NextResponse.json(

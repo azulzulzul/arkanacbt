@@ -18,6 +18,21 @@ function ringkasJudul(daftar: Array<{ judul: string }>): string {
   return daftar.length > 3 ? `${nama}, dan ${daftar.length - 3} lainnya` : nama;
 }
 
+function bacaPengaturanSertifikat(body: Record<string, unknown>) {
+  const syarat = body.sertifikat_syarat;
+  const ujianAkhir = body.sertifikat_ujian_akhir_id;
+  return {
+    sertifikat_aktif: body.sertifikat_aktif === true,
+    sertifikat_syarat:
+      syarat === "simak" || syarat === "ujian_akhir" ? syarat : "simak_kuis",
+    sertifikat_ujian_akhir_id:
+      syarat === "ujian_akhir" && typeof ujianAkhir === "string" && ujianAkhir
+        ? ujianAkhir
+        : null,
+    sertifikat_siap: body.sertifikat_siap === true,
+  };
+}
+
 export async function GET() {
   try {
     const sesi = await dapatkanPenggunaSaatIni();
@@ -131,6 +146,8 @@ export async function POST(request: NextRequest) {
     const { data, error } = await adminDb
       .from("kelas")
       .insert({
+        // Hanya dikirim bila dinyalakan, agar membuat kelas tetap jalan sebelum migrasi 0017.
+        ...(body.sertifikat_aktif === true ? bacaPengaturanSertifikat(body) : {}),
         judul,
         deskripsi,
         urutan,
@@ -257,9 +274,42 @@ export async function PATCH(request: NextRequest) {
         ? lama.kode_gabung || buatKodeGabungAcak()
         : null;
 
+    const sudahMigrasi = "sertifikat_aktif" in lama;
+    if (!sudahMigrasi && body.sertifikat_aktif === true) {
+      return NextResponse.json(
+        { error: "Jalankan migrasi database 0017 dulu untuk memakai Sertifikat Kelas." },
+        { status: 400 }
+      );
+    }
+    const sertifikat =
+      sudahMigrasi && typeof body.sertifikat_aktif === "boolean"
+        ? bacaPengaturanSertifikat(body)
+        : {};
+    if (
+      "sertifikat_ujian_akhir_id" in sertifikat &&
+      sertifikat.sertifikat_ujian_akhir_id
+    ) {
+      const idUjian = sertifikat.sertifikat_ujian_akhir_id;
+      const [{ data: ujian }, { count }] = await Promise.all([
+        adminDb.from("ujian").select("kelas_id").eq("id", idUjian).maybeSingle(),
+        adminDb
+          .from("ujian_materi")
+          .select("ujian_id", { count: "exact", head: true })
+          .eq("ujian_id", idUjian)
+          .eq("gerbang", true),
+      ]);
+      if (ujian?.kelas_id !== id || count) {
+        return NextResponse.json(
+          { error: "Ujian akhir harus ujian di kelas ini yang bukan kuis materi." },
+          { status: 400 }
+        );
+      }
+    }
+
     const { data, error } = await adminDb
       .from("kelas")
       .update({
+        ...sertifikat,
         judul,
         deskripsi,
         urutan,

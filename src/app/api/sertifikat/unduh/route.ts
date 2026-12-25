@@ -14,10 +14,11 @@ import { buatTokenQrSertifikat } from "@/lib/sertifikat-token";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
 import { dapatkanInfoGrade } from "@/lib/grade";
 import { rapikanNamaPeserta } from "@/lib/nama";
-import { pastikanSertifikatTerbit } from "@/lib/sertifikat-server";
+import { ambilTemplateAktif, pastikanSertifikatTerbit } from "@/lib/sertifikat-server";
 import {
   buatNamaFileSertifikat,
   ELEMEN_DEFAULT_SERTIFIKAT,
+  ELEMEN_DEFAULT_SERTIFIKAT_KELAS,
   FAKTOR_SKALA_FONT_SERTIFIKAT,
   LATAR_DEFAULT_SERTIFIKAT,
   LEBAR_PDF_SERTIFIKAT,
@@ -271,80 +272,152 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const percobaanId = searchParams.get("percobaan_id")?.trim();
+    const sertifikatId = searchParams.get("sertifikat_id")?.trim();
+    const contohKelas = searchParams.get("contoh") === "kelas";
     const format = (searchParams.get("format") || "pdf").toLowerCase();
 
-    if (!percobaanId) {
-      return new Response("Parameter percobaan_id wajib disertakan.", {
+    if (!percobaanId && !sertifikatId && !contohKelas) {
+      return new Response("Parameter percobaan_id atau sertifikat_id wajib disertakan.", {
         status: 400,
       });
     }
 
     const adminDb = buatKlienSupabaseAdmin();
-
-    // 1. Ambil percobaan, ujian, dan profil peserta
-    const { data: percobaanData, error: errPercobaan } = await adminDb
-      .from("percobaan_ujian")
-      .select("*, ujian:ujian_id(*), profil:peserta_id(*)")
-      .eq("id", percobaanId)
-      .maybeSingle();
-
-    if (errPercobaan || !percobaanData) {
-      return new Response("Data percobaan ujian tidak ditemukan.", {
-        status: 404,
-      });
-    }
-
-    const percobaan = percobaanData as PercobaanUjian & {
-      ujian: Ujian;
-      profil: { id: string; nama_lengkap: string; email: string };
-    };
-
+    const pengaturanSitus = await ambilPengaturanSitusSegar();
     // Validasi izin akses (hanya pemilik atau staf)
     const adalahStaf =
       sesi.profil.peran === "admin" || sesi.profil.peran === "editor_soal";
-    const adalahPemilik = percobaan.peserta_id === sesi.user.id;
 
-    if (!adalahStaf && !adalahPemilik) {
-      return new Response("Akses ditolak.", { status: 403 });
-    }
+    let sertifikat: Sertifikat;
+    let templateAktif: TemplateSertifikat | null;
+    let gradeCadangan: string | null | undefined = null;
 
-    // Validasi status kelulusan
-    if (percobaan.status !== "selesai" || !percobaan.lulus) {
-      return new Response(
-        "Sertifikat hanya dapat diunduh untuk percobaan ujian yang berstatus selesai dan lulus.",
-        { status: 403 }
-      );
-    }
-
-    // Validasi saklar sertifikat pada ujian (kecuali staf yang sedang Uji PDF Real di desainer)
-    if (!adalahStaf && !percobaan.ujian?.aktif_sertifikat) {
-      return new Response(
-        "Sertifikat kelulusan tidak diaktifkan untuk ujian ini.",
-        { status: 403 }
-      );
-    }
-
-    // 2 & 3. Ambil pengaturan situs, template aktif terbaru, & pastikan baris sertifikat terbit
-    const pengaturanSitus = await ambilPengaturanSitusSegar();
-    const { sertifikat, templateAktif } = await pastikanSertifikatTerbit(
-      adminDb,
-      {
-        percobaanId: percobaan.id,
-        pesertaId: percobaan.peserta_id,
-        ujianId: percobaan.ujian_id,
-        namaPeserta: percobaan.profil.nama_lengkap || "Peserta Ujian",
-        judulUjian: percobaan.ujian.judul || "Ujian Pembelajaran",
-        nilai: Number(percobaan.nilai) || 0,
-        grade: percobaan.grade,
-        waktuSelesai: percobaan.waktu_selesai,
-        namaPenyelenggara: pengaturanSitus.nama_situs || "ArkanaCBT",
+    if (contohKelas) {
+      // Uji PDF di desainer: data karangan, tidak disimpan.
+      if (!adalahStaf) return new Response("Akses ditolak.", { status: 403 });
+      templateAktif = await ambilTemplateAktif(adminDb, "kelas");
+      const sekarang = new Date().toISOString();
+      sertifikat = {
+        id: crypto.randomUUID(),
+        jenis: "kelas",
+        kode_verifikasi: "CONTOH-KELAS",
+        percobaan_id: null,
+        peserta_id: sesi.user.id,
+        ujian_id: null,
+        template_id: templateAktif?.id || null,
+        snapshot_data_json: {
+          nama_peserta: "Muhammad Fatih Al-Farisi",
+          judul_ujian: "Aqidah Dasar",
+          judul_kelas: "Aqidah Dasar",
+          jumlah_materi: 10,
+          nilai: 92,
+          nilai_rata_rata: 92,
+          tanggal_lulus: sekarang,
+          kode_verifikasi: "CONTOH-KELAS",
+          penyelenggara: pengaturanSitus.nama_situs || "ArkanaCBT",
+        },
+        snapshot_template_json: templateAktif as TemplateSertifikat,
+        status: "valid",
+        terbit_pada: sekarang,
+      };
+    } else if (sertifikatId) {
+      // Sertifikat kelas: tidak terikat percobaan.
+      const { data } = await adminDb
+        .from("sertifikat")
+        .select("*")
+        .eq("id", sertifikatId)
+        .maybeSingle();
+      const baris = data as Sertifikat | null;
+      if (!baris || baris.jenis !== "kelas") {
+        return new Response("Sertifikat tidak ditemukan.", { status: 404 });
       }
-    );
+      if (!adalahStaf && baris.peserta_id !== sesi.user.id) {
+        return new Response("Akses ditolak.", { status: 403 });
+      }
+      if (baris.status !== "valid") {
+        return new Response("Sertifikat ini sudah dibatalkan.", { status: 403 });
+      }
+      sertifikat = baris;
+      templateAktif = await ambilTemplateAktif(adminDb, "kelas");
+    } else {
+      // 1. Ambil percobaan, ujian, dan profil peserta
+      const { data: percobaanData, error: errPercobaan } = await adminDb
+        .from("percobaan_ujian")
+        .select("*, ujian:ujian_id(*), profil:peserta_id(*)")
+        .eq("id", percobaanId!)
+        .maybeSingle();
 
-    if (!sertifikat) {
-      return new Response("Gagal membuat sertifikat kelulusan.", {
-        status: 500,
-      });
+      if (errPercobaan || !percobaanData) {
+        return new Response("Data percobaan ujian tidak ditemukan.", {
+          status: 404,
+        });
+      }
+
+      const percobaan = percobaanData as PercobaanUjian & {
+        ujian: Ujian;
+        profil: { id: string; nama_lengkap: string; email: string };
+      };
+
+      const adalahPemilik = percobaan.peserta_id === sesi.user.id;
+
+      if (!adalahStaf && !adalahPemilik) {
+        return new Response("Akses ditolak.", { status: 403 });
+      }
+
+      // Sertifikat sah yang sudah terbit selalu boleh diunduh. Syarat di bawah
+      // hanya berlaku untuk penerbitan baru.
+      const { count: sertifikatSah, error: errSertifikat } = await adminDb
+        .from("sertifikat")
+        .select("id", { count: "exact", head: true })
+        .eq("percobaan_id", percobaan.id)
+        .eq("status", "valid");
+      if (errSertifikat) {
+        return new Response("Gagal memeriksa sertifikat. Coba lagi.", { status: 500 });
+      }
+      const sudahTerbit = (sertifikatSah ?? 0) > 0;
+
+      // Validasi status kelulusan
+      if (!sudahTerbit && (percobaan.status !== "selesai" || !percobaan.lulus)) {
+        return new Response(
+          "Sertifikat hanya dapat diunduh untuk percobaan ujian yang berstatus selesai dan lulus.",
+          { status: 403 }
+        );
+      }
+
+      // Validasi saklar sertifikat pada ujian (kecuali staf yang sedang Uji PDF Real di desainer)
+      if (!sudahTerbit && !adalahStaf && !percobaan.ujian?.aktif_sertifikat) {
+        return new Response(
+          "Sertifikat kelulusan tidak diaktifkan untuk ujian ini.",
+          { status: 403 }
+        );
+      }
+
+      // 2 & 3. Ambil pengaturan situs, template aktif terbaru, & pastikan baris sertifikat terbit
+      const terbit = await pastikanSertifikatTerbit(
+        adminDb,
+        {
+          percobaanId: percobaan.id,
+          pesertaId: percobaan.peserta_id,
+          ujianId: percobaan.ujian_id,
+          namaPeserta: percobaan.profil.nama_lengkap || "Peserta Ujian",
+          judulUjian: percobaan.ujian.judul || "Ujian Pembelajaran",
+          nilai: Number(percobaan.nilai) || 0,
+          grade: percobaan.grade,
+          waktuSelesai: percobaan.waktu_selesai,
+          namaPenyelenggara: pengaturanSitus.nama_situs || "ArkanaCBT",
+          // Uji PDF oleh staf tidak boleh memberi peserta sertifikat dari ujian yang saklarnya mati.
+          hanyaPratinjau: !sudahTerbit && !percobaan.ujian?.aktif_sertifikat,
+        }
+      );
+
+      if (!terbit.sertifikat) {
+        return new Response("Gagal membuat sertifikat kelulusan.", {
+          status: 500,
+        });
+      }
+      sertifikat = terbit.sertifikat;
+      templateAktif = terbit.templateAktif;
+      gradeCadangan = percobaan.grade;
     }
 
     const dataSertifikat = sertifikat.snapshot_data_json;
@@ -356,6 +429,8 @@ export async function GET(request: NextRequest) {
       Array.isArray(sumberTemplate.elemen_json) &&
       sumberTemplate.elemen_json.length > 0
         ? sumberTemplate.elemen_json
+        : sertifikat.jenis === "kelas"
+        ? ELEMEN_DEFAULT_SERTIFIKAT_KELAS
         : ELEMEN_DEFAULT_SERTIFIKAT;
 
     const template: TemplateSertifikat = {
@@ -377,7 +452,7 @@ export async function GET(request: NextRequest) {
 
     // Label predikat konsisten dengan Preview: "Mumtaz (ممتاز)"
     const infoGradeSnapshot = dapatkanInfoGrade(
-      (dataSertifikat as { grade?: string | null }).grade || percobaan.grade
+      (dataSertifikat as { grade?: string | null }).grade || gradeCadangan
     );
     const teksGradeDenganArab = infoGradeSnapshot.grade
       ? `${infoGradeSnapshot.label} (${infoGradeSnapshot.arab})`
@@ -540,6 +615,9 @@ export async function GET(request: NextRequest) {
               .replace(/\{\{nama\}\}/gi, namaPesertaRapi)
               .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
               .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
+              .replace(/\{\{judul_kelas\}\}/gi, dataSertifikat.judul_kelas ?? "")
+              .replace(/\{\{jumlah_materi\}\}/gi, String(dataSertifikat.jumlah_materi ?? ""))
+              .replace(/\{\{nilai_rata_rata\}\}/gi, String(dataSertifikat.nilai_rata_rata ?? "-"))
               .replace(/\{\{grade\}\}/gi, teksGradeDenganArab)
               .replace(
                 /\{\{tanggal\}\}/gi,
@@ -897,6 +975,9 @@ export async function GET(request: NextRequest) {
             .replace(/\{\{nama\}\}/gi, namaPesertaRapi)
             .replace(/\{\{judul_ujian\}\}/gi, dataSertifikat.judul_ujian)
             .replace(/\{\{nilai\}\}/gi, String(dataSertifikat.nilai))
+            .replace(/\{\{judul_kelas\}\}/gi, dataSertifikat.judul_kelas ?? "")
+            .replace(/\{\{jumlah_materi\}\}/gi, String(dataSertifikat.jumlah_materi ?? ""))
+            .replace(/\{\{nilai_rata_rata\}\}/gi, String(dataSertifikat.nilai_rata_rata ?? "-"))
             .replace(
               /\{\{grade\}\}/gi,
               fontArab ? teksGradeDenganArab : teksGradeLatinFallback

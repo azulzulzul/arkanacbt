@@ -81,23 +81,17 @@ export default async function DaftarUjianPage() {
       durasi_detik: r.durasi_detik || null,
       waktu_mulai: r.waktu_mulai,
       waktu_selesai: r.waktu_selesai,
-      sertifikat_id:
-        cert?.status === "valid" && Boolean(r.ujian?.aktif_sertifikat)
-          ? cert.id
-          : null,
+      sertifikat_id: cert?.status === "valid" ? cert.id : null,
     };
   });
 
-  // 3. Ambil jumlah sertifikat peserta (hanya dari ujian yang mengaktifkan sertifikat)
-  const { data: daftarCertValid } = await adminDb
+  // 3. Jumlah sertifikat sah milik peserta
+  const { count: jumlahSertifikat } = await adminDb
     .from("sertifikat")
-    .select("id, ujian:ujian_id(aktif_sertifikat)")
+    .select("id", { count: "exact", head: true })
     .eq("peserta_id", profil.id)
     .eq("status", "valid");
-
-  const totalSertifikatPeserta = (daftarCertValid || []).filter((c: any) =>
-    Boolean(c.ujian?.aktif_sertifikat)
-  ).length;
+  const totalSertifikatPeserta = jumlahSertifikat ?? 0;
 
   // 4. Hitung jumlah soal aktif per ulangan
   const { data: soalAktifList } = await adminDb

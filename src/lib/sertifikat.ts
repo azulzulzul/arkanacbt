@@ -343,3 +343,21 @@ export const ELEMEN_DEFAULT_SERTIFIKAT: ElemenTemplateSertifikat[] = [
     word_wrap: false,
   },
 ];
+
+const KALIMAT_KELAS =
+  "Telah menyelesaikan seluruh pembelajaran pada kelas **[color=#1D4ED8]{{judul_kelas}}[/color]** sebanyak ***{{jumlah_materi}} materi***";
+
+/** Menyalin desain sertifikat ujian untuk kelas: hanya kalimat keterangannya yang diganti. */
+export function salinElemenUntukKelas(
+  elemen: ElemenTemplateSertifikat[]
+): ElemenTemplateSertifikat[] {
+  return elemen.map((el) =>
+    /\{\{(judul_ujian|grade)\}\}/i.test(el.teks_kustom || el.placeholder || "")
+      ? { ...el, placeholder: KALIMAT_KELAS, teks_kustom: KALIMAT_KELAS }
+      : { ...el }
+  );
+}
+
+export const ELEMEN_DEFAULT_SERTIFIKAT_KELAS = salinElemenUntukKelas(
+  ELEMEN_DEFAULT_SERTIFIKAT
+);

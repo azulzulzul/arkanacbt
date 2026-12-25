@@ -1,13 +1,14 @@
-# PRD v7 — Modul Rekaman Materi, Kelas, Jalur Belajar Bertingkat & Koneksi Soal (Arkana-LMS)
+# PRD v8 — Modul Rekaman Materi, Kelas, Jalur Belajar Bertingkat & Koneksi Soal (Arkana-LMS)
 
-- **Dokumen:** Product Requirements Document (PRD) — **Revisi v7**
-- **Status:** **Draf, menunggu persetujuan** (v5 dibuka kembali karena ada kebutuhan baru dan temuan audit kode)
+- **Dokumen:** Product Requirements Document (PRD) — **Revisi v8**
+- **Status:** Bagian 2A–2D sudah dirilis di `v1.3.0`. **Bagian 2E (Sertifikat Kelas) sudah ada di kode, belum diuji dengan database sungguhan.**
 - **Riwayat Revisi:**
   - `v1`: Konsep dasar Seri → Materi → Evaluasi + YouTube + Progres.
   - `v2`–`v5`: Penutupan temuan empat putaran audit (lihat [AUDIT-PRD-MODUL-MATERI.md](AUDIT-PRD-MODUL-MATERI.md), yang menilai v4).
   - `v6`: Struktur dua tingkat **Kelas → Materi** (kelas bebas dibuat admin), aturan wajib menyimak, **jalur belajar bertingkat opsional** dengan gerbang lulus KKM, ujian terikat vs bebas, serta penyesuaian dengan kode saat ini (RLS `ujian`, peran `demo_admin`, nomor migrasi, versi rilis).
-  - `v7` (dokumen ini): *Tanya Ustadz* per materi dan catatan gaya *Notes* dengan penanda menit opsional (Bagian 2D). Bagian ini belum diimplementasikan.
-- **Target Rilis:** `v1.3.0` (aplikasi saat ini `1.2.1`)
+  - `v7`: *Tanya Ustadz* per materi dan catatan gaya *Notes* dengan penanda menit opsional (Bagian 2D).
+  - `v8` (dokumen ini): **Sertifikat Kelas** opsional, dan aturan bahwa kuis materi tidak punya sertifikat sendiri (Bagian 2E).
+- **Target Rilis:** `v1.3.0` (sudah rilis) untuk Bagian 2A–2D, rilis berikutnya untuk Bagian 2E
 - **Prinsip Utama:** *Backward-compatible* — seluruh ujian mandiri (`ujian.kelas_id IS NULL`) tetap berjalan untuk semua peserta login tanpa perubahan perilaku.
 
 ---
@@ -98,7 +99,8 @@ Pada `'bertingkat'`:
 |---|---|
 | Halaman materi terkait | Ya |
 | **Papan peringkat** (daftar ujian dan skor) | **Ya**, ujian Kelas tertutup hanya untuk anggotanya |
-| Riwayat dan sertifikat peserta | Ya |
+| Riwayat peserta | Ya |
+| Sertifikat ujian | Tidak, kelulusannya dihitung untuk Sertifikat Kelas (Bagian 2E) |
 | Katalog `/ujian` dan landing page | Tidak |
 | Push "ujian terbit" dan pengingat harian | Tidak |
 | Pratinjau tamu dan gambar OG | Tanpa soal |
@@ -214,6 +216,94 @@ Menit pada catatan lama tampil sebagai penanda di awal tulisan saat dibuka. Book
 - Catatan bisa dibuat tanpa menit atau dengan beberapa penanda di tengah paragraf; semuanya tetap ada setelah halaman dimuat ulang.
 - Catatan lama yang berisi `<script>` tampil sebagai teks, dan HTML berbahaya pada catatan baru dibuang server.
 - Koneksi putus saat mengetik: status gagal terlihat dan isi tidak hilang dari editor.
+
+---
+
+## 2E. Sertifikat Ujian & Sertifikat Kelas
+
+### A. Dua Jenis, Dua Saklar
+Keduanya opsional, berdiri sendiri, dan **bawaan mati**.
+
+| | Sertifikat Ujian (sudah ada) | Sertifikat Kelas (baru) |
+|---|---|---|
+| Saklar | `ujian.aktif_sertifikat` | `kelas.sertifikat_aktif` |
+| Terbit saat | Lulus ujian itu | Semua syarat kelas terpenuhi |
+| Isi | Judul ujian, nilai, predikat | Nama kelas, jumlah materi, rata-rata nilai kuis (bila ada) |
+
+| Jenis ujian | Saklar Sertifikat Ujian |
+|---|---|
+| Ujian mandiri tanpa kelas | Bebas |
+| Ujian di dalam kelas, bukan kuis materi (mis. ujian akhir) | Bebas |
+| **Kuis materi** (`ujian_materi.gerbang = true`) | **Terkunci mati**, mengikuti kelas |
+
+### B. Kuis Materi Tidak Punya Sertifikat Sendiri
+- Di form ujian dan jendela **Atur**, saklar tampil nonaktif dengan keterangan *"Kuis materi mengikuti Sertifikat Kelas"* dan tautan ke pengaturan kelasnya.
+- **Ditegakkan di server**, bukan hanya di form: saat ujian disimpan, saat ditautkan sebagai gerbang (`aktif_sertifikat` menjadi `false`), dan saat hasil dikumpulkan (`/api/ujian/kumpul` tidak menerbitkan sertifikat untuk ujian gerbang).
+- **Dilepas dari materi:** saklarnya bisa dipakai lagi, tetapi tetap mati sampai admin menyalakannya.
+- **Ujian prasyarat bukan kuis materi.** Ujian akhir yang hanya mewajibkan peserta menyimak materi (`wajib = true`, `gerbang = false`) tetap boleh bersertifikat.
+- **Sertifikat yang sudah terbit tidak boleh hilang.** Semua sertifikat berstatus `valid` tetap tampil dan bisa diunduh; saklar hanya mengatur penerbitan baru. (Sudah diperbaiki di kode, dan harus sudah online sebelum migrasi Bagian G.)
+
+### C. Pengaturan di Form Kelas
+Muncul setelah saklar dinyalakan:
+
+1. **Syarat** (`sertifikat_syarat`):
+   - `simak`: selesai menyimak semua materi.
+   - `simak_kuis` (**bawaan**): `simak`, ditambah lulus semua kuis materi.
+   - `ujian_akhir`: `simak_kuis`, ditambah lulus satu ujian akhir yang dipilih dari kelas yang sama dan bukan kuis materi.
+2. **"Kelas sudah lengkap"** (`sertifikat_siap`, bawaan mati). Sebelum dicentang, sertifikat tidak terbit, agar peserta tidak lulus saat kelas baru berisi 2 materi.
+
+Beri keterangan bila syarat `simak_kuis` dipilih tetapi belum ada kuis, dan *"Peserta akan menerima 2 sertifikat"* bila ujian akhirnya juga bersertifikat.
+
+**Template:** satu template untuk semua kelas, diatur di halaman **Template Sertifikat** yang sudah ada lewat dua tab, **Ujian** dan **Kelas**. Desainer, font, latar, dan QR-nya sama. Tab Kelas punya tombol **Salin desain dari Ujian**. Template berbeda per kelas tidak termasuk versi ini.
+
+### D. Aturan Kelulusan Kelas
+- Yang dihitung: semua materi berstatus `terbit`, termasuk yang jadwal rilisnya belum tiba. Materi `draf` dan `arsip` diabaikan. Kelas tanpa materi terbit tidak menerbitkan sertifikat.
+- "Lulus kuis" memakai aturan lulus yang sama dengan jalur bertingkat, dan berlaku juga di kelas bermode `bebas`. Kuis berstatus `terbit` dan `ditutup` dihitung; `draf` dan `arsip` tidak.
+- Nilai di sertifikat adalah rata-rata nilai lulus tertinggi tiap kuis. Kelas tanpa kuis tidak menampilkan nilai.
+- Hanya untuk peran `peserta`.
+- Diperiksa saat materi selesai disimak, saat hasil ujian dikumpulkan, dan saat peserta membuka halaman kelas atau `/sertifikat`. Pemeriksaan terakhir juga menangkap peserta yang sudah memenuhi syarat sebelum saklar dinyalakan.
+- Aman bila diperiksa bersamaan: satu peserta hanya punya satu sertifikat `valid` per kelas.
+
+### E. Kasus Tepi
+
+| Kejadian | Yang terjadi |
+|---|---|
+| Materi ditambah setelah ada yang lulus | Sertifikat lama tetap sah. Materi baru hanya berlaku bagi yang belum lulus |
+| Saklar dimatikan atau syarat diubah | Sertifikat lama tetap sah |
+| Hasil kuis atau ujian akhir dianulir atau direset | Bila syarat tidak lagi terpenuhi, sertifikat kelas menjadi `dibatalkan` dan QR-nya tidak sah. Setelah lulus lagi, terbit sertifikat baru |
+| Ujian akhir dihapus | Penerbitan berhenti dan admin diberi peringatan. Syaratnya tidak dilonggarkan diam-diam |
+| Peserta dikeluarkan dari Kelas Privat | Sertifikat yang sudah terbit tetap miliknya |
+| Kelas dihapus | Sertifikat kelas tetap ada dan bisa diverifikasi dari salinan datanya. Sertifikat **ujian** di kelas itu tetap ikut terhapus bersama ujiannya, seperti sekarang |
+
+### F. Tampilan Peserta
+- **Halaman kelas:** progres dan sisa syarat, mis. *"7 dari 10 materi. Selesaikan 3 materi lagi untuk mendapat sertifikat"*.
+- **Saat syarat terakhir terpenuhi:** ucapan selamat dengan tombol unduh.
+- **`/sertifikat`:** satu daftar, dengan label **Kelas** atau **Ujian**.
+- **`/verify/[kode]`:** menyesuaikan isi untuk sertifikat kelas.
+
+### G. Migrasi `supabase/migrations/0017_sertifikat_kelas.sql`
+Gunakan nomor berikutnya bila `0017` sudah terpakai.
+
+1. **`kelas`:** `sertifikat_aktif boolean DEFAULT false`, `sertifikat_syarat text DEFAULT 'simak_kuis'` dengan `CHECK`, `sertifikat_ujian_akhir_id` ke `ujian` (`ON DELETE SET NULL`), dan `sertifikat_siap boolean DEFAULT false`.
+2. **`sertifikat`:**
+   - `jenis text NOT NULL DEFAULT 'ujian'` (`'ujian'`, `'kelas'`) dan `kelas_id` ke `kelas` (`ON DELETE SET NULL`).
+   - `percobaan_id` dan `ujian_id` boleh kosong, dengan `CHECK` bahwa keduanya tetap wajib untuk `jenis = 'ujian'`.
+   - Indeks unik `(kelas_id, peserta_id)` untuk `jenis = 'kelas'` dan `status = 'valid'`.
+3. **`template_sertifikat`:** `jenis` (`'ujian'`, `'kelas'`). Tiap jenis punya satu template aktif. Kode sekarang mencari satu template aktif untuk seluruh sistem, jadi semua pencariannya harus disaring menurut `jenis`. Sediakan satu template kelas bawaan dengan penanda `{{judul_kelas}}`, `{{jumlah_materi}}`, dan `{{nilai_rata_rata}}`.
+4. Matikan `aktif_sertifikat` pada ujian yang sekarang menjadi gerbang, **setelah** perubahan tampilan `/sertifikat` di Bagian B dirilis.
+5. Jalankan `node scripts/gabung-sql.mjs`.
+
+**Kode yang ikut berubah:** `src/lib/sertifikat-server.ts`, `/api/sertifikat/unduh` (sekarang hanya menerima `percobaan_id`), `/api/ujian/kumpul`, `/api/materi/progres`, `/api/admin/hasil/anulir`, `/api/admin/kelas`, `/api/admin/ujian`, `/api/admin/materi/[id]/soal`, `/sertifikat`, `/verify/[kode]`, dan desainer sertifikat.
+
+### H. Kriteria Penerimaan
+- Ujian mandiri dengan saklar nyala tetap menerbitkan sertifikat seperti sekarang.
+- Kuis materi tidak bisa dinyalakan sertifikatnya, termasuk lewat kiriman langsung ke API.
+- Ketiga syarat menerbitkan sertifikat hanya saat terpenuhi, dan tidak sebelum "Kelas sudah lengkap" dicentang.
+- Dua pemeriksaan bersamaan menghasilkan satu sertifikat.
+- Anulir membatalkan sertifikat kelas, dan lulus ulang menerbitkan yang baru.
+- Sertifikat lama tetap tampil, terunduh, dan terverifikasi setelah saklar dimatikan.
+- Sertifikat kelas tetap terverifikasi setelah kelasnya dihapus.
+- Peserta lain tidak bisa mengunduh sertifikat yang bukan miliknya.
 
 ---
 
@@ -750,6 +840,14 @@ GRANT EXECUTE ON FUNCTION public.validasi_konsistensi_kelas_ujian_materi() TO se
 - *Tanya Ustadz* per materi dengan saklar, menit, dan `/admin/pesan` (Bagian 2D.A).
 - Optimasi `/api/cron/notifikasi` (`maxDuration = 60`, batch query anti-N+1, sapu bersih `log_percobaan_gabung` > 7 hari & maks 50 file yatim `materi-aset` > 24 jam) + push otomatis rilis materi, target broadcast per Kelas, & pengingat *"Lanjutkan belajar"*.
 - Analitik peserta belum menyimak + tombol *"Kirim Push ke yang Belum Menyimak"* + ekspor CSV/Excel.
+
+---
+
+### Fase 4 — Sertifikat Kelas (Bagian 2E)
+1. (Selesai) `/sertifikat` menampilkan semua sertifikat `valid`, tanpa melihat saklar ujian.
+2. Migrasi, kunci saklar kuis materi, dan pengaturan di form kelas.
+3. Penerbitan, pembatalan, unduhan, dan verifikasi sertifikat kelas.
+4. Template kelas di desainer dan tampilan progres peserta.
 
 ---
 

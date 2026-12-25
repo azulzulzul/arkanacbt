@@ -34,6 +34,9 @@ import {
 import EditorTeksKaya from "@/components/EditorTeksKaya";
 import ToastNotifikasi from "@/components/ToastNotifikasi";
 import ModalHapusKelas from "@/components/admin/ModalHapusKelas";
+import PengaturanSertifikatKelas, {
+  type NilaiSertifikatKelas,
+} from "@/components/admin/PengaturanSertifikatKelas";
 import {
   ambilDurasiAudio,
   ambilDurasiYoutube,
@@ -90,6 +93,13 @@ interface AnggotaItem {
   nama_lengkap: string;
   email: string;
 }
+
+const SERTIFIKAT_KELAS_AWAL: NilaiSertifikatKelas = {
+  sertifikat_aktif: false,
+  sertifikat_syarat: "simak_kuis",
+  sertifikat_ujian_akhir_id: "",
+  sertifikat_siap: false,
+};
 
 function formatDurasi(detik: number | null): string {
   if (!detik || detik <= 0) return "-";
@@ -154,6 +164,9 @@ export default function KelolaKelasDanMateri({
   const [urutanKelas, setUrutanKelas] = useState(0);
   const [cekHadirMenit, setCekHadirMenit] = useState<string>("");
   const [simpanKelasMemuat, setSimpanKelasMemuat] = useState(false);
+  const [sertifikatKelas, setSertifikatKelas] = useState<NilaiSertifikatKelas>(
+    SERTIFIKAT_KELAS_AWAL
+  );
 
   // Modal Anggota Kelas (Admin only)
   const [modalAnggotaKelas, setModalAnggotaKelas] =
@@ -254,6 +267,7 @@ export default function KelolaKelasDanMateri({
     setStatusKelas("terbit");
     setUrutanKelas(daftarKelas.length);
     setCekHadirMenit("");
+    setSertifikatKelas(SERTIFIKAT_KELAS_AWAL);
     setModalKelasTerbuka(true);
   }
 
@@ -266,6 +280,12 @@ export default function KelolaKelasDanMateri({
     setStatusKelas(k.status);
     setUrutanKelas(k.urutan);
     setCekHadirMenit(k.cek_hadir_menit ? String(k.cek_hadir_menit) : "");
+    setSertifikatKelas({
+      sertifikat_aktif: Boolean(k.sertifikat_aktif),
+      sertifikat_syarat: k.sertifikat_syarat ?? "simak_kuis",
+      sertifikat_ujian_akhir_id: k.sertifikat_ujian_akhir_id ?? "",
+      sertifikat_siap: Boolean(k.sertifikat_siap),
+    });
     setModalKelasTerbuka(true);
   }
 
@@ -286,6 +306,7 @@ export default function KelolaKelasDanMateri({
           status: statusKelas,
           urutan: urutanKelas,
           cek_hadir_menit: cekHadirMenit ? Number(cekHadirMenit) : null,
+          ...sertifikatKelas,
         }),
       });
       const data = await res.json();
@@ -1376,6 +1397,12 @@ export default function KelolaKelasDanMateri({
                 </div>
               </div>
 
+              <PengaturanSertifikatKelas
+                kelasId={kelasEditId}
+                nilai={sertifikatKelas}
+                onUbah={setSertifikatKelas}
+              />
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -2076,6 +2103,7 @@ export default function KelolaKelasDanMateri({
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <Link
                   href="/admin/ujian"
+                  title="Kuis materi tidak punya sertifikat sendiri, ikut Sertifikat Kelas"
                   className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
                 >
                   <span>Pengaturan lengkap</span>

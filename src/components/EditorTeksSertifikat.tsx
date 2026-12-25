@@ -15,6 +15,7 @@ interface EditorTeksSertifikatProps {
   warnaGlobal: string;
   onChange: (markupBaru: string) => void;
   onAktifkanPipetCanvas?: () => void;
+  jenis?: "ujian" | "kelas";
 }
 
 const DAFTAR_TAG_PLACEHOLDER = [
@@ -22,6 +23,16 @@ const DAFTAR_TAG_PLACEHOLDER = [
   "{{judul_ujian}}",
   "{{nilai}}",
   "{{grade}}",
+  "{{tanggal}}",
+  "{{kode}}",
+  "{{penyelenggara}}",
+];
+
+const TAG_PLACEHOLDER_KELAS = [
+  "{{nama}}",
+  "{{judul_kelas}}",
+  "{{jumlah_materi}}",
+  "{{nilai_rata_rata}}",
   "{{tanggal}}",
   "{{kode}}",
   "{{penyelenggara}}",
@@ -155,6 +166,7 @@ function jsonTipTapKeMarkup(doc: JSONContent): string {
 export default function EditorTeksSertifikat({
   nilai,
   warnaGlobal,
+  jenis = "ujian",
   onChange,
   onAktifkanPipetCanvas,
 }: EditorTeksSertifikatProps) {
@@ -331,7 +343,7 @@ export default function EditorTeksSertifikat({
 
       {/* Tombol Sisipkan Tag Placeholder di Posisi Kursor */}
       <div className="flex flex-wrap gap-1 mt-2">
-        {DAFTAR_TAG_PLACEHOLDER.map((tag) => (
+        {(jenis === "kelas" ? TAG_PLACEHOLDER_KELAS : DAFTAR_TAG_PLACEHOLDER).map((tag) => (
           <button
             key={tag}
             type="button"

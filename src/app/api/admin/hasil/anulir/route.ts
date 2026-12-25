@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { dapatkanPenggunaSaatIni } from "@/lib/auth";
 import { buatKlienSupabaseAdmin } from "@/lib/supabase/admin";
+import { tinjauSertifikatKelasSetelahHasilHilang } from "@/lib/sertifikat-kelas";
 
 export const dynamic = "force-dynamic";
 
@@ -94,13 +95,26 @@ export async function POST(request: NextRequest) {
         .eq("id", sertifikatTerkait.id);
     }
 
+    let sertifikatKelasDibatalkan = false;
+    let peringatan = "";
+    try {
+      sertifikatKelasDibatalkan = await tinjauSertifikatKelasSetelahHasilHilang(
+        adminDb,
+        percobaan.peserta_id,
+        percobaan.ujian_id
+      );
+    } catch (err) {
+      console.error("[anulir] gagal meninjau sertifikat kelas", err);
+      peringatan = " Sertifikat kelas peserta gagal ditinjau, periksa secara manual.";
+    }
+
     return NextResponse.json({
       sukses: true,
-      pesan: "Nilai ujian dan kelulusan berhasil dianulir.",
+      pesan: `Nilai ujian dan kelulusan berhasil dianulir.${peringatan}`,
       percobaan_id,
       alasan_anulir: alasan_anulir.trim(),
       dianulir_pada: waktuSekarang,
-      sertifikat_dibatalkan: Boolean(sertifikatTerkait),
+      sertifikat_dibatalkan: Boolean(sertifikatTerkait) || sertifikatKelasDibatalkan,
     });
   } catch (err: unknown) {
     return NextResponse.json(
